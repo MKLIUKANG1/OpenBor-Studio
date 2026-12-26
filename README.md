@@ -2,7 +2,7 @@
 
 > Draw your HUD with the mouse. Lay out your stage on a timeline. Tune your fighter frame by frame. Copy the script. Done.
 
-[![Live suite](https://img.shields.io/badge/demo-live-27d7f5?style=flat-square)](https://mkliukang1.github.io/openbor-studio/)
+[![Live suite](https://img.shields.io/badge/demo-live-27d7f5?style=flat-square)](https://mkliukang1.github.io/OpenBor-Studio/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3dff9a?style=flat-square)](LICENSE)
 [![Single file](https://img.shields.io/badge/each%20tool-one%20HTML-ffb320?style=flat-square)]()
 [![No dependencies](https://img.shields.io/badge/dependencies-none-ff2e97?style=flat-square)]()
@@ -22,7 +22,7 @@
 
 ## Quick start
 
-1. Open the [live suite](https://mkliukang1.github.io/openbor-studio/) — or clone and open `index.html` locally (everything works from `file://`).
+1. Open the [live suite](https://mkliukang1.github.io/OpenBor-Studio/) — or clone and open `index.html` locally (everything works from `file://`).
 2. Pick a tool. Each one starts with a seeded demo so it is useful immediately.
 3. Press **Load data folder** (Level/Entity Studio) and choose your mod root or its `data/` directory. The tools index every file **in browser memory only** and resolve sprite/background paths from it. Nothing is uploaded.
 4. Edit visually, then **Copy** or **Download** the generated text straight into your mod.
