@@ -1,5 +1,5 @@
 # OpenBOR Studio
-
+![Главный экран](Screen/main.png)
 > Draw your HUD with the mouse. Lay out your stage on a timeline. Tune your fighter frame by frame. Copy the script. Done.
 
 [![Live suite](https://img.shields.io/badge/demo-live-27d7f5?style=flat-square)](https://mkliukang1.github.io/OpenBor-Studio/)
