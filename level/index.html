@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>OpenBOR Level Studio v1.4 — terrain editor · by MKLIUKANG1</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="%2306081a"/><rect x="2" y="7" width="12" height="2" fill="%2327d7f5"/><rect x="3" y="4" width="2" height="2" fill="%23ffb320"/><rect x="7" y="10" width="2" height="2" fill="%23ff2e97"/><rect x="11" y="4" width="2" height="2" fill="%23ff3b52"/></svg>'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=Rubik:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg0:#06081a;--surf:#12173a;--surf2:#191f4d;--surf3:#212a66;--line:#2b3374;--line2:#414cab;--ink:#eaefff;--mut:#98a0d6;--dim:#6b74a8;--red:#ff3b52;--cyan:#27d7f5;--amber:#ffb320;--mag:#ff2e97;--grn:#3dff9a;--vio:#7a5cff;--blu:#2b6bff;--org:#ff7a1a;--px:'Press Start 2P',monospace;--disp:'Russo One',system-ui,sans-serif;--ui:'Rubik',system-ui,'Segoe UI',sans-serif;--mono:'JetBrains Mono',Consolas,monospace;--r:10px}
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#39406e transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:rgba(10,14,36,.55)}
+::-webkit-scrollbar-thumb{background:#2e3560;border-radius:6px;border:2px solid rgba(10,14,36,.55)}::-webkit-scrollbar-thumb:hover{background:var(--line2)}::-webkit-scrollbar-corner{background:transparent}
+html,body{height:100%}
+body{font-family:var(--ui);font-size:13px;color:var(--ink);background:var(--bg0);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:var(--ui);color:var(--ink);background:none;border:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+input,select,textarea{font-family:var(--ui);color:var(--ink)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
+svg{display:block}
+#fatal{position:fixed;left:0;right:0;top:0;z-index:999;background:#3a0d16;color:#ffc2cc;font:12px/1.5 var(--mono);padding:8px 12px;border-bottom:2px solid var(--red);white-space:pre-wrap;display:none}
+.aur{position:fixed;border-radius:50%;filter:blur(72px);opacity:.5;pointer-events:none;z-index:0;will-change:transform}
+.a1{width:56vmax;height:56vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle at 35% 35%,rgba(122,92,255,.5),rgba(255,46,151,.22) 45%,transparent 70%);animation:d1 34s ease-in-out infinite alternate}
+.a2{width:52vmax;height:52vmax;right:-16vmax;bottom:-20vmax;background:radial-gradient(circle at 60% 60%,rgba(39,215,245,.34),rgba(43,107,255,.2) 45%,transparent 70%);animation:d2 41s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(9vmax,7vmax) scale(1.12)}}@keyframes d2{to{transform:translate(-8vmax,-6vmax) scale(1.08)}}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="160" height="160" filter="url(%23n)" opacity="0.55"/></svg>')}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 16px;min-height:60px;background:linear-gradient(180deg,rgba(18,23,58,.92),rgba(11,15,42,.88));backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 6px 24px rgba(3,5,16,.6);animation:fd .5s ease both}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:36px;height:36px;flex:none;border-radius:8px;background:linear-gradient(135deg,#1a2050,#0c1030);border:1px solid var(--line2);display:grid;place-items:center;box-shadow:0 0 14px rgba(39,215,245,.25)}
+.brand h1{font-family:var(--px);font-size:8px;color:var(--cyan);letter-spacing:1px;line-height:1}
+.brand h1 b{display:block;font-size:12px;margin-top:5px;background:linear-gradient(90deg,var(--mag),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{font-size:10.5px;color:var(--mut);margin-top:4px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-right:auto}
+.tabs button{padding:8px 14px;font-size:11.5px;font-weight:600;color:var(--mut);background:var(--surf2);transition:.15s}
+.tabs button.on{color:var(--cyan);background:linear-gradient(135deg,rgba(39,215,245,.2),rgba(43,107,255,.2));text-shadow:0 0 8px rgba(39,215,245,.5)}
+.tb{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tb .sep{width:1px;height:24px;background:var(--line);margin:0 3px}
+.ibtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surf2);display:grid;place-items:center;transition:.15s}
+.ibtn svg{width:16px;height:16px}
+.ibtn:hover:not(:disabled){border-color:var(--line2);background:var(--surf3);transform:translateY(-1px)}
+.ibtn.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(39,215,245,.35)}
+.ibtn.warnb:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+.dbtn{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:8px;border:1px solid rgba(61,255,154,.45);background:rgba(61,255,154,.08);color:var(--grn);font-size:11px;font-weight:700;transition:.15s}
+.dbtn svg{width:14px;height:14px}
+.dbtn:hover{background:rgba(61,255,154,.16);transform:translateY(-1px)}
+.dbtn.loaded{border-color:var(--cyan);background:rgba(39,215,245,.1);color:var(--cyan)}
+.by{font-family:var(--px);font-size:7px;color:var(--dim);letter-spacing:1px;white-space:nowrap}.by b{color:var(--amber)}
+.langwrap{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surf2);border-radius:8px;padding:0 5px;height:34px}
+.langwrap svg{width:14px;height:14px;color:var(--cyan);flex:none}
+#selLang{width:96px;border:none;background-color:transparent;padding:4px 18px 4px 2px;font-size:11.5px;background-position:right 2px center}
+main{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:272px minmax(0,1fr) 396px;gap:12px;padding:12px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+#left{animation:fu .55s .08s ease both}#right{animation:fu .55s .22s ease both}#center{animation:fu .6s .14s ease both}
+.panel{background:linear-gradient(180deg,var(--surf),#0e1330);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(3,5,16,.45);overflow:hidden;flex:none}
+.sec-h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-family:var(--disp);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+.sec-h::before{content:"";width:7px;height:7px;flex:none;background:linear-gradient(135deg,var(--mag),var(--cyan));box-shadow:0 0 8px rgba(255,46,151,.6)}
+.sec-h .sp{margin-left:auto;display:flex;align-items:center;gap:6px}
+.sec-b{padding:11px 12px}
+.chip{font-family:var(--mono);font-size:10.5px;color:var(--mut);border:1px solid var(--line);background:#0a0e24;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.chip.ok{color:var(--grn);border-color:rgba(61,255,154,.4)}
+.mini{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--surf2);display:grid;place-items:center;transition:.15s;flex:none}
+.mini svg{width:12px;height:12px}
+.mini:hover:not(:disabled){border-color:var(--line2);color:var(--cyan)}
+input[type=number],input[type=text],textarea{background:#0a0e24;border:1px solid var(--line);border-radius:7px;padding:6px 7px;font-family:var(--mono);font-size:12px;width:100%;min-width:0;transition:border-color .15s}
+input:focus,textarea:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 2px rgba(39,215,245,.15)}
+select{background:#0a0e24;border:1px solid var(--line);border-radius:7px;padding:6px 26px 6px 8px;font-size:12px;width:100%;appearance:none;cursor:pointer;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="%2398a0d6" stroke-width="1.6" stroke-linecap="round"/></svg>');background-repeat:no-repeat;background-position:right 9px center}
+select:focus{border-color:var(--cyan);outline:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:8px;background:var(--surf2);transition:.15s;width:100%}
+.gbtn svg{width:13px;height:13px}
+.gbtn:hover{border-color:var(--line2);transform:translateY(-1px)}
+.gbtn.acc{color:var(--cyan);border-color:rgba(39,215,245,.45);background:rgba(39,215,245,.08)}
+.gbtn.danger{color:var(--red)}
+.gbtn.tw{color:var(--amber);border-color:rgba(255,179,32,.4)}
+.gbtn.th{color:var(--mag);border-color:rgba(255,46,151,.4)}
+.gbtn.tr{color:var(--vio);border-color:rgba(122,92,255,.45)}
+.hint{font-size:10.5px;color:var(--dim);line-height:1.5;margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.frow:last-child{margin-bottom:0}
+.frow>label{font-size:10.5px;color:var(--dim);width:76px;flex:none;font-family:var(--mono)}
+.sw-l{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--mut)}
+.sw-l input{position:absolute;opacity:0;width:0;height:0}
+.track{width:28px;height:15px;flex:none;border-radius:9px;background:#0a0e24;border:1px solid var(--line);position:relative;transition:.18s}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--dim);transition:.18s}
+.sw-l input:checked+.track{background:linear-gradient(90deg,rgba(39,215,245,.35),rgba(43,107,255,.35));border-color:var(--cyan)}
+.sw-l input:checked+.track::after{left:15px;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+#toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;background:linear-gradient(180deg,var(--surf),#0e1330);border:1px solid var(--line);border-radius:var(--r);flex:none}
+#toolbar .sp{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cbtn{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surf2);display:grid;place-items:center;transition:.15s;color:var(--mut)}
+.cbtn svg{width:15px;height:15px}
+.cbtn:hover{border-color:var(--line2);color:var(--ink)}
+#selZoom{width:84px;flex:none}#selSnap{width:78px;flex:none}
+.vsep{width:1px;height:22px;background:var(--line)}
+#btnVal{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;border-radius:7px;padding:5px 9px;border:1px solid var(--line);background:var(--surf2);transition:.15s}
+#btnVal svg{width:12px;height:12px}
+#btnVal.ok{color:var(--grn);border-color:rgba(61,255,154,.45)}
+#btnVal.warn{color:var(--amber);border-color:rgba(255,179,32,.5);background:rgba(255,179,32,.08)}
+#btnVal.err{color:var(--red);border-color:rgba(255,59,82,.5);background:rgba(255,59,82,.08)}
+#stage{display:block;width:100%;height:190px;cursor:grab;touch-action:none}
+#stage.grab{cursor:grabbing}
+#stageLeg{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:6px 12px;font-size:10px;color:var(--dim);border-top:1px solid var(--line)}
+#stageLeg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#tlWrap{flex:1;min-height:110px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:radial-gradient(110% 100% at 50% 0%,#0d1130,#070a1e 70%);box-shadow:inset 0 0 50px rgba(3,5,16,.7);position:relative}
+#tl{display:block;touch-action:none}
+#mm{display:block;width:100%;touch-action:none;border-radius:0 0 var(--r) var(--r)}
+#mmLegend{display:flex;gap:12px;flex-wrap:wrap;padding:7px 12px;font-size:10px;color:var(--dim);border-top:1px solid var(--line)}
+#mmLegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#matGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.mat{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0a0e24;position:relative}
+.mat .im{height:56px;background:#0d1130 center/cover no-repeat;image-rendering:pixelated}
+.mat.miss .im{background-image:none;display:grid;place-items:center;color:var(--red);font-weight:700}
+.mat .lb{font-family:var(--mono);font-size:9px;color:var(--dim);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid var(--line)}
+.mat.ok{border-color:rgba(61,255,154,.4)}
+#statusbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 4px 0;font-size:11px;color:var(--mut);flex:none}
+#chipSave{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+#chipSave svg{width:11px;height:11px}#chipSave.ok{color:var(--grn)}
+#setWrap{flex:1;min-height:0;overflow-y:auto;display:none;flex-direction:column;gap:12px;padding-right:2px}
+#setWrap.show{display:flex}
+.setcard{background:linear-gradient(180deg,var(--surf),#0e1330);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.setcard .sec-h{color:var(--cyan)}
+.setrow{display:flex;align-items:center;gap:7px;padding:6px 10px;border-bottom:1px dashed rgba(43,51,116,.5)}
+.setrow:last-child{border-bottom:none}
+.setrow .tag{font-family:var(--mono);font-size:10px;color:var(--amber);width:44px;flex:none}
+.setrow input{flex:1}
+#evSec{flex:0 1 auto;max-height:38%;display:flex;flex-direction:column;min-height:150px}
+#evFilters{display:flex;gap:5px;padding:8px 10px 0;flex-wrap:wrap}
+.fchip{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--mut);border:1px solid var(--line);background:#0a0e24;border-radius:6px;padding:4px 8px;transition:.15s}
+.fchip:hover{border-color:var(--line2)}
+.fchip.on{color:var(--amber);border-color:rgba(255,179,32,.55);background:rgba(255,179,32,.08)}
+#evSearch{margin:8px 10px 0;width:calc(100% - 20px);font-size:11px;padding:5px 8px}
+#btnBulk{display:none;font-size:10px;color:var(--red);border:1px solid rgba(255,59,82,.5);background:rgba(255,59,82,.08);border-radius:6px;padding:4px 8px;margin-left:auto}
+#btnBulk.show{display:inline-block}
+#evList{flex:1;min-height:0;overflow-y:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:5px}
+.ev{display:flex;align-items:center;gap:7px;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--surf2);cursor:pointer;transition:.12s;flex:none}
+.ev:hover{border-color:var(--line2)}
+.ev.sel{border-color:var(--mag);background:rgba(255,46,151,.09)}
+.ev .dot{width:18px;height:18px;flex:none;border-radius:5px;display:grid;place-items:center;font-family:var(--px);font-size:6px;color:#05070f}
+.ev .meta{flex:1;min-width:0;line-height:1.25}
+.ev .meta b{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .meta small{font-family:var(--mono);font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ev .bad{color:var(--red)}
+.evmove{display:flex;flex-direction:column;gap:2px;flex:none}
+.evmove button{width:16px;height:12px;display:grid;place-items:center;color:var(--dim);border-radius:3px}
+.evmove button:hover{color:var(--cyan);background:rgba(39,215,245,.12)}
+.evmove svg{width:9px;height:9px}
+.evdel{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:5px;color:var(--dim)}
+.evdel:hover{color:var(--red);background:rgba(255,59,82,.12)}
+.evdel svg{width:13px;height:13px}
+.empty{border:1px dashed var(--line);border-radius:9px;padding:16px 12px;text-align:center;color:var(--dim);font-size:11.5px;line-height:1.6;margin:8px 10px 10px}
+#evEmpty{display:none}#evEmpty.show{display:block}
+#codeSec{flex:1;min-height:0;display:flex;flex-direction:column}
+.ctabs{display:flex;gap:4px}
+.ctabs button{font-family:var(--mono);font-size:10px;color:var(--mut);border:1px solid var(--line);background:#0a0e24;border-radius:6px;padding:3px 8px}
+.ctabs button.on{color:var(--cyan);border-color:rgba(39,215,245,.5);background:rgba(39,215,245,.1)}
+.live{display:flex;align-items:center;gap:5px;font-family:var(--px);font-size:6px;color:var(--grn)}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn);animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{opacity:.35}}
+#codeScroll{flex:1;min-height:0;overflow:auto;background:#0a0e22;font-family:var(--mono);font-size:12px;line-height:1.6;padding:8px 0}
+.cl{display:flex;white-space:pre;padding:0 12px 0 0;border-left:2px solid transparent;min-width:max-content}
+.cl[data-nid]:not([data-nid=""]){cursor:pointer}
+.cl:hover{background:rgba(65,76,171,.14)}
+.cl.sel{background:rgba(255,46,151,.12);border-left-color:var(--mag)}
+.ln{width:38px;flex:none;text-align:right;padding-right:11px;color:#3a4278;user-select:none}
+.lc{padding-right:14px}
+.tk-c{color:#667098;font-style:italic}.tk-k{color:var(--mag)}.tk-n{color:var(--amber)}.tk-s{color:var(--grn)}.tk-p{color:var(--cyan)}
+#srcWrap{flex:1;min-height:0;display:none;flex-direction:column;padding:10px 12px;gap:8px}
+#srcWrap.show{display:flex}
+#srcArea{flex:1;min-height:0;resize:none;font-size:11.5px;line-height:1.6;white-space:pre;overflow:auto}
+#codeFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:9px;font-weight:700;font-size:12.5px;color:#220a00;background:linear-gradient(135deg,var(--amber),var(--red));box-shadow:0 0 16px rgba(255,120,40,.4);transition:.15s}
+.primary svg{width:14px;height:14px}.primary:hover{transform:translateY(-1px);filter:brightness(1.08)}
+#codeStats{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);text-align:right}
+#drop{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(6,8,26,.82);backdrop-filter:blur(4px)}
+#drop.on{display:flex}
+#drop div{font-family:var(--disp);font-size:20px;letter-spacing:2px;color:var(--cyan);border:2px dashed var(--cyan);border-radius:16px;padding:40px 60px;text-shadow:0 0 18px rgba(39,215,245,.6)}
+#toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:10px;min-width:250px;max-width:min(92vw,440px);background:linear-gradient(180deg,var(--surf3),var(--surf2));border:1px solid var(--line2);border-left:3px solid var(--cyan);border-radius:10px;padding:10px 13px;font-size:12px;box-shadow:0 12px 34px rgba(3,5,16,.7);animation:ti .25s ease both}
+.toast.ok{border-left-color:var(--grn)}.toast.warn{border-left-color:var(--amber)}.toast.bad{border-left-color:var(--red)}
+.toast .tact{margin-left:auto;flex:none;font-weight:700;font-size:11.5px;color:var(--amber);padding:4px 8px;border:1px solid rgba(255,179,32,.5);border-radius:6px}
+.toast.out{animation:to .25s ease both}
+@keyframes ti{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes to{to{opacity:0;transform:translateY(10px)}}
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,6,20,.72);backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.dialog{width:min(800px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,#161c48,#0d1130);border:1px solid var(--line2);border-radius:14px;box-shadow:0 0 60px rgba(43,107,255,.3);animation:fu .3s ease both}
+.dlg-h{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:14px 18px;background:rgba(13,17,48,.96);border-bottom:1px solid var(--line);z-index:2}
+.dlg-h h2{font-family:var(--disp);font-size:15px;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dlg-h .ibtn{margin-left:auto}
+.dlg-b{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dlg-b .wide{grid-column:1/-1}
+.dlg-b h3{font-family:var(--disp);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.dlg-b p,.dlg-b li{font-size:12px;color:var(--mut);line-height:1.65}.dlg-b p{margin-bottom:9px}.dlg-b b{color:var(--ink)}
+.dlg-b ul{margin:0 0 9px 18px}
+.refcode{font-family:var(--mono);font-size:11px;line-height:1.75;background:#0a0e22;border:1px solid var(--line);border-radius:9px;padding:11px 13px;overflow-x:auto;white-space:pre}
+.dlg-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 18px;border-top:1px solid var(--line)}.dlg-f .by{margin-left:auto}
+kbd{font-family:var(--mono);font-size:10px;color:var(--cyan);background:#0a0e24;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:1px 5px;white-space:nowrap}
+.keys{width:100%;border-collapse:collapse;font-size:11.5px}
+.keys td{padding:4px 6px;border-bottom:1px dashed rgba(43,51,116,.6);color:var(--mut)}
+.keys td:first-child{width:132px;white-space:nowrap}
+.issue{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surf2);margin-bottom:6px;cursor:pointer;font-size:11.5px}
+.issue:hover{border-color:var(--line2)}
+.issue .lv{font-family:var(--px);font-size:6px;padding:4px 5px;border-radius:4px;flex:none;margin-top:1px}
+.issue.err .lv{background:rgba(255,59,82,.18);color:var(--red)}
+.issue.warn .lv{background:rgba(255,179,32,.18);color:var(--amber)}
+.issue.info .lv{background:rgba(39,215,245,.15);color:var(--cyan)}
+@keyframes fd{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:1240px){main{grid-template-columns:250px minmax(0,1fr) 350px}}
+@media (max-width:1080px){main{grid-template-columns:250px minmax(0,1fr);grid-template-areas:"left center" "right right"}#left{grid-area:left}#center{grid-area:center}#right{grid-area:right;display:grid;grid-template-columns:1fr 1fr;height:420px}#evSec{max-height:none;min-height:0}.by.hd{display:none}}
+@media (max-width:780px){body{overflow:auto;height:auto;min-height:100vh}main{display:flex;flex-direction:column;padding:10px}#center{order:1;height:64vh;min-height:400px}#left{order:2;overflow:visible;display:grid;grid-template-columns:1fr 1fr;align-items:start}#right{order:3;display:flex;height:auto}#evSec{max-height:320px}#codeSec{height:440px;flex:none}.dlg-b{grid-template-columns:1fr}.brand p{display:none}.tabs{margin-right:0}}
+@media (max-width:480px){#left{grid-template-columns:1fr}#selLang{width:82px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="fatal"></div>
+<script>
+window.addEventListener('error',function(e){
+  var d=document.getElementById('fatal');
+  d.style.display='block';
+  d.textContent='JS ERROR: '+(e.message||'unknown')+'  (line '+(e.lineno||'?')+')';
+},true);
+</script>
+<div class="aur a1"></div><div class="aur a2"></div><div class="grain"></div>
+<div id="drop"><div data-t="vfs.drop">DROP DATA FOLDER</div></div>
+
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 16 16"><rect x="1" y="7" width="14" height="2" fill="#27d7f5"/><rect x="3" y="3" width="2" height="2" fill="#ffb320"/><rect x="7" y="11" width="2" height="2" fill="#ff2e97"/><rect x="11" y="3" width="2" height="2" fill="#ff3b52"/></svg></div>
+    <div><h1>OPENBOR<b>LEVEL STUDIO</b></h1><p data-t="app.sub"></p></div>
+  </div>
+  <div class="tabs">
+    <button id="tabStage" class="on" data-t="tab.stage">Stage file</button>
+    <button id="tabSet" data-t="tab.set">levels.txt</button>
+  </div>
+  <button class="dbtn" id="btnDir" data-tt="vfs.tt"><i data-i="folder"></i><span data-t="vfs.load">Load data folder</span></button>
+  <div class="tb">
+    <button class="ibtn" id="btnUndo" data-tt="tt.undo"><i data-i="undo"></i></button>
+    <button class="ibtn" id="btnRedo" data-tt="tt.redo"><i data-i="redo"></i></button>
+    <span class="sep"></span>
+    <button class="ibtn warnb" id="btnNew" data-tt="tt.new"><i data-i="file"></i></button>
+    <button class="ibtn" id="btnOpen" data-tt="tt.open"><i data-i="open"></i></button>
+    <button class="ibtn" id="btnSave" data-tt="tt.save"><i data-i="save"></i></button>
+    <span class="sep"></span>
+    <span class="langwrap"><i data-i="globe"></i><select id="selLang" data-tt="tt.lang"><option value="en">English</option><option value="ru">Русский</option><option value="zh">中文</option><option value="es">Español</option><option value="pt">Português</option></select></span>
+    <button class="ibtn on" id="btnSound"><i data-i="vol"></i></button>
+    <button class="ibtn" id="btnHelp" data-tt="tt.help"><i data-i="help"></i></button>
+  </div>
+  <div class="by hd">by <b>MKLIUKANG1</b></div>
+</header>
+
+<main>
+  <div class="col" id="left">
+    <section class="panel" id="addSec">
+      <div class="sec-h"><span data-t="sec.add"></span></div>
+      <div class="sec-b">
+        <div class="frow"><label data-t="add.entity"></label><input type="text" id="addName" value="thug" spellcheck="false"></div>
+        <div class="frow"><label data-t="add.at"></label><input type="number" id="addAt" value="0" step="10"></div>
+        <div class="frow"><label data-t="add.count"></label><input type="number" id="addCount" value="3" min="1" max="40"></div>
+        <div class="grid2" style="margin-bottom:7px">
+          <button class="gbtn acc" id="btnAddSpawn"><i data-i="plus"></i><span data-t="add.spawn"></span></button>
+          <button class="gbtn acc" id="btnAddWave"><i data-i="wave"></i><span data-t="add.wave"></span></button>
+        </div>
+        <div class="grid2">
+          <button class="gbtn" id="btnAddWait"><i data-i="gate"></i><span data-t="add.wait"></span></button>
+          <button class="gbtn" id="btnAddGroup"><i data-i="group"></i><span data-t="add.group"></span></button>
+        </div>
+        <div class="grid2" style="margin-top:7px">
+          <button class="gbtn" id="btnAddMusic"><i data-i="music"></i><span data-t="add.music"></span></button>
+          <button class="gbtn" id="btnAddLoad"><i data-i="box"></i><span data-t="add.load"></span></button>
+        </div>
+        <div class="hint" data-t="add.hint"></div>
+      </div>
+    </section>
+    <section class="panel" id="terSec">
+      <div class="sec-h"><span data-t="sec.ter"></span><span class="sp"><span class="chip" id="terCount">0</span></span></div>
+      <div class="sec-b">
+        <div class="grid3">
+          <button class="gbtn tw" id="btnAddWall"><i data-i="wall"></i><span data-t="ter.wall"></span></button>
+          <button class="gbtn th" id="btnAddHole"><i data-i="hole"></i><span data-t="ter.hole"></span></button>
+          <button class="gbtn tr" id="btnAddRamp"><i data-i="ramp"></i><span data-t="ter.ramp"></span></button>
+        </div>
+        <div class="hint" data-t="ter.hint"></div>
+      </div>
+    </section>
+    <section class="panel" id="matSec">
+      <div class="sec-h"><span data-t="sec.mat"></span><span class="sp"><span class="chip" id="matCount">0</span></span></div>
+      <div class="sec-b"><div id="matGrid"></div><div class="hint" data-t="mat.hint"></div></div>
+    </section>
+    <section class="panel" id="inspSec">
+      <div class="sec-h"><span data-t="sec.insp"></span><span class="sp"><span id="inspChip">—</span></span></div>
+      <div class="sec-b"><div id="inspBody"></div>
+        <div class="grid2" id="inspActions" style="display:none;margin-top:9px">
+          <button class="gbtn" id="btnDup"><i data-i="copy"></i><span data-t="ev.dup"></span></button>
+          <button class="gbtn danger" id="btnDel"><i data-i="trash"></i><span data-t="ev.del"></span></button>
+        </div>
+        <div class="hint" id="inspHint"></div>
+      </div>
+    </section>
+    <section class="panel" id="propsSec">
+      <div class="sec-h"><span data-t="sec.props"></span></div>
+      <div class="sec-b">
+        <div class="frow"><label>direction</label><select id="pDirection"><option value="">—</option><option>right</option><option>left</option><option>both</option><option>leftright</option><option>up</option><option>down</option><option>in</option><option>out</option><option>inout</option><option>outin</option></select></div>
+        <div class="frow"><label>settime</label><input type="number" id="pSettime" step="1" min="0"></div>
+        <div class="frow"><label>type</label><select id="pType"><option value="">—</option><option value="0" data-t="type0"></option><option value="1" data-t="type1"></option><option value="2" data-t="type2"></option></select></div>
+        <div class="frow"><label>music</label><input type="text" id="pMusic" spellcheck="false" placeholder="data/music/stage.bor"></div>
+        <div class="frow"><label>bossmusic</label><input type="text" id="pBoss" spellcheck="false" placeholder="data/music/boss.bor"></div>
+        <div class="frow"><label>background</label><input type="text" id="pBg" spellcheck="false" placeholder="data/bgs/bg.gif"></div>
+        <div class="frow"><label>panel</label><input type="text" id="pPanel" spellcheck="false" placeholder="data/bgs/panel.gif"></div>
+        <div class="frow"><label>frontpanel</label><input type="text" id="pFront" spellcheck="false" placeholder="data/bgs/front.gif"></div>
+        <div class="frow"><label>order</label><input type="text" id="pOrder" spellcheck="false" placeholder="abcabc"></div>
+        <div class="frow"><label>spawn1</label><input type="text" id="pSpawn1" spellcheck="false" placeholder="60 40"></div>
+        <div class="frow"><label>spawn2</label><input type="text" id="pSpawn2" spellcheck="false" placeholder="90 60"></div>
+        <div class="hint" data-t="props.hint"></div>
+      </div>
+    </section>
+    <section class="panel" id="viewSec">
+      <div class="sec-h"><span data-t="sec.view"></span></div>
+      <div class="sec-b">
+        <div class="frow"><label>z min / max</label><input type="number" id="vZmin" step="1"><input type="number" id="vZmax" step="1"></div>
+        <div class="frow"><label data-t="view.width"></label><input type="number" id="vWidth" step="1" min="16"></div>
+        <div class="frow"><label data-t="view.length"></label><input type="number" id="vLength" step="50" min="0"></div>
+        <div class="frow"><label data-t="view.abs"></label><label class="sw-l"><input type="checkbox" id="vAbs" checked><span class="track"></span><span>at + coords.x</span></label></div>
+        <div class="hint" data-t="view.hint"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="center">
+    <section class="panel" id="stagePanel">
+      <div class="sec-h"><span data-t="sec.stage"></span><span class="sp"><span class="chip" id="stInfo">—</span><button class="mini" id="stFit" data-tt="st.fit"><i data-i="fit"></i></button><span class="chip" id="chipVfs" data-t="vfs.none">no data</span></span></div>
+      <canvas id="stage"></canvas>
+      <div id="stageLeg">
+        <span><i style="background:#27d7f5"></i><span data-t="mm.l1"></span></span>
+        <span><i style="background:#ffb320"></i><span data-t="mm.l2"></span></span>
+        <span><i style="background:#ff3b52"></i><span data-t="mm.l3"></span></span>
+        <span><i style="background:#ffb320"></i>wall</span>
+        <span><i style="background:#ff2e97"></i>hole</span>
+        <span><i style="background:#7a5cff"></i>ramp</span>
+        <span style="margin-left:auto" data-t="st.pan">drag = pan · wheel = zoom · drag dots = move spawn</span>
+      </div>
+    </section>
+    <div id="toolbar">
+      <span class="chip" id="chipPos">at: —</span>
+      <span class="chip" id="chipSel">—</span>
+      <span class="sp">
+        <button class="cbtn" id="btnZoomOut" data-tt="tl.zoomout"><i data-i="minus"></i></button>
+        <select id="selZoom"><option value="fit" data-t="tl.fit"></option><option value="0.1">10%</option><option value="0.25">25%</option><option value="0.5">50%</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select>
+        <button class="cbtn" id="btnZoomIn" data-tt="tl.zoomin"><i data-i="plus"></i></button>
+        <button class="cbtn" id="btnFit" data-tt="tl.fit"><i data-i="fit"></i></button>
+        <span class="vsep"></span>
+        <select id="selSnap" data-tt="view.snap"><option value="1">1 px</option><option value="5">5 px</option><option value="10" selected>10 px</option><option value="25">25 px</option><option value="50">50 px</option></select>
+        <span class="vsep"></span>
+        <button id="btnVal" class="ok"><i data-i="check"></i><span id="valTxt">0</span></button>
+      </span>
+    </div>
+    <div id="tlWrap"><canvas id="tl"></canvas></div>
+    <section class="panel" id="mmPanel">
+      <div class="sec-h"><span data-t="mm.title"></span></div>
+      <canvas id="mm" height="160"></canvas>
+      <div id="mmLegend">
+        <span><i style="background:#27d7f5"></i><span data-t="mm.l1"></span></span>
+        <span><i style="background:#ffb320"></i><span data-t="mm.l2"></span></span>
+        <span><i style="background:#ff3b52"></i><span data-t="mm.l3"></span></span>
+        <span><i style="background:#3dff9a"></i><span data-t="mm.l4"></span></span>
+        <span style="margin-left:auto" data-t="mm.hint">drag quad = move · drag corners = reshape</span>
+      </div>
+    </section>
+    <div id="setWrap"></div>
+    <div id="statusbar"><span id="statMain">—</span><span id="chipSave"><i data-i="save"></i><span id="saveTxt"></span></span></div>
+  </div>
+
+  <div class="col" id="right">
+    <section class="panel" id="evSec">
+      <div class="sec-h"><span data-t="sec.events"></span><span class="sp"><span class="chip" id="evCount">0</span></span></div>
+      <div id="evFilters">
+        <button class="fchip on" data-f="all"><span data-t="ev.all"></span> <b>0</b></button>
+        <button class="fchip" data-f="spawn">spawn <b>0</b></button>
+        <button class="fchip" data-f="wait">wait <b>0</b></button>
+        <button class="fchip" data-f="group">group <b>0</b></button>
+        <button class="fchip" data-f="music">music <b>0</b></button>
+        <button class="fchip" data-f="terrain">terrain <b>0</b></button>
+        <button class="fchip" data-f="other"><span data-t="ev.other"></span> <b>0</b></button>
+        <button id="btnBulk"></button>
+      </div>
+      <input type="text" id="evSearch" data-tp="ev.search" spellcheck="false">
+      <div id="evList"></div>
+      <div class="empty" id="evEmpty"></div>
+    </section>
+    <section class="panel" id="codeSec">
+      <div class="sec-h"><span data-t="sec.code"></span><span class="sp">
+        <span class="ctabs"><button id="ctGen" class="on" data-t="code.gen"></button><button id="ctSrc" data-t="code.src"></button></span>
+        <span class="live"><i></i>LIVE</span></span></div>
+      <div id="codeScroll"><div id="codeBody"></div></div>
+      <div id="srcWrap"><textarea id="srcArea" spellcheck="false"></textarea><button class="gbtn acc" id="btnApply"><i data-i="check"></i><span data-t="code.apply"></span></button></div>
+      <div id="codeFoot">
+        <button class="primary" id="btnCopy"><i data-i="copy"></i><span data-t="code.copy"></span></button>
+        <button class="ibtn" id="btnDl" data-tt="code.dl"><i data-i="save"></i></button>
+        <span id="codeStats">—</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toasts"></div>
+<div class="modal" id="helpModal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dlg-h"><h2 data-t="help.title"></h2><button class="ibtn" id="closeHelp"><i data-i="x"></i></button></div>
+    <div class="dlg-b">
+      <section class="wide"><h3 data-t="help.h1"></h3><p data-th="help.p1"></p><p data-th="help.p2"></p><p data-th="help.p3"></p></section>
+      <section><h3 data-t="help.h2"></h3><div class="refcode" id="refCode"></div></section>
+      <section><h3 data-t="help.h3"></h3><table class="keys"><tbody>
+        <tr><td><kbd>drag</kbd> / <kbd>wheel</kbd></td><td data-t="help.k6"></td></tr>
+        <tr><td><kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd></td><td data-t="help.k1"></td></tr>
+        <tr><td><kbd>Ctrl+D</kbd> / <kbd>Del</kbd></td><td data-t="help.k2"></td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> (+<kbd>Shift</kbd>)</td><td data-t="help.k3"></td></tr>
+        <tr><td><kbd>Ctrl+S</kbd>/<kbd>Ctrl+O</kbd></td><td data-t="help.k5"></td></tr>
+        <tr><td><kbd>Ctrl+Shift+C</kbd></td><td data-t="help.k6b"></td></tr>
+        <tr><td><kbd>Esc</kbd> / <kbd>F1</kbd></td><td data-t="help.k7"></td></tr>
+      </tbody></table></section>
+      <section class="wide"><h3 data-t="help.h4"></h3><ul><li data-th="help.l1"></li><li data-th="help.l2"></li><li data-th="help.l3"></li><li data-th="help.l4"></li><li data-th="help.l5"></li><li data-th="help.l6"></li></ul></section>
+    </div>
+    <div class="dlg-f"><button class="gbtn" id="btnDemo" style="width:auto;padding:8px 14px"><i data-i="dice"></i><span data-t="help.demo"></span></button><span class="by">OPENBOR LEVEL STUDIO v1.4 · by <b>MKLIUKANG1</b></span></div>
+  </div>
+</div>
+<div class="modal" id="valModal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dlg-h"><h2 data-t="val.title"></h2><span class="chip" id="valCount" style="margin-left:auto">0</span><button class="ibtn" id="closeVal" style="margin-left:8px"><i data-i="x"></i></button></div>
+    <div class="dlg-b"><section class="wide"><div id="valList"></div></section></div>
+    <div class="dlg-f"><span style="font-size:11.5px;color:var(--mut)" data-t="val.hint"></span><span class="by">by <b>MKLIUKANG1</b></span></div>
+  </div>
+</div>
+<input type="file" id="fileIn" accept=".txt,.json,text/plain,application/json" hidden>
+<input type="file" id="dirIn" webkitdirectory directory multiple hidden>
+<noscript><p style="padding:20px;color:#ffb320">JavaScript is required.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function setT(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const PAL=['#ff3b52','#27d7f5','#ffb320','#3dff9a','#ff2e97','#7a5cff','#ff7a1a','#2b6bff','#ffe95c','#0f9d58'];
+
+/* i18n */
+const LANGS=['en','ru','zh','es','pt'],LOC={en:'en-GB',ru:'ru-RU',zh:'zh-CN',es:'es-ES',pt:'pt-BR'};
+const T={
+en:{'app.sub':'level timeline · terrain · stage camera','tab.stage':'Stage file','tab.set':'levels.txt',
+'tt.undo':'Undo (Ctrl+Z)','tt.redo':'Redo (Ctrl+Y)','tt.new':'New (clear)','tt.open':'Open .txt / .json (Ctrl+O)','tt.save':'Save project .json (Ctrl+S)','tt.help':'Help (F1)','tt.lang':'Interface language','tt.son':'Sound: on','tt.soff':'Sound: off',
+'vfs.load':'Load data folder','vfs.tt':'Pick your mod root or its data/ folder','vfs.drop':'DROP THE DATA FOLDER HERE','vfs.none':'no data','vfs.files':'{n} files','vfs.loaded':'Data indexed: {n} files','vfs.empty':'No readable files in that folder',
+'sec.add':'Add events','sec.ter':'Terrain','sec.mat':'Materials','sec.insp':'Inspector','sec.props':'Level properties','sec.view':'View & playfield','sec.stage':'Stage preview','sec.events':'Events','sec.code':'Level script',
+'ter.wall':'Wall','ter.hole':'Hole','ter.ramp':'Ramp',
+'ter.hint':'Wall / hole / basemap are edited on the top-down map: drag the body to move (xpos/zpos), drag corner handles to reshape. Upper edge sets depth upward from zpos; wall alt>0 = platform height.',
+'mat.hint':'Resolved from the loaded data folder. Red tile = the path in the level file points to a missing image.',
+'add.entity':'entity','add.at':'at','add.count':'count','add.spawn':'Spawn','add.wave':'Wave','add.wait':'Wait','add.group':'Group','add.music':'Music','add.load':'Load',
+'add.hint':'A wave creates N spawns at the same scroll position, spread across Z. Every object block ends with "at".',
+'insp.none':'NOTHING SELECTED','insp.multi':'SELECTED: {n}','ev.dup':'Duplicate','ev.del':'Delete',
+'insp.found':'found in data','insp.miss':'MISSING in data','insp.unknown':'data not loaded',
+'insp.hint':'Click a chip on the timeline, a dot or a quad on the map, or a shape on the stage preview. Drag to move.','insp.hintMulti':'Group edit: changing "at" moves every selected block.',
+'props.hint':'Empty field = command removed. spawn1/spawn2 z is relative to z min; coords z is absolute.',
+'type0':'0 · normal','type1':'1 · bonus','type2':'2 · custom HUD',
+'view.width':'screen w','view.length':'length','view.abs':'absolute X','view.snap':'Snap step',
+'view.hint':'Length 0 = auto from the last event. z range comes from "z" in levels.txt (default 160–230).',
+'tl.fit':'Fit','tl.zoomin':'Zoom in','tl.zoomout':'Zoom out','tl.wait':'wait','tl.group':'group','tl.music':'music','tl.other':'other',
+'st.fit':'Fit stage','st.pan':'drag = pan · wheel = zoom · drag dots = move spawn',
+'mm.title':'Top-down map · X / Z','mm.l1':'spawn','mm.l2':'wait gate','mm.l3':'boss','mm.l4':'player start','mm.hint':'drag quad = move · drag corners = reshape',
+'ev.all':'All','ev.other':'Other','ev.search':'Search entity / command…','ev.bulk':'Delete {n}','ev.empty':'No events yet.<br>Add a spawn or load a level file.','ev.empty2':'Nothing matches the filter.','ev.up':'Earlier','ev.down':'Later','ev.noat':'no at!',
+'code.gen':'Generated','code.src':'Source','code.apply':'Apply source','code.copy':'Copy','code.dl':'Download .txt','code.stats':'{l} lines · {b} blocks',
+'val.title':'VALIDATION','val.hint':'Click an issue to select the object.','val.ok':'No issues found. The level looks consistent.','val.err':'ERR','val.warn':'WARN','val.info':'INFO',
+'v.noat':'Block "{n}" has no "at" — the engine will never trigger it.','v.nocoords':'Spawn "{n}" has no coords — it will appear at 0,0.','v.noname':'Spawn block has an empty entity name.','v.zout':'Spawn "{n}" z={z} is outside the playfield {a}–{b}.','v.negat':'Block "{n}" has a negative "at".','v.grouporder':'group min ({a}) is greater than max ({b}).','v.nopath':'Music block has no file path.','v.nobossmusic':'A boss spawns but "bossmusic" is not set — the music will not switch.','v.nowait':'No wait and no boss: the level ends as soon as every enemy is dead.','v.dupwait':'Two wait gates share position {a}.','v.unknown':'Unknown command "{n}" — kept verbatim in the output.','v.far':'Spawn "{n}" is {x} px from the screen edge — most entities die that far out.','v.missimg':'Image not found in loaded data: {p}','v.noimg':'Data folder not loaded — stage preview shows placeholders.','v.noent':'Spawn references "{n}" but no matching .txt exists in the loaded data.',
+'v.terdepth':'{n}: depth ≤ 0 — the quad is inverted.','v.terrect':'{n}: size ≤ 0 — the ramp has no area.',
+'set.addset':'Add set','set.addfile':'Add file','set.addscene':'Add scene','set.name':'set name','set.empty':'No sets yet. Add one, then register level files.','set.other':'Global settings (HUD, fonts, lifebars…)','set.hint':'Everything outside sets is preserved verbatim.','set.del':'Delete row','set.up':'Move up','set.down':'Move down',
+'st.main':'{b} blocks · {s} spawns · {w} waits · {t} terrain · length {l}','st.on':'Autosave on','st.at':'Saved {t}','st.off':'Storage unavailable','act.undo':'Undo',
+'toast.copied':'Script copied ✓','toast.copyfail':'Copy failed — download the file','toast.saved':'{n} saved','toast.opened':'Loaded: {n} blocks','toast.openfail':'Could not read the file','toast.cleared':'Cleared','toast.empty':'Already empty','toast.added':'Added: {n}','toast.deleted':'Deleted: {n}','toast.applied':'Source applied','toast.parsefail':'Nothing could be parsed','toast.projSaved':'Project .json saved','toast.projLoaded':'Project loaded','toast.demo':'Demo stage loaded',
+'help.title':'HELP · OPENBOR LEVEL STUDIO','help.h1':'How a level file works',
+'help.p1':'A stage file is a list of <b>header commands</b> (background, panel, order, direction, settime, music, spawn1…, plus terrain: wall / hole / basemap) followed by <b>object blocks</b>. Each block starts with a leader — spawn, wait, group, load, music… — carries sub-commands and ends with <b>at {pos}</b>, the scroll position that triggers it.',
+'help.p2':'Press <b>Load data folder</b> to draw the real background, tiled panels and frontpanel in the stage preview, with a camera (drag = pan, wheel = zoom). The <b>top-down map</b> is the spatial editor: spawn dots, wait gates and terrain quads live there; drag quads to move them and corner handles to reshape.',
+'help.p3':'Important: <b>coords x is relative to the current screen</b>, not to the level. Absolute X = at + coords.x. <b>coords z is absolute</b>, from the top of the screen inside the z range of "z" in levels.txt. Terrain xpos is scroll position; zpos is the lower edge and depth extends upward.',
+'help.h2':'Block anatomy','help.h3':'Shortcuts','help.k6':'stage camera: pan / zoom','help.k6b':'copy the script','help.k1':'undo / redo','help.k2':'duplicate / delete','help.k3':'shift "at" by snap step (×10)','help.k5':'save project / open file','help.k7':'deselect / help',
+'help.h4':'Notes & limits','help.l1':'<b>Lossless round-trip.</b> Comments, blank lines and unknown commands are preserved exactly; only fields you edit are rewritten.','help.l2':'<b>group min max</b> stays in effect until changed — put a large group (e.g. 100 100) to cancel it. Wait gates stop scrolling until the current enemies are dead.','help.l3':'<b>boss 1</b> on a spawn switches to bossmusic and ends the stage when all bosses die.','help.l4':'The preview draws the first frame of animated GIFs; neon / screen panel layers and water warping are not simulated.','help.l5':'The entity cross-check matches file names in data/; entities registered only in models.txt under a different name are flagged as missing.','help.l6':'<b>Terrain.</b> wall / hole use corner offsets (upperleft, lowerleft, upperright, lowerright) from xpos plus depth upward from zpos; basemap uses xpos/zpos/xsize/zsize/amin/amax. The editor writes these back as the original command arguments.',
+'help.demo':'Load demo stage'},
+ru:{'app.sub':'таймлайн уровня · рельеф · камера сцены','tab.stage':'Файл уровня','tab.set':'levels.txt',
+'tt.undo':'Отменить (Ctrl+Z)','tt.redo':'Повторить (Ctrl+Y)','tt.new':'Новый (очистить)','tt.open':'Открыть .txt / .json (Ctrl+O)','tt.save':'Сохранить проект .json (Ctrl+S)','tt.help':'Справка (F1)','tt.lang':'Язык интерфейса','tt.son':'Звук: вкл','tt.soff':'Звук: выкл',
+'vfs.load':'Загрузить папку data','vfs.tt':'Укажите корень мода или папку data/','vfs.drop':'БРОСЬТЕ ПАПКУ DATA СЮДА','vfs.none':'нет данных','vfs.files':'{n} файлов','vfs.loaded':'Проиндексировано: {n} файлов','vfs.empty':'В папке нет читаемых файлов',
+'sec.add':'Добавить','sec.ter':'Рельеф','sec.mat':'Материалы','sec.insp':'Инспектор','sec.props':'Свойства уровня','sec.view':'Вид и поле','sec.stage':'Превью сцены','sec.events':'События','sec.code':'Скрипт уровня',
+'ter.wall':'Стена','ter.hole':'Дыра','ter.ramp':'Пандус',
+'ter.hint':'Wall / hole / basemap правятся на карте сверху: тяните тело для перемещения (xpos/zpos), угловые ручки — для формы. Верхняя грань задаёт depth вверх от zpos; у стены alt>0 = высота платформы.',
+'mat.hint':'Разрешено из загруженной папки data. Красная плитка = путь в файле уровня указывает на отсутствующую картинку.',
+'add.entity':'сущность','add.at':'at','add.count':'кол-во','add.spawn':'Спавн','add.wave':'Волна','add.wait':'Wait','add.group':'Group','add.music':'Музыка','add.load':'Load',
+'add.hint':'Волна создаёт N спавнов в одной scroll-позиции, разложенных по Z. Каждый блок объекта заканчивается строкой «at».',
+'insp.none':'НИЧЕГО НЕ ВЫБРАНО','insp.multi':'ВЫБРАНО: {n}','ev.dup':'Дублировать','ev.del':'Удалить',
+'insp.found':'есть в data','insp.miss':'НЕТ в data','insp.unknown':'data не загружена',
+'insp.hint':'Кликните чип на таймлайне, точку или квад на карте, фигуру на превью сцены. Тяните, чтобы двигать.','insp.hintMulti':'Групповое редактирование: изменение «at» сдвигает все выбранные блоки.',
+'props.hint':'Пустое поле = команда удалена. У spawn1/spawn2 z относительный от z min; у coords z абсолютный.',
+'type0':'0 · обычный','type1':'1 · бонус','type2':'2 · свой HUD',
+'view.width':'ширина','view.length':'длина','view.abs':'абсолютный X','view.snap':'Шаг привязки',
+'view.hint':'Длина 0 = авто по последнему событию. Диапазон z берётся из «z» в levels.txt (по умолчанию 160–230).',
+'tl.fit':'Вписать','tl.zoomin':'Увеличить','tl.zoomout':'Уменьшить','tl.wait':'wait','tl.group':'group','tl.music':'music','tl.other':'прочее',
+'st.fit':'Вписать сцену','st.pan':'тянуть = панорама · колесо = зум · тянуть точки = двигать спавн',
+'mm.title':'Вид сверху · X / Z','mm.l1':'спавн','mm.l2':'гейт wait','mm.l3':'босс','mm.l4':'старт игрока','mm.hint':'тянуть квад = переместить · тянуть углы = форма',
+'ev.all':'Все','ev.other':'Прочее','ev.search':'Поиск сущности / команды…','ev.bulk':'Удалить {n}','ev.empty':'Событий пока нет.<br>Добавьте спавн или откройте файл уровня.','ev.empty2':'Под фильтр ничего не подходит.','ev.up':'Раньше','ev.down':'Позже','ev.noat':'нет at!',
+'code.gen':'Сгенерировано','code.src':'Исходник','code.apply':'Применить исходник','code.copy':'Копировать','code.dl':'Скачать .txt','code.stats':'{l} строк · {b} блоков',
+'val.title':'ВАЛИДАЦИЯ','val.hint':'Клик по замечанию выделяет объект.','val.ok':'Замечаний нет — уровень выглядит согласованным.','val.err':'ОШБ','val.warn':'ПРД','val.info':'ИНФ',
+'v.noat':'У блока «{n}» нет «at» — движок его никогда не запустит.','v.nocoords':'У спавна «{n}» нет coords — появится в 0,0.','v.noname':'У блока spawn пустое имя сущности.','v.zout':'У спавна «{n}» z={z} вне поля {a}–{b}.','v.negat':'У блока «{n}» отрицательный «at».','v.grouporder':'group min ({a}) больше max ({b}).','v.nopath':'У блока music не указан путь к файлу.','v.nobossmusic':'Есть босс, но не задан «bossmusic» — музыка не переключится.','v.nowait':'Нет ни wait, ни босса: уровень закончится сразу после гибели всех врагов.','v.dupwait':'Два гейта wait в одной позиции {a}.','v.unknown':'Неизвестная команда «{n}» — сохранена в выводе как есть.','v.far':'Спавн «{n}» в {x} px от края экрана — большинство сущностей так далеко умирает.','v.missimg':'Картинка не найдена в загруженной data: {p}','v.noimg':'Папка data не загружена — превью сцены показывает заглушки.','v.noent':'Спавн ссылается на «{n}», но в загруженной data нет такого .txt.',
+'v.terdepth':'{n}: depth ≤ 0 — квад вывернут.','v.terrect':'{n}: размер ≤ 0 — у пандуса нет площади.',
+'set.addset':'Добавить set','set.addfile':'Добавить file','set.addscene':'Добавить scene','set.name':'имя set','set.empty':'Set-ов пока нет. Добавьте set и зарегистрируйте файлы уровней.','set.other':'Глобальные настройки (HUD, шрифты, полоски…)','set.hint':'Всё вне set-ов сохраняется дословно.','set.del':'Удалить строку','set.up':'Выше','set.down':'Ниже',
+'st.main':'{b} блоков · {s} спавнов · {w} wait · {t} рельефа · длина {l}','st.on':'Автосохранение вкл','st.at':'Сохранено {t}','st.off':'Хранилище недоступно','act.undo':'Вернуть',
+'toast.copied':'Скрипт скопирован ✓','toast.copyfail':'Не удалось скопировать — скачайте файл','toast.saved':'{n} сохранён','toast.opened':'Загружено блоков: {n}','toast.openfail':'Не удалось прочитать файл','toast.cleared':'Очищено','toast.empty':'Уже пусто','toast.added':'Добавлено: {n}','toast.deleted':'Удалено: {n}','toast.applied':'Исходник применён','toast.parsefail':'Ничего не удалось разобрать','toast.projSaved':'Проект .json сохранён','toast.projLoaded':'Проект загружен','toast.demo':'Демо-уровень загружен',
+'help.title':'СПРАВКА · OPENBOR LEVEL STUDIO','help.h1':'Как устроен файл уровня',
+'help.p1':'Файл уровня — это <b>заголовочные команды</b> (background, panel, order, direction, settime, music, spawn1… плюс рельеф: wall / hole / basemap), затем <b>блоки объектов</b>. Блок начинается с ведущей команды — spawn, wait, group, load, music… — содержит подкоманды и заканчивается строкой <b>at {pos}</b>.',
+'help.p2':'Нажмите <b>«Загрузить папку data»</b>, чтобы превью сцены рисовало настоящие background, панели и frontpanel с камерой (тянуть = панорама, колесо = зум). <b>Карта сверху</b> — пространственный редактор: точки спавнов, гейты и квадры рельефа живут там; тяните квадры и угловые ручки.',
+'help.p3':'Важно: <b>coords x относительный к экрану</b>; абсолютный X = at + coords.x. <b>coords z абсолютный</b>. У рельефа xpos — scroll-позиция, zpos — нижняя грань, depth тянется вверх.',
+'help.h2':'Анатомия блока','help.h3':'Горячие клавиши','help.k6':'камера сцены: панорама / зум','help.k6b':'копировать скрипт','help.k1':'отменить / повторить','help.k2':'дублировать / удалить','help.k3':'сдвиг «at» на шаг привязки (×10)','help.k5':'сохранить проект / открыть файл','help.k7':'снять выделение / справка',
+'help.h4':'Заметки и ограничения','help.l1':'<b>Без потерь.</b> Комментарии, пустые строки и неизвестные команды сохраняются точно.','help.l2':'<b>group min max</b> действует до изменения; wait останавливает скролл.','help.l3':'<b>boss 1</b> включает bossmusic и завершает уровень по смерти боссов.','help.l4':'Превью рисует первый кадр GIF; neon/screen-слои и воду не симулирует.','help.l5':'Сверка сущностей идёт по именам файлов в data/.','help.l6':'<b>Рельеф.</b> wall / hole используют смещения углов (upperleft, lowerleft, upperright, lowerright) от xpos плюс depth вверх от zpos; basemap — xpos/zpos/xsize/zsize/amin/amax. Редактор пишет их обратно как аргументы исходных команд.',
+'help.demo':'Загрузить демо-уровень'},
+zh:{'app.sub':'关卡时间轴 · 地形 · 场景相机','tab.stage':'关卡文件','tab.set':'levels.txt',
+'tt.undo':'撤销','tt.redo':'重做','tt.new':'新建','tt.open':'打开 .txt / .json','tt.save':'保存项目 .json','tt.help':'帮助 (F1)','tt.lang':'语言','tt.son':'声音：开','tt.soff':'声音：关',
+'vfs.load':'加载 data 文件夹','vfs.tt':'选择 mod 根目录或 data/','vfs.drop':'拖入 DATA 文件夹','vfs.none':'无数据','vfs.files':'{n} 文件','vfs.loaded':'已索引 {n} 文件','vfs.empty':'无可读文件',
+'sec.add':'添加事件','sec.ter':'地形','sec.mat':'素材','sec.insp':'属性','sec.props':'关卡属性','sec.view':'视图与场地','sec.stage':'场景预览','sec.events':'事件','sec.code':'关卡脚本',
+'ter.wall':'墙','ter.hole':'洞','ter.ramp':'坡',
+'ter.hint':'wall / hole / basemap 在俯视图编辑：拖动主体移动 (xpos/zpos)，拖动角手柄改形状。上边决定自 zpos 向上的 depth；wall 的 alt>0 为平台高度。',
+'mat.hint':'从已加载的 data 解析。红色块 = 路径指向缺失图片。',
+'add.entity':'实体','add.at':'at','add.count':'数量','add.spawn':'生成','add.wave':'波次','add.wait':'Wait','add.group':'Group','add.music':'音乐','add.load':'Load',
+'add.hint':'波次在同一滚动位置创建 N 个生成点，沿 Z 分布。每个对象块以「at」结尾。',
+'insp.none':'未选择','insp.multi':'已选择：{n}','ev.dup':'复制','ev.del':'删除',
+'insp.found':'data 中存在','insp.miss':'data 中缺失','insp.unknown':'未加载 data',
+'insp.hint':'点击时间轴色块、地图上的点或四边形、场景预览图形，拖动即可移动。','insp.hintMulti':'批量编辑：修改「at」会移动所有选中块。',
+'props.hint':'留空 = 删除命令。spawn1/spawn2 的 z 相对 z min；coords 的 z 为绝对值。',
+'type0':'0 · 普通','type1':'1 · 奖励','type2':'2 · 自定义 HUD',
+'view.width':'屏宽','view.length':'长度','view.abs':'绝对 X','view.snap':'吸附步长',
+'view.hint':'长度 0 = 按最后事件自动。z 范围来自 levels.txt 的「z」（默认 160–230）。',
+'tl.fit':'适应','tl.zoomin':'放大','tl.zoomout':'缩小','tl.wait':'wait','tl.group':'group','tl.music':'music','tl.other':'其他',
+'st.fit':'适应场景','st.pan':'拖动=平移 · 滚轮=缩放 · 拖动点=移动生成',
+'mm.title':'俯视图 · X / Z','mm.l1':'生成','mm.l2':'wait 闸门','mm.l3':'Boss','mm.l4':'玩家起点','mm.hint':'拖四边形=移动 · 拖角=改形',
+'ev.all':'全部','ev.other':'其他','ev.search':'搜索实体 / 命令…','ev.bulk':'删除 {n}','ev.empty':'还没有事件。<br>添加生成或打开关卡文件。','ev.empty2':'没有符合筛选的内容。','ev.up':'提前','ev.down':'推后','ev.noat':'缺少 at！',
+'code.gen':'生成','code.src':'源码','code.apply':'应用源码','code.copy':'复制','code.dl':'下载 .txt','code.stats':'{l} 行 · {b} 块',
+'val.title':'校验','val.hint':'点击问题选中对象。','val.ok':'未发现问题。','val.err':'错误','val.warn':'警告','val.info':'提示',
+'v.noat':'块「{n}」没有「at」。','v.nocoords':'生成「{n}」没有 coords。','v.noname':'spawn 块实体名为空。','v.zout':'生成「{n}」z={z} 超出场地 {a}–{b}。','v.negat':'块「{n}」at 为负。','v.grouporder':'group min ({a}) 大于 max ({b})。','v.nopath':'music 块没有路径。','v.nobossmusic':'有 Boss 但未设置 bossmusic。','v.nowait':'没有 wait 也没有 Boss。','v.dupwait':'两个 wait 位置相同 {a}。','v.unknown':'未知命令「{n}」已保留。','v.far':'生成「{n}」距边缘 {x} px。','v.missimg':'data 中找不到图片：{p}','v.noimg':'未加载 data — 预览为占位符。','v.noent':'生成引用「{n}」但 data 中无对应 .txt。',
+'v.terdepth':'{n}：depth ≤ 0，四边形反向。','v.terrect':'{n}：尺寸 ≤ 0，坡没有面积。',
+'set.addset':'添加 set','set.addfile':'添加 file','set.addscene':'添加 scene','set.name':'set 名称','set.empty':'还没有 set。','set.other':'全局设置','set.hint':'set 之外原样保留。','set.del':'删除行','set.up':'上移','set.down':'下移',
+'st.main':'{b} 块 · {s} 生成 · {w} wait · {t} 地形 · 长度 {l}','st.on':'自动保存开','st.at':'已存 {t}','st.off':'存储不可用','act.undo':'撤销',
+'toast.copied':'已复制 ✓','toast.copyfail':'复制失败','toast.saved':'{n} 已保存','toast.opened':'已加载 {n} 块','toast.openfail':'无法读取','toast.cleared':'已清空','toast.empty':'已空','toast.added':'已添加：{n}','toast.deleted':'已删除：{n}','toast.applied':'源码已应用','toast.parsefail':'无法解析','toast.projSaved':'项目已保存','toast.projLoaded':'项目已加载','toast.demo':'演示关卡已加载',
+'help.title':'帮助','help.h1':'关卡文件结构',
+'help.p1':'头部命令（含地形 wall/hole/basemap）+ 对象块；块以主命令开始、以 at 结束。','help.p2':'加载 data 后场景预览绘制真实背景与面板并带相机。俯视图是空间编辑器：生成点、闸门与地形四边形都在其中，可拖动主体与角手柄。','help.p3':'coords x 相对屏幕；绝对 X = at + coords.x。地形 xpos 为滚动位置，zpos 为下边，depth 向上。',
+'help.h2':'块组成','help.h3':'快捷键','help.k6':'场景相机：平移/缩放','help.k6b':'复制脚本','help.k1':'撤销/重做','help.k2':'复制/删除','help.k3':'按步长移动 at（×10）','help.k5':'保存/打开','help.k7':'取消选择/帮助',
+'help.h4':'说明','help.l1':'无损往返。','help.l2':'group 持续生效；wait 停止滚动。','help.l3':'boss 1 切换音乐并结束关卡。','help.l4':'预览只画 GIF 第一帧。','help.l5':'实体核对按 data/ 文件名。','help.l6':'地形：wall/hole 用角偏移加 depth；basemap 用 xpos/zpos/xsize/zsize/amin/amax；编辑结果写回原命令参数。',
+'help.demo':'加载演示'},
+es:{'app.sub':'línea de tiempo · terreno · cámara de escenario','tab.stage':'Archivo de nivel','tab.set':'levels.txt',
+'tt.undo':'Deshacer','tt.redo':'Rehacer','tt.new':'Nuevo','tt.open':'Abrir .txt / .json','tt.save':'Guardar .json','tt.help':'Ayuda (F1)','tt.lang':'Idioma','tt.son':'Sonido: on','tt.soff':'Sonido: off',
+'vfs.load':'Cargar carpeta data','vfs.tt':'Elige raíz del mod o data/','vfs.drop':'SUELTA LA CARPETA DATA','vfs.none':'sin datos','vfs.files':'{n} archivos','vfs.loaded':'Indexado: {n} archivos','vfs.empty':'Sin archivos legibles',
+'sec.add':'Añadir eventos','sec.ter':'Terreno','sec.mat':'Materiales','sec.insp':'Inspector','sec.props':'Propiedades del nivel','sec.view':'Vista y campo','sec.stage':'Vista del escenario','sec.events':'Eventos','sec.code':'Script del nivel',
+'ter.wall':'Pared','ter.hole':'Hoyo','ter.ramp':'Rampa',
+'ter.hint':'Wall / hole / basemap se editan en el mapa cenital: arrastra el cuerpo para mover (xpos/zpos) y las esquinas para dar forma. El borde superior fija depth hacia arriba desde zpos; alt>0 en pared = altura de plataforma.',
+'mat.hint':'Resuelto desde la carpeta data. Teja roja = la ruta apunta a una imagen que falta.',
+'add.entity':'entidad','add.at':'at','add.count':'cantidad','add.spawn':'Spawn','add.wave':'Oleada','add.wait':'Wait','add.group':'Group','add.music':'Música','add.load':'Load',
+'add.hint':'Una oleada crea N spawns en la misma posición de scroll, repartidos en Z. Cada bloque termina con «at».',
+'insp.none':'NADA SELECCIONADO','insp.multi':'SELECCIONADOS: {n}','ev.dup':'Duplicar','ev.del':'Eliminar',
+'insp.found':'en data','insp.miss':'FALTA en data','insp.unknown':'data sin cargar',
+'insp.hint':'Haz clic en un chip, en un punto o cuad del mapa, o en una forma de la vista. Arrastra para mover.','insp.hintMulti':'Edición en grupo: cambiar «at» mueve todos los bloques.',
+'props.hint':'Campo vacío = comando eliminado. En spawn1/spawn2 la z es relativa a z min; en coords es absoluta.',
+'type0':'0 · normal','type1':'1 · bonus','type2':'2 · HUD propio',
+'view.width':'ancho','view.length':'largo','view.abs':'X absoluta','view.snap':'Paso de ajuste',
+'view.hint':'Largo 0 = automático. El rango z viene de «z» en levels.txt (160–230).',
+'tl.fit':'Ajustar','tl.zoomin':'Acercar','tl.zoomout':'Alejar','tl.wait':'wait','tl.group':'group','tl.music':'music','tl.other':'otros',
+'st.fit':'Ajustar escenario','st.pan':'arrastrar = pan · rueda = zoom · arrastrar puntos = mover spawn',
+'mm.title':'Vista cenital · X / Z','mm.l1':'spawn','mm.l2':'puerta wait','mm.l3':'boss','mm.l4':'inicio jugador','mm.hint':'arrastrar cuad = mover · esquinas = forma',
+'ev.all':'Todos','ev.other':'Otros','ev.search':'Buscar entidad / comando…','ev.bulk':'Eliminar {n}','ev.empty':'Aún no hay eventos.<br>Añade un spawn o abre un archivo.','ev.empty2':'Nada coincide.','ev.up':'Antes','ev.down':'Después','ev.noat':'¡sin at!',
+'code.gen':'Generado','code.src':'Fuente','code.apply':'Aplicar fuente','code.copy':'Copiar','code.dl':'Descargar .txt','code.stats':'{l} líneas · {b} bloques',
+'val.title':'VALIDACIÓN','val.hint':'Haz clic en un aviso para seleccionar el objeto.','val.ok':'Sin avisos.','val.err':'ERR','val.warn':'AVS','val.info':'INF',
+'v.noat':'El bloque «{n}» no tiene «at».','v.nocoords':'El spawn «{n}» no tiene coords.','v.noname':'Nombre de entidad vacío.','v.zout':'Spawn «{n}» z={z} fuera del campo {a}–{b}.','v.negat':'«at» negativo en «{n}».','v.grouporder':'group min ({a}) > max ({b}).','v.nopath':'music sin ruta.','v.nobossmusic':'Hay boss pero falta bossmusic.','v.nowait':'Sin wait ni boss.','v.dupwait':'Dos wait en {a}.','v.unknown':'Comando «{n}» conservado.','v.far':'Spawn «{n}» a {x} px del borde.','v.missimg':'Imagen no encontrada: {p}','v.noimg':'data no cargada: marcadores.','v.noent':'El spawn referencia «{n}» sin .txt coincidente.',
+'v.terdepth':'{n}: depth ≤ 0, cuad invertido.','v.terrect':'{n}: tamaño ≤ 0, la rampa no tiene área.',
+'set.addset':'Añadir set','set.addfile':'Añadir file','set.addscene':'Añadir scene','set.name':'nombre del set','set.empty':'Aún no hay sets.','set.other':'Ajustes globales','set.hint':'Fuera de los sets se conserva tal cual.','set.del':'Eliminar fila','set.up':'Subir','set.down':'Bajar',
+'st.main':'{b} bloques · {s} spawns · {w} waits · {t} terreno · largo {l}','st.on':'Autoguardado on','st.at':'Guardado {t}','st.off':'Sin almacenamiento','act.undo':'Deshacer',
+'toast.copied':'Copiado ✓','toast.copyfail':'Fallo al copiar','toast.saved':'{n} guardado','toast.opened':'Cargados: {n} bloques','toast.openfail':'No se pudo leer','toast.cleared':'Vaciado','toast.empty':'Ya está vacío','toast.added':'Añadido: {n}','toast.deleted':'Eliminado: {n}','toast.applied':'Fuente aplicada','toast.parsefail':'No se pudo analizar','toast.projSaved':'Proyecto guardado','toast.projLoaded':'Proyecto cargado','toast.demo':'Nivel de demo cargado',
+'help.title':'AYUDA','help.h1':'Cómo funciona un archivo de nivel',
+'help.p1':'Cabecera (incluye terreno wall/hole/basemap) + bloques de objetos; cada bloque termina con at.','help.p2':'Carga data para el fondo real con cámara. El mapa cenital es el editor espacial: puntos, puertas y cuads de terreno; arrastra cuerpos y esquinas.','help.p3':'coords x relativa a la pantalla; X absoluta = at + coords.x. En terreno, xpos es scroll, zpos el borde inferior y depth hacia arriba.',
+'help.h2':'Anatomía','help.h3':'Atajos','help.k6':'cámara: pan / zoom','help.k6b':'copiar script','help.k1':'deshacer/rehacer','help.k2':'duplicar/eliminar','help.k3':'mover at (×10)','help.k5':'guardar/abrir','help.k7':'deseleccionar/ayuda',
+'help.h4':'Notas','help.l1':'Sin pérdidas.','help.l2':'group vigente hasta cambiar; wait detiene el scroll.','help.l3':'boss 1 cambia música y termina el nivel.','help.l4':'La vista dibuja el primer fotograma de los GIF.','help.l5':'El cruce usa nombres de archivo en data/.','help.l6':'Terreno: wall/hole usan offsets de esquina + depth; basemap usa xpos/zpos/xsize/zsize/amin/amax; se escriben como argumentos originales.',
+'help.demo':'Cargar demo'},
+pt:{'app.sub':'linha do tempo · terreno · câmera do cenário','tab.stage':'Arquivo de nível','tab.set':'levels.txt',
+'tt.undo':'Desfazer','tt.redo':'Refazer','tt.new':'Novo','tt.open':'Abrir .txt / .json','tt.save':'Salvar .json','tt.help':'Ajuda (F1)','tt.lang':'Idioma','tt.son':'Som: on','tt.soff':'Som: off',
+'vfs.load':'Carregar pasta data','vfs.tt':'Escolha raiz do mod ou data/','vfs.drop':'SOLTE A PASTA DATA','vfs.none':'sem dados','vfs.files':'{n} arquivos','vfs.loaded':'Indexado: {n} arquivos','vfs.empty':'Sem arquivos legíveis',
+'sec.add':'Adicionar eventos','sec.ter':'Terreno','sec.mat':'Materiais','sec.insp':'Inspetor','sec.props':'Propriedades do nível','sec.view':'Visão e campo','sec.stage':'Prévia do cenário','sec.events':'Eventos','sec.code':'Script do nível',
+'ter.wall':'Parede','ter.hole':'Buraco','ter.ramp':'Rampa',
+'ter.hint':'Wall / hole / basemap são editados no mapa de cima: arraste o corpo para mover (xpos/zpos) e os cantos para dar forma. A borda superior define depth para cima de zpos; alt>0 em parede = altura da plataforma.',
+'mat.hint':'Resolvido da pasta data. Tile vermelho = caminho aponta para imagem ausente.',
+'add.entity':'entidade','add.at':'at','add.count':'quantidade','add.spawn':'Spawn','add.wave':'Onda','add.wait':'Wait','add.group':'Group','add.music':'Música','add.load':'Load',
+'add.hint':'Uma onda cria N spawns na mesma posição de scroll, distribuídos em Z. Todo bloco termina com «at».',
+'insp.none':'NADA SELECIONADO','insp.multi':'SELECIONADOS: {n}','ev.dup':'Duplicar','ev.del':'Excluir',
+'insp.found':'em data','insp.miss':'FALTA em data','insp.unknown':'data não carregada',
+'insp.hint':'Clique num chip, num ponto ou quad do mapa, ou numa forma da prévia. Arraste para mover.','insp.hintMulti':'Edição em grupo: mudar «at» move todos os blocos.',
+'props.hint':'Campo vazio = comando removido. Em spawn1/spawn2 o z é relativo ao z min; em coords é absoluto.',
+'type0':'0 · normal','type1':'1 · bônus','type2':'2 · HUD próprio',
+'view.width':'largura','view.length':'comprimento','view.abs':'X absoluto','view.snap':'Passo de encaixe',
+'view.hint':'Comprimento 0 = automático. O intervalo z vem de «z» no levels.txt (160–230).',
+'tl.fit':'Ajustar','tl.zoomin':'Ampliar','tl.zoomout':'Reduzir','tl.wait':'wait','tl.group':'group','tl.music':'music','tl.other':'outros',
+'st.fit':'Ajustar cenário','st.pan':'arrastar = pan · roda = zoom · arrastar pontos = mover spawn',
+'mm.title':'Vista de cima · X / Z','mm.l1':'spawn','mm.l2':'portão wait','mm.l3':'boss','mm.l4':'início do jogador','mm.hint':'arrastar quad = mover · cantos = forma',
+'ev.all':'Todos','ev.other':'Outros','ev.search':'Buscar entidade / comando…','ev.bulk':'Excluir {n}','ev.empty':'Ainda não há eventos.<br>Adicione um spawn ou abra um arquivo.','ev.empty2':'Nada corresponde.','ev.up':'Antes','ev.down':'Depois','ev.noat':'sem at!',
+'code.gen':'Gerado','code.src':'Fonte','code.apply':'Aplicar fonte','code.copy':'Copiar','code.dl':'Baixar .txt','code.stats':'{l} linhas · {b} blocos',
+'val.title':'VALIDAÇÃO','val.hint':'Clique num aviso para selecionar o objeto.','val.ok':'Nenhum problema.','val.err':'ERR','val.warn':'AVS','val.info':'INF',
+'v.noat':'O bloco «{n}» não tem «at».','v.nocoords':'O spawn «{n}» não tem coords.','v.noname':'Nome de entidade vazio.','v.zout':'Spawn «{n}» z={z} fora do campo {a}–{b}.','v.negat':'«at» negativo em «{n}».','v.grouporder':'group min ({a}) > max ({b}).','v.nopath':'music sem caminho.','v.nobossmusic':'Há boss mas falta bossmusic.','v.nowait':'Sem wait nem boss.','v.dupwait':'Dois wait em {a}.','v.unknown':'Comando «{n}» preservado.','v.far':'Spawn «{n}» a {x} px da borda.','v.missimg':'Imagem não encontrada: {p}','v.noimg':'data não carregada: marcadores.','v.noent':'O spawn referencia «{n}» sem .txt correspondente.',
+'v.terdepth':'{n}: depth ≤ 0, quad invertido.','v.terrect':'{n}: tamanho ≤ 0, a rampa não tem área.',
+'set.addset':'Adicionar set','set.addfile':'Adicionar file','set.addscene':'Adicionar scene','set.name':'nome do set','set.empty':'Ainda não há sets.','set.other':'Configurações globais','set.hint':'Fora dos sets é preservado.','set.del':'Excluir linha','set.up':'Subir','set.down':'Descer',
+'st.main':'{b} blocos · {s} spawns · {w} waits · {t} terreno · comprimento {l}','st.on':'Autosave on','st.at':'Salvo {t}','st.off':'Sem armazenamento','act.undo':'Desfazer',
+'toast.copied':'Copiado ✓','toast.copyfail':'Falha ao copiar','toast.saved':'{n} salvo','toast.opened':'Carregados: {n} blocos','toast.openfail':'Não leu','toast.cleared':'Limpo','toast.empty':'Já vazio','toast.added':'Adicionado: {n}','toast.deleted':'Excluído: {n}','toast.applied':'Fonte aplicada','toast.parsefail':'Nada parseado','toast.projSaved':'Projeto salvo','toast.projLoaded':'Projeto carregado','toast.demo':'Nível de demonstração carregado',
+'help.title':'AJUDA','help.h1':'Como funciona um arquivo de nível',
+'help.p1':'Cabeçalho (inclui terreno wall/hole/basemap) + blocos de objetos; cada bloco termina com at.','help.p2':'Carregue data para o fundo real com câmera. O mapa de cima é o editor espacial: pontos, portões e quads de terreno; arraste corpos e cantos.','help.p3':'coords x relativo à tela; X absoluto = at + coords.x. No terreno, xpos é scroll, zpos a borda inferior e depth para cima.',
+'help.h2':'Anatomia','help.h3':'Atalhos','help.k6':'câmera: pan / zoom','help.k6b':'copiar script','help.k1':'desfazer/refazer','help.k2':'duplicar/excluir','help.k3':'mover at (×10)','help.k5':'salvar/abrir','help.k7':'desmarcar/ajuda',
+'help.h4':'Notas','help.l1':'Sem perdas.','help.l2':'group vigente até mudar; wait para o scroll.','help.l3':'boss 1 troca música e encerra o nível.','help.l4':'A prévia desenha o primeiro quadro dos GIF.','help.l5':'O cruzamento usa nomes de arquivo em data/.','help.l6':'Terreno: wall/hole usam offsets de canto + depth; basemap usa xpos/zpos/xsize/zsize/amin/amax; escritos como argumentos originais.',
+'help.demo':'Carregar demo'}
+};
+function t(k,v){let s=(T[S.lang]&&T[S.lang][k])||T.en[k]||k;if(v)for(const q in v)s=s.split('{'+q+'}').join(v[q]);return s;}
+
+/* icons */
+const I={undo:'<path d="M4 9h10a5.5 5.5 0 0 1 0 11H9"/><path d="M8 5L4 9l4 4"/>',redo:'<path d="M20 9H10a5.5 5.5 0 0 0 0 11h5"/><path d="M16 5l4 4-4 4"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15h6"/>',open:'<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/>',save:'<path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',volx:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.9.4-1.2 1-1.2 1.9"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',plus:'<path d="M5 12h14M12 5v14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',wave:'<path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/>',gate:'<path d="M6 3v18M18 3v18"/><path d="M6 8h12M6 16h12"/>',group:'<rect x="3" y="5" width="7" height="6" rx="1"/><rect x="14" y="5" width="7" height="6" rx="1"/><rect x="8" y="14" width="8" height="6" rx="1"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',box:'<rect x="4" y="6" width="16" height="12"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',trash:'<path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l1 13h9l1-13"/>',chevu:'<path d="M6 14l6-6 6 6"/>',chevd:'<path d="M6 10l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M4 12l5 5L20 6"/>',dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+wall:'<rect x="3" y="5" width="18" height="14"/><path d="M3 12h18M9 5v7M15 12v7"/>',
+hole:'<path d="M3 8h6l3 9 3-9h6"/>',
+ramp:'<path d="M4 20L20 8"/><path d="M4 20h16"/><path d="M20 8v12"/>'};
+const ic=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(I[n]||'')+'</svg>';
+document.querySelectorAll('[data-i]').forEach(e=>{e.innerHTML=ic(e.dataset.i);e.removeAttribute('data-i');});
+
+/* VFS */
+const LOADING={};
+const VFS={map:new Map(),urls:new Map(),imgs:new Map(),list:[],root:'',count:0,ents:[],ver:0};
+function entBase(o){return o.path.split('/').pop().replace(/\.txt$/i,'').toLowerCase();}
+function entityExists(name){if(!VFS.count||!name)return null;const n=String(name).toLowerCase();return VFS.ents.some(o=>entBase(o)===n);}
+function vfsIndex(list){
+  VFS.urls.forEach(u=>URL.revokeObjectURL(u));
+  VFS.map.clear();VFS.urls.clear();VFS.imgs.clear();VFS.list=[];VFS.root='';VFS.ver++;
+  for(const f of list){
+    let p=(f.webkitRelativePath||f.name||'').replace(/\\/g,'/');if(!p)continue;
+    const parts=p.split('/');if(!VFS.root&&parts.length>1)VFS.root=parts[0];
+    const low=p.toLowerCase();
+    VFS.map.set(low,f);
+    if(parts.length>1)VFS.map.set(parts.slice(1).join('/').toLowerCase(),f);
+    if(low.startsWith('data/'))VFS.map.set(low.slice(5),f);
+    VFS.list.push({path:p,file:f});
+  }
+  VFS.count=VFS.map.size;
+  VFS.ents=VFS.list.filter(o=>/\.txt$/i.test(o.path)
+    && !/\/(levels|scripts|scenes|sounds|music|bgs|fonts|sprites\/system)\//i.test(o.path)
+    && !/(^|\/)(models|levels|video|lifebar|menu|credits|options|control|keyboard|joystick|default|global|update|keyall|key\d+|pause|select|title)\.txt$/i.test(o.path));
+  return VFS.count;
+}
+function vfsFile(rel){if(!rel||!VFS.count)return null;let k=String(rel).replace(/\\/g,'/').replace(/^\.\//,'').toLowerCase();
+  return VFS.map.get(k)||VFS.map.get(k.replace(/^data\//,''))||VFS.map.get('data/'+k)||null;}
+function vfsURL(rel){const f=vfsFile(rel);if(!f)return null;let u=VFS.urls.get(rel);if(!u){u=URL.createObjectURL(f);VFS.urls.set(rel,u);}return u;}
+function vfsImg(rel){const c=VFS.imgs.get(rel);
+  if(c===LOADING)return null;
+  if(c!==undefined)return c;
+  const u=vfsURL(rel);
+  if(!u){VFS.imgs.set(rel,null);return null;}
+  VFS.imgs.set(rel,LOADING);
+  const im=new Image();
+  im.onload=()=>{VFS.imgs.set(rel,im);dirty=true;};
+  im.onerror=()=>{VFS.imgs.set(rel,null);dirty=true;};
+  im.src=u;return null;}
+function vfsHas(rel){return !!vfsFile(rel);}
+function walkEntry(en,out,done){
+  if(en.isFile){en.file(f=>{out.push(f);done();},()=>done());}
+  else if(en.isDirectory){const rd=en.createReader(),all=[];
+    const step=()=>rd.readEntries(es=>{if(!es.length){let l=all.length;if(!l)return done();all.forEach(c=>walkEntry(c,out,()=>{if(--l===0)done();}));}else{all.push(...es);step();}},()=>done());step();}
+  else done();
+}
+function onFiles(list){
+  const n=vfsIndex(list);
+  if(!n){toast(t('vfs.empty'),'bad');snd.bad();return;}
+  const bd=$('btnDir');if(bd)bd.classList.add('loaded');
+  toast(t('vfs.loaded',{n}),'ok');snd.copy();
+  matKey='';valKey='';inspKey='';refresh();
+}
+$('btnDir').addEventListener('click',()=>$('dirIn').click());
+$('dirIn').addEventListener('change',e=>{onFiles([...e.target.files]);e.target.value='';});
+let dragDepth=0;
+window.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dragDepth++;$('drop').classList.add('on');}});
+window.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();});
+window.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('drop').classList.remove('on');}});
+window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('drop').classList.remove('on');
+  const items=e.dataTransfer&&e.dataTransfer.items;if(!items)return;
+  const entries=[];for(const it of items){const en=it.webkitGetAsEntry&&it.webkitGetAsEntry();if(en)entries.push(en);}
+  if(!entries.length){onFiles([...e.dataTransfer.files]);return;}
+  const files=[];let l=entries.length;entries.forEach(en=>walkEntry(en,files,()=>{if(--l===0)onFiles(files);}));});
+
+/* model */
+const LS='openbor_level_studio_v14';
+const TER=new Set(['wall','hole','basemap']);
+const HEADER=new Set(['background','bglayer','fglayer','panel','frontpanel','order','water','rock','mirror','loadingbg','palette','cameratype','cameraoffset','scrollspeed','type','bossmusic','spawn1','spawn2','spawn3','spawn4','direction','settime','hole','wall','basemap','endhole','blocked','gravity','maxfallspeed','maxtossspeed','stagenumber','noscreenshot','nopause','setweap','levelscript','gfxshadow']);
+const LEADER=new Set(['spawn','wait','group','load','blockade','light','scrollx','scrollz','setpalette','shadowcolor','shadowalpha','shadowopacity','musicfade','music']);
+let S={mode:'stage',nodes:[],sets:[],nextId:1,sel:[],lang:'en',sound:true,filter:'all',search:'',view:{zmin:160,zmax:230,width:320,length:0,zoom:'fit',pan:0,snap:10,abs:true},file:'stage1.txt',srcTab:'gen'};
+let ZOOM=.4,PAN=0,dirty=true,drag=null,lastText='',renderedCode='',inspKey='',valKey='',matKey='',setKey='';
+let sview={x:0,span:0};
+function L(cmd,args,raw){return{cmd:cmd.toLowerCase(),tok:cmd,args:(args||[]).map(String),raw:raw!==undefined?raw:'',dirty:raw===undefined,comment:''};}
+function fmt(l){if(!l.dirty)return l.raw;const a=l.args.filter(x=>x!=='').join(' ');return l.tok+(a?' '+a:'')+(l.comment?' '+l.comment:'');}
+function parseLine(raw){const h=raw.indexOf('#');const code=(h>=0?raw.slice(0,h):raw).trim();const cm=h>=0?raw.slice(h):'';
+  if(!code)return{cmd:'#',tok:'#',args:[],raw,dirty:false,comment:cm};
+  const p=code.split(/\s+/);return{cmd:p[0].toLowerCase(),tok:p[0],args:p.slice(1),raw,dirty:false,comment:cm};}
+function sub(b,c){return b.lines.find(l=>l.cmd===c);}
+function setSub(b,c,args){const l=sub(b,c);if(l){l.args=args.map(String);l.dirty=true;}else{const n=L(c,args);const i=b.lines.findIndex(x=>x.cmd==='at');b.lines.splice(i<0?b.lines.length:i,0,n);}b.type=blockType(b);}
+function delSub(b,c){b.lines=b.lines.filter(l=>l.cmd!==c);}
+function atOf(b){const l=sub(b,'at');return l&&l.args.length?parseInt(l.args[0],10):null;}
+function setAt(b,v){setSub(b,'at',[Math.round(v)]);}
+function blockType(b){const l=b.lines.find(x=>LEADER.has(x.cmd));return l?l.cmd:'unknown';}
+function spawnName(b){const l=b.lines.find(x=>LEADER.has(x.cmd));return l&&l.args[0]?l.args[0]:'';}
+function coordsOf(b){const l=sub(b,'coords');return l?{x:+l.args[0]||0,z:+l.args[1]||0,a:+l.args[2]||0}:null;}
+function blocks(){return S.nodes.filter(n=>n.kind==='block');}
+function terrains(){return S.nodes.filter(n=>n.kind==='prop'&&TER.has(n.cmd));}
+function byId(id){return S.nodes.find(n=>n.id===id);}
+function selNodes(){const s=new Set(S.sel);return S.nodes.filter(n=>s.has(n.id));}
+function isBoss(b){const l=sub(b,'boss');return l&&l.args[0]==='1';}
+function colorFor(n){let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return PAL[h%PAL.length];}
+function levelLen(){if(S.view.length>0)return S.view.length;let m=0;for(const b of blocks()){const a=atOf(b)||0;const c=coordsOf(b);m=Math.max(m,a+(c?Math.max(0,c.x):0));}return Math.max(600,m+400);}
+/* terrain geometry */
+function terArgs(n){return n.lines[0].args.map(Number);}
+function terQuad(n){const a=terArgs(n);const x=a[0]||0,z=a[1]||0,ul=a[2]||0,ll=a[3]||0,ur=a[4]||0,lr=a[5]||0,depth=a[6]||0;
+  return{x,z,ul,ll,ur,lr,depth,alt:a[7]||0,type:a[8]||0,
+    c:{ul:{x:x+ul,z:z-depth},ur:{x:x+ur,z:z-depth},ll:{x:x+ll,z:z},lr:{x:x+lr,z:z}}};}
+function terRect(n){const a=terArgs(n);return{x:a[0]||0,z:a[1]||0,w:a[2]||0,h:a[3]||0,amin:a[4]||0,amax:a[5]||0};}
+function terWrite(n,a){n.lines[0].args=a.map(v=>String(Math.round(v)));n.lines[0].dirty=true;}
+function pip(poly,x,y){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
+function parseStage(text){
+  const lines=text.split(/\r?\n/),nodes=[];let pend=[],id=1;
+  const isMusicObj=i=>{for(let j=i+1;j<lines.length;j++){const p=parseLine(lines[j]);if(p.cmd==='#')continue;return p.cmd==='at';}return false;};
+  const flush=at=>{if(!pend.length)return;const has=pend.some(l=>LEADER.has(l.cmd));
+    if(!has&&at===null)pend.forEach(l=>nodes.push({id:id++,kind:'raw',raw:l.raw}));
+    else{const b={id:id++,kind:'block',lines:pend};b.type=blockType(b);nodes.push(b);}pend=[];};
+  lines.forEach((raw,i)=>{const l=parseLine(raw);
+    if(l.cmd==='at'){pend.push(l);const v=parseInt(l.args[0],10);flush(Number.isFinite(v)?v:null);return;}
+    if(HEADER.has(l.cmd)||(l.cmd==='music'&&!isMusicObj(i))){flush(null);nodes.push({id:id++,kind:'prop',lines:[l],cmd:l.cmd});return;}
+    if(l.cmd==='#'&&!pend.length){nodes.push({id:id++,kind:'raw',raw});return;}
+    pend.push(l);});
+  flush(null);return{nodes,nextId:id};
+}
+function serializeStage(){const out=[];for(const n of S.nodes){if(n.kind==='raw')out.push(n.raw);else out.push(n.lines.map(fmt).join('\n'));}return out.join('\n');}
+function parseSet(text){const rows=[];let id=1;text.split(/\r?\n/).forEach(raw=>{const l=parseLine(raw);rows.push({id:id++,cmd:l.cmd,tok:l.tok,args:l.args,raw,dirty:false,comment:l.comment});});return{rows,nextId:id};}
+function serializeSet(){return S.sets.map(r=>r.dirty?(r.tok+(r.args.length?' '+r.args.join(' '):'')+(r.comment?' '+r.comment:'')):r.raw).join('\n');}
+function demo(){
+  const txt=['# Stage 1 - Harbor Street','','background data/bgs/stage1/bg.gif','panel      data/bgs/stage1/panel.gif none none','frontpanel data/bgs/stage1/front.gif','order      abcabcabcabc','direction  right','settime    99','type       0','music      data/music/stage1.bor 0','bossmusic  data/music/boss.bor 0','spawn1     60 40','spawn2     90 60','','# terrain: pit at the right edge, crate platform mid-stage','hole 1180 236 -30 -34 30 34 46','wall 620 200 -40 -44 40 44 30 24','basemap 300 170 140 50 0 18','','# --- wave 1 ---','spawn thug','alias Galsia','coords 380 180','at 0','','spawn thug','coords 420 205','at 0','','wait','at 0','','group 2 4','at 200','','# --- wave 2 ---','spawn thug','coords 360 170','at 300','','spawn knife_thug','alias Signal','map 1','coords 400 210','at 300','','wait','at 300','','# --- wave 3 ---','spawn biker','coords 520 190','at 700','','spawn thug','health 60','coords 380 200','at 700','','spawn thug','coords 400 175','at 700','','wait','at 700','','music data/music/boss.bor 0','at 1100','','# --- boss ---','spawn abadede','boss 1','alias Abadede','health 300','coords 400 190','at 1200','','wait','at 1200',''].join('\n');
+  const r=parseStage(txt);S.nodes=r.nodes;S.nextId=r.nextId;
+  S.sets=parseSet(['# levels.txt','','set easy','z 160 230','file data/levels/stage1.txt','file data/levels/stage2.txt','next','','set normal','z 160 230','file data/levels/stage1.txt','scene data/scenes/intro.txt','file data/levels/stage2.txt','next',''].join('\n')).rows;
+}
+let saveT=null;
+function persistSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,500);}
+function saveNow(){try{localStorage.setItem(LS,JSON.stringify({v:1,text:serializeStage(),sets:serializeSet(),view:S.view,lang:S.lang,sound:S.sound,mode:S.mode,file:S.file}));
+  setT('saveTxt',t('st.at',{t:new Date().toLocaleTimeString(LOC[S.lang]||'en-GB',{hour:'2-digit',minute:'2-digit'})}));
+  const cs=$('chipSave');if(cs)cs.classList.add('ok');}catch(e){setT('saveTxt',t('st.off'));}}
+function load(){let raw=null;try{raw=localStorage.getItem(LS);}catch(e){}
+  if(raw){try{const d=JSON.parse(raw);
+    if(typeof d.text==='string'){const r=parseStage(d.text);S.nodes=r.nodes;S.nextId=r.nextId;}
+    if(typeof d.sets==='string')S.sets=parseSet(d.sets).rows;
+    if(d.view)S.view=Object.assign(S.view,d.view);
+    if(LANGS.includes(d.lang))S.lang=d.lang;if(d.sound===false)S.sound=false;
+    if(d.mode==='set')S.mode='set';if(d.file)S.file=d.file;
+    if(S.nodes.length||S.sets.length)return;}catch(e){}}
+  demo();}
+const H=[];let hi=-1;
+const snap=()=>JSON.stringify({nodes:S.nodes,sets:S.sets,nextId:S.nextId});
+function push(){H.splice(hi+1);H.push(snap());if(H.length>120)H.shift();hi=H.length-1;updUndo();}
+function apply(s){const d=JSON.parse(s);S.nodes=d.nodes;S.sets=d.sets;S.nextId=d.nextId;prune();inspKey='';refresh();}
+function undo(){if(hi>0){hi--;apply(H[hi]);snd.undo();updUndo();}}
+function redo(){if(hi<H.length-1){hi++;apply(H[hi]);snd.undo();updUndo();}}
+function updUndo(){const u=$('btnUndo'),r=$('btnRedo');if(u)u.disabled=hi<=0;if(r)r.disabled=hi>=H.length-1;}
+function prune(){const ids=new Set(S.nodes.map(n=>n.id));S.sel=S.sel.filter(i=>ids.has(i));}
+let AC=null,MG=null;
+function beep(f,d=.05,ty='square',v=1){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!MG){MG=AC.createGain();MG.gain.value=.05;MG.connect(AC.destination);}const tm=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,tm);g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(v,tm+.008);g.gain.exponentialRampToValueAtTime(.0001,tm+d);o.connect(g);g.connect(MG);o.start(tm);o.stop(tm+d+.02);}catch(e){}}
+const snd={tick:()=>beep(480,.035,'square',.6),add:()=>beep(660,.06),del:()=>beep(200,.07,'sawtooth',.8),undo:()=>beep(340,.05,'triangle'),copy:()=>{beep(660,.05);setTimeout(()=>beep(990,.07),65);},bad:()=>beep(140,.12,'sawtooth')};
+function toast(msg,ty='info',act=null,ms=3600){const b=$('toasts');if(!b)return;while(b.children.length>=3)b.firstChild.remove();
+  const el=document.createElement('div');el.className='toast '+ty;el.innerHTML='<span>'+esc(msg)+'</span>';
+  const kill=()=>{if(!el.parentNode)return;el.classList.add('out');setTimeout(()=>el.remove(),260);};
+  if(act){const q=document.createElement('button');q.className='tact';q.textContent=act.label;q.onclick=()=>{act.fn();kill();};el.appendChild(q);}
+  b.appendChild(el);setTimeout(kill,ms);}
+
+/* cached canvas metrics */
+const tl=$('tl'),tx=tl?tl.getContext('2d'):null,tlWrap=$('tlWrap');
+const mm=$('mm'),mx=mm?mm.getContext('2d'):null;
+const st=$('stage'),sx=st?st.getContext('2d'):null;
+let tlW=600,mmW=600,stW=600,stH=190,DPR=1;
+function measureAll(){DPR=window.devicePixelRatio||1;tlW=(tlWrap&&tlWrap.clientWidth)||600;mmW=(mm&&mm.clientWidth)||600;stW=(st&&st.clientWidth)||600;stH=190;dirty=true;}
+const GUT=118,RUL=24,LANE=30;
+function lanes(){const names=[...new Set(blocks().filter(b=>b.type==='spawn').map(spawnName))].filter(Boolean);
+  const rows=names.map(n=>({key:'s:'+n,label:n,color:colorFor(n)}));
+  if(!rows.length)rows.push({key:'s:enemy',label:'enemy',color:PAL[0]});
+  rows.push({key:'wait',label:t('tl.wait'),color:'#ffb320'});
+  if(blocks().some(b=>b.type==='group'))rows.push({key:'group',label:t('tl.group'),color:'#7a5cff'});
+  if(blocks().some(b=>b.type==='music'))rows.push({key:'music',label:t('tl.music'),color:'#3dff9a'});
+  if(blocks().some(b=>!['spawn','wait','group','music'].includes(b.type)))rows.push({key:'other',label:t('tl.other'),color:'#8f97c9'});
+  return rows;}
+function laneOf(b){if(b.type==='spawn')return 's:'+spawnName(b);if(b.type==='wait')return 'wait';if(b.type==='group')return 'group';if(b.type==='music')return 'music';return 'other';}
+function groups(){const map=new Map();for(const b of blocks()){const k=laneOf(b)+'@'+(atOf(b)??'null');if(!map.has(k))map.set(k,{lane:laneOf(b),at:atOf(b),blocks:[]});map.get(k).blocks.push(b);}return[...map.values()];}
+const x2p=v=>GUT+(v-PAN)*ZOOM;
+const p2x=p=>PAN+(p-GUT)/ZOOM;
+function tickStep(){for(const s of[50,100,200,500,1000,2000,5000,10000])if(s*ZOOM>=64)return s;return 20000;}
+function drawTL(){
+  if(!tx||!tl)return;
+  const rows=lanes(),w=tlW,h=RUL+rows.length*LANE+10;
+  if(tl.width!==Math.round(w*DPR)||tl.height!==Math.round(h*DPR)){tl.width=Math.round(w*DPR);tl.height=Math.round(h*DPR);}
+  tl.style.width=w+'px';tl.style.height=h+'px';
+  tx.setTransform(DPR,0,0,DPR,0,0);tx.clearRect(0,0,w,h);
+  tx.fillStyle='#080b1e';tx.fillRect(0,0,w,h);tx.fillStyle='#0d1130';tx.fillRect(0,0,GUT,h);
+  const step=tickStep();
+  tx.font='10px "JetBrains Mono",monospace';
+  for(let v=Math.floor(PAN/step)*step;v<PAN+(w-GUT)/ZOOM+step;v+=step){const p=x2p(v);if(p<GUT-1)continue;tx.fillStyle='rgba(140,150,210,.13)';tx.fillRect(p,RUL,1,h-RUL);}
+  tx.fillStyle='#141a3e';tx.fillRect(0,0,w,RUL);
+  for(let v=Math.floor(PAN/step)*step;v<PAN+(w-GUT)/ZOOM+step;v+=step){const p=x2p(v);if(p<GUT-1)continue;tx.fillStyle='#98a0d6';tx.fillText(String(v),p+4,15);}
+  rows.forEach((r,i)=>{const y=RUL+i*LANE;
+    tx.fillStyle=i%2?'rgba(25,31,77,.35)':'rgba(18,23,58,.35)';tx.fillRect(GUT,y,w-GUT,LANE);
+    tx.fillStyle='#0d1130';tx.fillRect(0,y,GUT,LANE);tx.fillStyle=r.color;tx.fillRect(0,y+8,3,LANE-16);
+    tx.fillStyle='#98a0d6';tx.font='11px Rubik,sans-serif';let lb=r.label;if(lb.length>15)lb=lb.slice(0,14)+'…';tx.fillText(lb,10,y+19);
+    tx.strokeStyle='rgba(43,51,116,.6)';tx.beginPath();tx.moveTo(0,y+LANE+.5);tx.lineTo(w,y+LANE+.5);tx.stroke();});
+  const gs=groups();
+  for(const g of gs){if(g.lane!=='wait'||g.at===null)continue;const p=x2p(g.at);if(p<GUT)continue;
+    tx.strokeStyle='rgba(255,179,32,.55)';tx.setLineDash([5,4]);tx.beginPath();tx.moveTo(p+.5,RUL);tx.lineTo(p+.5,h);tx.stroke();tx.setLineDash([]);}
+  const idx=new Map(rows.map((r,i)=>[r.key,i]));
+  for(const g of gs){const i=idx.get(g.lane);if(i===undefined||g.at===null)continue;
+    const p=x2p(g.at);if(p<GUT-70||p>w)continue;
+    const r=rows[i],y=RUL+i*LANE+6,cw=Math.max(38,Math.min(90,r.label.length*6+26)),ch=LANE-12;
+    const sel=g.blocks.some(b=>S.sel.includes(b.id));
+    tx.fillStyle=r.color;tx.globalAlpha=sel?1:.82;tx.fillRect(Math.max(GUT,p),y,cw,ch);tx.globalAlpha=1;
+    if(g.blocks.some(isBoss)){tx.fillStyle='#ff3b52';tx.fillRect(Math.max(GUT,p),y,3,ch);}
+    tx.fillStyle='#05070f';tx.font='600 10px Rubik,sans-serif';
+    const lbl=g.blocks.length>1?('×'+g.blocks.length):r.label;
+    tx.save();tx.beginPath();tx.rect(Math.max(GUT,p),y,cw,ch);tx.clip();tx.fillText(lbl,Math.max(GUT,p)+6,y+13);tx.restore();
+    if(sel){tx.strokeStyle='#fff';tx.lineWidth=1;tx.setLineDash([4,3]);tx.strokeRect(Math.max(GUT,p)+.5,y+.5,cw-1,ch-1);tx.setLineDash([]);}
+    g._x=Math.max(GUT,p);g._y=y;g._w=cw;g._h=ch;}
+  tl._groups=gs;
+  if(!blocks().length){tx.fillStyle='#6b74a8';tx.font='12px Rubik,sans-serif';tx.fillText(t('ev.empty').replace(/<br>/g,' '),GUT+16,RUL+24);}
+}
+function hitTL(px_,py){for(const g of(tl._groups||[])){if(g._x===undefined)continue;if(px_>=g._x&&px_<=g._x+g._w&&py>=g._y&&py<=g._y+g._h)return g;}return null;}
+if(tl){
+  tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),px_=e.clientX-r.left,py=e.clientY-r.top;
+    tl.setPointerCapture(e.pointerId);const g=hitTL(px_,py);
+    if(g){if(!e.shiftKey)S.sel=g.blocks.map(b=>b.id);else S.sel=[...new Set([...S.sel,...g.blocks.map(b=>b.id)])];
+      drag={kind:'at',px:px_,orig:g.blocks.map(b=>({b,at:atOf(b)??0})),moved:false};refresh();}
+    else{drag={kind:'pan',px:px_,pan:PAN};if(!e.shiftKey&&S.sel.length){S.sel=[];refresh();}}});
+  tl.addEventListener('pointermove',e=>{const r=tl.getBoundingClientRect(),px_=e.clientX-r.left,py=e.clientY-r.top;
+    setT('chipPos','at: '+Math.round(p2x(px_)));
+    if(!drag){tl.style.cursor=hitTL(px_,py)?'grab':'default';return;}
+    if(drag.kind==='pan'){PAN=Math.max(0,drag.pan-(px_-drag.px)/ZOOM);dirty=true;return;}
+    const d=(px_-drag.px)/ZOOM,stp=+S.view.snap;
+    for(const o of drag.orig)setAt(o.b,Math.round((o.at+d)/stp)*stp);
+    drag.moved=true;dirty=true;lightCode();updateInspValues();});
+  tl.addEventListener('pointerup',endTL);tl.addEventListener('pointercancel',endTL);
+  tl.addEventListener('pointerleave',()=>{setT('chipPos','at: —');});
+}
+function endTL(e){if(!drag)return;const d=drag;drag=null;try{tl.releasePointerCapture(e.pointerId);}catch(x){}
+  if(d.kind==='at'&&d.moved){push();refresh();snd.tick();}}
+if(tlWrap)tlWrap.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey){e.preventDefault();const r=tlWrap.getBoundingClientRect();const anchor=p2x(e.clientX-r.left);
+    const list=[.1,.25,.5,1,2,4];const i=list.findIndex(v=>v>=ZOOM);
+    ZOOM=e.deltaY<0?list[Math.min(list.length-1,i+1)]||4:list[Math.max(0,i-1)]||.1;
+    S.view.zoom=ZOOM;PAN=Math.max(0,anchor-(e.clientX-r.left-GUT)/ZOOM);const sz=$('selZoom');if(sz)sz.value=String(ZOOM);}
+  else{e.preventDefault();PAN=Math.max(0,PAN+(e.deltaY+e.deltaX)/ZOOM);}
+  dirty=true;persistSoon();},{passive:false});
+
+/* minimap + terrain editing */
+function mmMaps(){const w=mmW,h=160,pad=28,len=levelLen(),zmin=+S.view.zmin,zmax=+S.view.zmax;
+  return{w,h,pad,len,zmin,zmax,
+    X:v=>pad+v/len*(w-pad-10),
+    Z:v=>30+(v-zmin)/Math.max(1,zmax-zmin)*(h-50),
+    iX:p=>(p-pad)/(w-pad-10)*len,
+    iZ:p=>zmin+(p-30)/(h-50)*(zmax-zmin)};}
+function drawMM(){
+  if(!mx||!mm)return;
+  const M=mmMaps(),w=M.w,h=M.h,X=M.X,Z=M.Z;
+  if(mm.width!==Math.round(w*DPR)||mm.height!==Math.round(h*DPR)){mm.width=Math.round(w*DPR);mm.height=Math.round(h*DPR);}
+  mx.setTransform(DPR,0,0,DPR,0,0);mx.clearRect(0,0,w,h);
+  mx.fillStyle='#080b1e';mx.fillRect(0,0,w,h);
+  mx.fillStyle='rgba(39,215,245,.07)';mx.fillRect(M.pad,30,w-M.pad-10,h-50);
+  mx.strokeStyle='rgba(39,215,245,.3)';mx.strokeRect(M.pad+.5,30.5,w-M.pad-11,h-51);
+  mx.font='9px "JetBrains Mono",monospace';mx.fillStyle='#6b74a8';
+  mx.fillText('z '+M.zmin,2,34);mx.fillText('z '+M.zmax,2,h-22);
+  const step=tickStep();
+  for(let v=0;v<=M.len;v+=step){const p=X(v);mx.fillStyle='rgba(140,150,210,.12)';mx.fillRect(p,30,1,h-50);mx.fillStyle='#6b74a8';mx.fillText(String(v),p+3,h-8);}
+  /* terrain quads */
+  const ters=[];
+  for(const n of terrains()){
+    const sel=S.sel.includes(n.id);let rec={n,handles:{}};
+    if(n.cmd==='basemap'){const r=terRect(n);
+      const x1=X(r.x),x2=X(r.x+r.w),y1=Z(r.z),y2=Z(r.z+r.h);
+      mx.fillStyle='rgba(122,92,255,.16)';mx.fillRect(x1,y1,x2-x1,y2-y1);
+      mx.strokeStyle='#7a5cff';mx.lineWidth=sel?2:1.2;mx.strokeRect(x1+.5,y1+.5,x2-x1-1,y2-y1-1);
+      mx.font='8px "JetBrains Mono",monospace';mx.fillStyle='rgba(122,92,255,.9)';mx.fillText('ramp',x1+3,y1+9);
+      rec.box=[x1,y1,x2,y2];
+      if(sel)rec.handles.br={p:x2,q:y2};
+    }else{
+      const q=terQuad(n);
+      const pts=[[X(q.c.ul.x),Z(q.c.ul.z)],[X(q.c.ur.x),Z(q.c.ur.z)],[X(q.c.lr.x),Z(q.c.lr.z)],[X(q.c.ll.x),Z(q.c.ll.z)]];
+      mx.beginPath();mx.moveTo(pts[0][0],pts[0][1]);mx.lineTo(pts[1][0],pts[1][1]);mx.lineTo(pts[2][0],pts[2][1]);mx.lineTo(pts[3][0],pts[3][1]);mx.closePath();
+      if(n.cmd==='hole'){mx.fillStyle='rgba(5,7,15,.78)';mx.fill();mx.strokeStyle='#ff2e97';mx.setLineDash([5,3]);}
+      else{mx.fillStyle='rgba(255,179,32,.10)';mx.fill();mx.strokeStyle='#ffb320';mx.setLineDash([]);}
+      mx.lineWidth=sel?2:1.2;mx.stroke();mx.setLineDash([]);
+      if(n.cmd==='wall'&&q.alt){mx.font='8px "JetBrains Mono",monospace';mx.fillStyle='rgba(255,179,32,.95)';mx.fillText('h'+q.alt,pts[0][0]+3,pts[0][1]+9);}
+      if(n.cmd==='hole'){mx.font='8px "JetBrains Mono",monospace';mx.fillStyle='rgba(255,46,151,.95)';mx.fillText('pit',pts[0][0]+3,pts[3][1]-3);}
+      rec.poly=pts;
+      if(sel){rec.handles.ul={p:pts[0][0],q:pts[0][1]};rec.handles.ur={p:pts[1][0],q:pts[1][1]};rec.handles.ll={p:pts[3][0],q:pts[3][1]};rec.handles.lr={p:pts[2][0],q:pts[2][1]};}
+    }
+    ters.push(rec);
+  }
+  /* handles on top */
+  for(const rec of ters){for(const k in rec.handles){const hd=rec.handles[k];
+    mx.fillStyle='#0a0e24';mx.fillRect(hd.p-4,hd.q-4,8,8);
+    mx.strokeStyle='#27d7f5';mx.lineWidth=1.5;mx.strokeRect(hd.p-3.5,hd.q-3.5,7,7);}}
+  /* gates + spawns */
+  for(const b of blocks()){if(b.type!=='wait')continue;const a=atOf(b);if(a===null)continue;const p=X(a);
+    mx.strokeStyle='rgba(255,179,32,.75)';mx.setLineDash([4,3]);mx.beginPath();mx.moveTo(p+.5,30);mx.lineTo(p+.5,h-20);mx.stroke();mx.setLineDash([]);}
+  const dots=[];
+  for(const b of blocks()){if(b.type!=='spawn')continue;const a=atOf(b)??0,c=coordsOf(b)||{x:0,z:M.zmin};
+    const ax=S.view.abs?a+c.x:a,p=X(ax),q=Z(clamp(c.z,M.zmin,M.zmax));
+    mx.fillStyle=isBoss(b)?'#ff3b52':colorFor(spawnName(b));mx.beginPath();mx.arc(p,q,isBoss(b)?6:4.5,0,7);mx.fill();
+    if(S.sel.includes(b.id)){mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.beginPath();mx.arc(p,q,8,0,7);mx.stroke();}
+    dots.push({b,p,q});}
+  ['spawn1','spawn2'].forEach((k,i)=>{const n=S.nodes.find(x=>x.kind==='prop'&&x.cmd===k);if(!n)return;const a=n.lines[0].args;
+    const p=X(+a[0]||0),q=Z(clamp(M.zmin+(+a[1]||0),M.zmin,M.zmax));
+    mx.fillStyle='#3dff9a';mx.beginPath();mx.moveTo(p,q-6);mx.lineTo(p+6,q+5);mx.lineTo(p-6,q+5);mx.closePath();mx.fill();
+    mx.fillStyle='#05070f';mx.font='700 8px Rubik';mx.fillText(String(i+1),p-2,q+3);});
+  mm._dots=dots;mm._ters=ters;mm._len=M.len;
+}
+function endMM(e){if(!drag)return;const d=drag;drag=null;
+  try{mm.releasePointerCapture(e.pointerId);}catch(x){}
+  if(d.kind==='xy'||d.kind==='ter'||d.kind==='terh'){push();refresh();snd.tick();}}
+if(mm){
+  mm.addEventListener('pointerdown',e=>{
+    const r=mm.getBoundingClientRect(),px_=e.clientX-r.left,py=e.clientY-r.top;
+    mm.setPointerCapture(e.pointerId);
+    for(const rec of(mm._ters||[])){for(const k in rec.handles){const hd=rec.handles[k];
+      if(Math.hypot(px_-hd.p,py-hd.q)<7){drag={kind:'terh',n:rec.n,h:k};return;}}}
+    for(const rec of(mm._ters||[])){
+      const hit=rec.poly?pip(rec.poly,px_,py):(rec.box&&px_>=rec.box[0]&&px_<=rec.box[2]&&py_>=rec.box[1]&&py_<=rec.box[3]);
+      if(hit){if(!e.shiftKey)S.sel=[rec.n.id];
+        drag={kind:'ter',n:rec.n,start:{px:px_,py:py_,args:rec.n.lines[0].args.map(Number)}};refresh();return;}}
+    let best=null,bd=12;for(const d of(mm._dots||[])){const dist=Math.hypot(px_-d.p,py-d.q);if(dist<bd){bd=dist;best=d;}}
+    if(best){if(!e.shiftKey)S.sel=[best.b.id];drag={kind:'xy',b:best.b};refresh();}
+  });
+  mm.addEventListener('pointermove',e=>{
+    const r=mm.getBoundingClientRect(),px_=e.clientX-r.left,py=e.clientY-r.top;
+    const M=mmMaps();
+    if(!drag){
+      let cur='default';
+      for(const rec of(mm._ters||[])){for(const k in rec.handles){const hd=rec.handles[k];if(Math.hypot(px_-hd.p,py-hd.q)<7)cur='nwse-resize';}}
+      if(cur==='default')for(const rec of(mm._ters||[])){const hit=rec.poly?pip(rec.poly,px_,py):(rec.box&&px_>=rec.box[0]&&px_<=rec.box[2]&&py_>=rec.box[1]&&py_<=rec.box[3]);if(hit){cur='grab';break;}}
+      if(cur==='default'&&(mm._dots||[]).some(d=>Math.hypot(px_-d.p,py-d.q)<12))cur='grab';
+      mm.style.cursor=cur;return;
+    }
+    const stp=+S.view.snap||10;
+    if(drag.kind==='ter'){
+      const a=drag.start.args.slice();
+      const dx=M.iX(px_)-M.iX(drag.start.px);
+      const dz=M.iZ(py_)-M.iZ(drag.start.py);
+      a[0]=Math.max(0,Math.round((drag.start.args[0]+dx)/stp)*stp);
+      a[1]=Math.round((drag.start.args[1]+dz)/stp)*stp;
+      terWrite(drag.n,a);dirty=true;lightCode();updateInspValues();return;
+    }
+    if(drag.kind==='terh'){
+      const a=drag.n.lines[0].args.map(Number);
+      const lx=M.iX(px_),lz=M.iZ(py_);
+      if(drag.n.cmd==='basemap'){
+        if(drag.h==='br'){a[2]=Math.max(8,Math.round((lx-a[0])/stp)*stp);a[3]=Math.max(8,Math.round((lz-a[1])/stp)*stp);}
+      }else if(drag.h==='ul'){a[2]=Math.round((lx-a[0])/stp)*stp;a[6]=Math.max(4,Math.round((a[1]-lz)/stp)*stp);}
+      else if(drag.h==='ur'){a[4]=Math.round((lx-a[0])/stp)*stp;a[6]=Math.max(4,Math.round((a[1]-lz)/stp)*stp);}
+      else{const idx=drag.h==='ll'?3:5;a[idx]=Math.round((lx-a[0])/stp)*stp;
+        const upperZ=a[1]-a[6];a[1]=Math.max(upperZ+4,Math.round(lz/stp)*stp);a[6]=a[1]-upperZ;}
+      terWrite(drag.n,a);dirty=true;lightCode();updateInspValues();return;
+    }
+    if(drag.kind==='xy'){
+      const b=drag.b,a=atOf(b)??0,c=coordsOf(b)||{x:0,z:190,a:0};
+      const ax=clamp(M.iX(px_),0,M.len);
+      const z=clamp(Math.round(M.iZ(py_)),M.zmin,M.zmax);
+      const newAt=S.view.abs?Math.max(0,Math.round((ax-c.x)/stp)*stp):Math.max(0,Math.round(ax/stp)*stp);
+      setAt(b,newAt);setSub(b,'coords',[c.x,z,c.a]);
+      dirty=true;lightCode();updateInspValues();}
+  });
+  mm.addEventListener('pointerup',endMM);
+  mm.addEventListener('pointercancel',endMM);
+}
+
+/* stage preview with camera + terrain overlay */
+function propPath(cmd){const n=S.nodes.find(x=>x.kind==='prop'&&x.cmd===cmd);return n?n.lines[0].args[0]||'':'';}
+function effSpan(){return sview.span>0?sview.span:levelLen();}
+function drawStage(){
+  if(!sx||!st)return;
+  const w=stW,h=stH;
+  if(st.width!==Math.round(w*DPR)||st.height!==Math.round(h*DPR)){st.width=Math.round(w*DPR);st.height=Math.round(h*DPR);}
+  sx.setTransform(DPR,0,0,DPR,0,0);sx.imageSmoothingEnabled=false;sx.clearRect(0,0,w,h);
+  sx.fillStyle='#080b1e';sx.fillRect(0,0,w,h);
+  const len=levelLen(),span=effSpan();
+  const lo=-span*0.25,hiX=Math.max(lo,len-span+span*0.25);
+  sview.x=clamp(sview.x,lo,hiX);
+  const x0=sview.x;
+  const X=Lvl=>(Lvl-x0)/span*w;
+  const bg=vfsImg(propPath('background'));
+  if(bg){sx.drawImage(bg,0,0,w,h);}
+  else{const g=sx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#141a3e');g.addColorStop(1,'#0a0e24');sx.fillStyle=g;sx.fillRect(0,0,w,h);
+    if(!VFS.count){sx.fillStyle='#6b74a8';sx.font='11px Rubik,sans-serif';sx.fillText(t('v.noimg'),10,18);}}
+  const pn=vfsImg(propPath('panel'));
+  if(pn&&pn.width>0){const pw=pn.width,ph=h*0.42;const start=Math.floor(x0/pw)*pw;
+    for(let tile=start;tile<x0+span;tile+=pw){const px0=X(tile),pwS=pw/span*w;if(px0>w||px0+pwS<0)continue;sx.drawImage(pn,px0,h-ph,pwS,ph);}}
+  const zmin=+S.view.zmin,zmax=+S.view.zmax;
+  const zToY=z=>h*0.42+(z-zmin)/Math.max(1,zmax-zmin)*(h*0.42);
+  /* terrain overlay */
+  for(const n of terrains()){
+    if(n.cmd==='basemap'){const r=terRect(n);
+      const x1=X(r.x),x2=X(r.x+r.w),y1=zToY(r.z),y2=zToY(r.z+r.h);
+      sx.fillStyle='rgba(122,92,255,.14)';sx.fillRect(x1,y1,x2-x1,y2-y1);
+      sx.strokeStyle='rgba(122,92,255,.75)';sx.lineWidth=1;sx.strokeRect(x1+.5,y1+.5,x2-x1-1,y2-y1-1);}
+    else{const q=terQuad(n);
+      const pts=[[X(q.c.ul.x),zToY(q.c.ul.z)],[X(q.c.ur.x),zToY(q.c.ur.z)],[X(q.c.lr.x),zToY(q.c.lr.z)],[X(q.c.ll.x),zToY(q.c.ll.z)]];
+      sx.beginPath();sx.moveTo(pts[0][0],pts[0][1]);sx.lineTo(pts[1][0],pts[1][1]);sx.lineTo(pts[2][0],pts[2][1]);sx.lineTo(pts[3][0],pts[3][1]);sx.closePath();
+      if(n.cmd==='hole'){sx.fillStyle='rgba(5,7,15,.62)';sx.fill();sx.strokeStyle='rgba(255,46,151,.85)';sx.setLineDash([4,3]);}
+      else{sx.fillStyle='rgba(255,179,32,.10)';sx.fill();sx.strokeStyle='rgba(255,179,32,.85)';sx.setLineDash([]);}
+      sx.lineWidth=1.2;sx.stroke();sx.setLineDash([]);}
+  }
+  const marks=[];
+  for(const b of blocks()){const a=atOf(b);if(a===null)continue;
+    if(b.type==='wait'){const p=X(a);if(p>-4&&p<w+4){sx.strokeStyle='rgba(255,179,32,.8)';sx.setLineDash([4,3]);sx.beginPath();sx.moveTo(p+.5,0);sx.lineTo(p+.5,h);sx.stroke();sx.setLineDash([]);}}
+    else if(b.type==='spawn'){const c=coordsOf(b)||{x:0,z:zmin};const ax=S.view.abs?a+c.x:a;const p=X(ax),q=zToY(clamp(c.z,zmin,zmax));
+      if(p>-10&&p<w+10){sx.fillStyle=isBoss(b)?'#ff3b52':colorFor(spawnName(b));sx.beginPath();sx.arc(p,q,isBoss(b)?6:4.5,0,7);sx.fill();
+        if(S.sel.includes(b.id)){sx.strokeStyle='#fff';sx.lineWidth=1.5;sx.beginPath();sx.arc(p,q,8,0,7);sx.stroke();}
+        marks.push({b,p,q});}}}
+  ['spawn1','spawn2'].forEach((k,i)=>{const n=S.nodes.find(x=>x.kind==='prop'&&x.cmd===k);if(!n)return;const a=n.lines[0].args;
+    const p=X(+a[0]||0),q=zToY(clamp(zmin+(+a[1]||0),zmin,zmax));
+    sx.fillStyle='#3dff9a';sx.beginPath();sx.moveTo(p,q-6);sx.lineTo(p+6,q+5);sx.lineTo(p-6,q+5);sx.closePath();sx.fill();});
+  const fp=vfsImg(propPath('frontpanel'));
+  if(fp&&fp.width>0){sx.globalAlpha=.55;const pw=fp.width,ph=h*0.5;const start=Math.floor(x0/pw)*pw;
+    for(let tile=start;tile<x0+span;tile+=pw){const px0=X(tile),pwS=pw/span*w;if(px0>w||px0+pwS<0)continue;sx.drawImage(fp,px0,h-ph,pwS,ph);}
+    sx.globalAlpha=1;}
+  sx.font='10px "JetBrains Mono",monospace';sx.fillStyle='#98a0d6';
+  sx.fillText('view '+Math.round(x0)+'…'+Math.round(x0+span)+' / '+len,8,h-8);
+  setT('stInfo',Math.round(x0)+'–'+Math.round(x0+span));
+  st._marks=marks;st._span=span;st._x0=x0;
+}
+let stDrag=null;
+if(st){
+  st.addEventListener('pointerdown',e=>{const r=st.getBoundingClientRect(),px_=e.clientX-r.left,py=e.clientY-r.top;
+    let best=null,bd=12;for(const m of(st._marks||[])){const d=Math.hypot(px_-m.p,py-m.q);if(d<bd){bd=d;best=m;}}
+    st.setPointerCapture(e.pointerId);
+    if(best){if(!e.shiftKey)S.sel=[best.b.id];stDrag={kind:'mark',b:best.b};refresh();}
+    else{stDrag={kind:'pan',px:px_,x0:sview.x};st.classList.add('grab');}});
+  st.addEventListener('pointermove',e=>{if(!stDrag)return;
+    const r=st.getBoundingClientRect(),px_=e.clientX-r.left,py=e.clientY-r.top;
+    if(stDrag.kind==='pan'){const span=st._span||levelLen();sview.span=span;sview.x=stDrag.x0-(px_-stDrag.px)/stW*span;dirty=true;return;}
+    const b=stDrag.b,a=atOf(b)??0,c=coordsOf(b)||{x:0,z:190,a:0};
+    const span=st._span||levelLen(),x0=st._x0||0;
+    const lvl=x0+px_/stW*span;
+    const zmin=+S.view.zmin,zmax=+S.view.zmax;
+    const z=clamp(Math.round(zmin+(py-stH*0.42)/(stH*0.42)*(zmax-zmin)),zmin,zmax);
+    const stp=+S.view.snap;
+    setSub(b,'coords',[Math.round((S.view.abs?lvl-a:lvl)/stp)*stp,z,c.a||0]);
+    dirty=true;lightCode();updateInspValues();});
+  st.addEventListener('pointerup',endSt);st.addEventListener('pointercancel',endSt);
+  st.addEventListener('wheel',e=>{e.preventDefault();
+    const r=st.getBoundingClientRect(),px_=e.clientX-r.left;
+    const span=effSpan(),x0=sview.x;
+    const lvl=x0+px_/stW*span;
+    const nz=clamp(span*(e.deltaY<0?0.85:1.18),120,levelLen()*2);
+    sview.span=nz;sview.x=lvl-px_/stW*nz;dirty=true;persistSoon();},{passive:false});
+}
+function endSt(e){if(!stDrag)return;const d=stDrag;stDrag=null;if(st)st.classList.remove('grab');
+  try{st.releasePointerCapture(e.pointerId);}catch(x){}
+  if(d.kind==='mark'){push();refresh();snd.tick();}}
+const stFit=$('stFit');if(stFit)stFit.addEventListener('click',()=>{sview={x:0,span:0};dirty=true;snd.tick();});
+
+/* terrain creation */
+function addTerrain(kind){
+  const zmin=+S.view.zmin,zmax=+S.view.zmax;
+  let args;
+  if(kind==='basemap')args=[300,zmin+10,120,60,0,20];
+  else if(kind==='hole')args=[400,zmax+16,-20,-24,20,24,40];
+  else args=[400,zmax-30,-20,-24,20,24,40,0];
+  const n={id:S.nextId++,kind:'prop',cmd:kind,lines:[L(kind,args)]};
+  const bi=S.nodes.findIndex(x=>x.kind==='block');
+  if(bi<0)S.nodes.push(n);else S.nodes.splice(bi,0,n);
+  S.sel=[n.id];push();refresh();snd.add();
+  toast(t('toast.added',{n:kind}),'ok');
+}
+const aw=$('btnAddWall');if(aw)aw.addEventListener('click',()=>addTerrain('wall'));
+const ah=$('btnAddHole');if(ah)ah.addEventListener('click',()=>addTerrain('hole'));
+const ar=$('btnAddRamp');if(ar)ar.addEventListener('click',()=>addTerrain('basemap'));
+
+/* materials (guarded) */
+function renderMat(){
+  const keys=['background','panel','frontpanel','water','palette'];
+  const key=keys.map(k=>propPath(k)).join('|')+'|'+VFS.ver;
+  if(key===matKey)return;matKey=key;
+  let found=0;
+  const grid=$('matGrid');if(!grid)return;
+  grid.innerHTML=keys.map(k=>{const rel=propPath(k);const u=rel?vfsURL(rel):null;const miss=VFS.count&&rel&&!u;if(rel&&u)found++;
+    return '<div class="mat'+(u?' ok':miss?' miss':'')+'" title="'+esc(rel||'—')+'"><div class="im" '+(u?'style="background-image:url(\''+u+'\')"':'')+'>'+(miss?'!':'')+'</div><div class="lb">'+k+'</div></div>';}).join('');
+  setT('matCount',found+'/'+keys.length);
+}
+
+/* inspector */
+function selBlocks(){const s=new Set(S.sel);return blocks().filter(b=>s.has(b.id));}
+function field(k,label,val,type='number',extra=''){return '<div style="display:flex;align-items:center;gap:7px;margin-bottom:7px"><label style="font-family:var(--mono);font-size:10px;color:var(--dim);width:74px;flex:none;text-align:right">'+esc(label)+'</label><input data-k="'+k+'" type="'+type+'" value="'+esc(val??'')+'" '+extra+' style="flex:1;min-width:0"></div>';}
+function statusRow(b){
+  const nm=spawnName(b);const ex=entityExists(nm);
+  const col=ex===false?'var(--red)':ex===true?'var(--grn)':'var(--dim)';
+  const txt=ex===false?t('insp.miss'):ex===true?t('insp.found'):t('insp.unknown');
+  return '<div style="display:flex;align-items:center;gap:7px;margin-bottom:7px"><label style="font-family:var(--mono);font-size:10px;color:var(--dim);width:74px;flex:none;text-align:right">data</label><span style="font-family:var(--mono);font-size:10.5px;color:'+col+'">'+esc(txt)+'</span></div>';
+}
+const TERLBL=['xpos','zpos','upperleft','lowerleft','upperright','lowerright','depth','alt','type'];
+const TERLBL2=['xpos','zpos','xsize','zsize','amin','amax'];
+function renderInsp(){
+  const chip=$('inspBody');if(!chip)return;
+  const sel=selNodes(),one=sel.length===1?sel[0]:null;
+  setT('inspChip',sel.length===0?t('insp.none'):one?((one.kind==='prop'&&TER.has(one.cmd))?one.cmd.toUpperCase():one.type+'')+' #'+one.id:t('insp.multi',{n:sel.length}));
+  const act=$('inspActions');if(act)act.style.display=sel.length?'grid':'none';
+  setT('inspHint',sel.length>1?t('insp.hintMulti'):t('insp.hint'));
+  const key=sel.map(b=>b.id).join(',')+'|'+(one?(one.cmd||one.type):'')+'|'+VFS.ver;
+  if(key===inspKey){updateInspValues();return;}
+  inspKey=key;let h='';
+  if(!one){h='<div style="font-size:11.5px;color:var(--dim);line-height:1.6">'+esc(t('insp.hint'))+'</div>';}
+  else if(one.kind==='prop'&&TER.has(one.cmd)){
+    const a=one.lines[0].args.map(Number);
+    const lbls=one.cmd==='basemap'?TERLBL2:TERLBL;
+    h+='<div class="grid2">'+lbls.map((lb,i)=>field('tk'+i,lb,a[i]??0)).join('')+'</div>';
+  }
+  else if(one.kind==='block'){
+    const b=one,ty=b.type;
+    if(ty==='spawn'||ty==='load'){h+=field('name','name',spawnName(b),'text');if(ty==='spawn')h+=statusRow(b);}
+    if(ty==='spawn'){const c=coordsOf(b);
+      h+='<div class="grid2" style="margin-bottom:7px">'+field('x','coords x',c?.x??0)+field('z','z',c?.z??190)+'</div>';
+      h+=field('a','coords a',c?.a??0);
+      h+='<div style="display:flex;gap:7px;margin-bottom:7px"><label style="font-family:var(--mono);font-size:10px;color:var(--dim);width:74px;flex:none;text-align:right">abs X</label><span style="font-family:var(--mono);font-size:10.5px;color:var(--cyan)">'+((atOf(b)??0)+(c?c.x:0))+'</span></div>';
+      h+='<div class="grid2" style="margin-bottom:7px">'+field('map','map',sub(b,'map')?.args[0]||'')+field('health','health',sub(b,'health')?.args[0]||'')+'</div>';
+      h+='<div class="grid2" style="margin-bottom:7px">'+field('boss','boss',sub(b,'boss')?.args[0]||'0','number','min="0" max="1"')+field('flip','flip',sub(b,'flip')?.args[0]||'0','number','min="0" max="1"')+'</div>';
+      h+=field('item','item',sub(b,'item')?.args[0]||'','text')+field('weapon','weapon',sub(b,'weapon')?.args[0]||'','text')+field('aggression','aggression',sub(b,'aggression')?.args[0]||'');}
+    if(ty==='group'){const l=b.lines.find(x=>x.cmd==='group');h+=field('min','min',l.args[0]||'1')+field('max','max',l.args[1]||'4');}
+    if(ty==='music'){const l=b.lines.find(x=>x.cmd==='music');h+=field('path','path',l.args[0]||'','text')+field('offset','offset',l.args[1]||'0');}
+    if(!['spawn','wait','group','music','load'].includes(ty)){const l=b.lines.find(x=>LEADER.has(x.cmd));h+=field('args',ty,l?l.args.join(' '):'','text');}
+    h+=field('at','at',atOf(b)??'','number','step="10"');
+  }
+  chip.innerHTML=h;
+}
+function updateInspValues(){
+  const body=$('inspBody');if(!body)return;
+  const sel=selNodes();if(sel.length!==1)return;const one=sel[0];
+  if(one.kind==='prop'&&TER.has(one.cmd)){
+    const a=one.lines[0].args.map(Number);
+    body.querySelectorAll('[data-k^="tk"]').forEach(el=>{if(document.activeElement===el)return;const i=+el.dataset.k.slice(2);el.value=a[i]??0;});
+    return;}
+  if(one.kind!=='block')return;const b=one;
+  const vals={at:atOf(b)??'',name:spawnName(b),x:coordsOf(b)?.x??'',z:coordsOf(b)?.z??'',a:coordsOf(b)?.a??'',map:sub(b,'map')?.args[0]||'',health:sub(b,'health')?.args[0]||'',boss:sub(b,'boss')?.args[0]||'0',flip:sub(b,'flip')?.args[0]||'0',item:sub(b,'item')?.args[0]||'',weapon:sub(b,'weapon')?.args[0]||'',aggression:sub(b,'aggression')?.args[0]||''};
+  body.querySelectorAll('[data-k]').forEach(el=>{if(document.activeElement===el)return;const v=vals[el.dataset.k];if(v!==undefined)el.value=v;});
+}
+const inspBody=$('inspBody');
+if(inspBody)inspBody.addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;
+  const sel=selNodes();if(!sel.length)return;const v=el.value.trim();
+  const k=el.dataset.k;
+  if(k.startsWith('tk')){const one=sel[0];if(one&&one.kind==='prop'&&TER.has(one.cmd)){
+    const a=one.lines[0].args.map(Number);a[+k.slice(2)]=+v||0;terWrite(one,a);push();refresh();snd.tick();}return;}
+  const sb=selBlocks();if(!sb.length)return;
+  for(const b of sb){
+    if(k==='at'){if(v==='')delSub(b,'at');else setAt(b,+v||0);continue;}
+    if(sb.length>1)continue;
+    const c=coordsOf(b)||{x:0,z:190,a:0};
+    if(k==='x'||k==='z'||k==='a'){c[k]=+v||0;setSub(b,'coords',[c.x,c.z,c.a]);}
+    else if(k==='min'||k==='max'){const l=b.lines.find(x=>x.cmd==='group');l.args[k==='min'?0:1]=v||'0';l.dirty=true;}
+    else if(k==='path'||k==='offset'){const l=b.lines.find(x=>x.cmd==='music');l.args[k==='path'?0:1]=v||(k==='offset'?'0':'');l.dirty=true;}
+    else if(k==='args'){const lead=b.lines.find(x=>LEADER.has(x.cmd));lead.args=v?v.split(/\s+/):[];lead.dirty=true;}
+    else if(k==='name'){const lead=b.lines.find(x=>LEADER.has(x.cmd));lead.args[0]=v;lead.dirty=true;}
+    else{if(v==='')delSub(b,k);else setSub(b,k,[v]);}}
+  push();refresh();snd.tick();});
+const btnDup=$('btnDup');if(btnDup)btnDup.addEventListener('click',()=>{
+  const sel=selNodes();if(!sel.length)return;const ids=[];
+  for(const n of sel){
+    if(n.kind==='prop'&&TER.has(n.cmd)){const c={id:S.nextId++,kind:'prop',cmd:n.cmd,lines:[L(n.cmd,n.lines[0].args.map(Number).map((v,i)=>i===0?v+60:v))]};
+      const i=S.nodes.indexOf(n);S.nodes.splice(i+1,0,c);ids.push(c.id);continue;}
+    if(n.kind!=='block')continue;
+    const c=JSON.parse(JSON.stringify(n));c.id=S.nextId++;setAt(c,(atOf(c)??0)+50);S.nodes.push(c);ids.push(c.id);}
+  S.sel=ids;push();refresh();snd.add();});
+const btnDel=$('btnDel');if(btnDel)btnDel.addEventListener('click',delSel);
+function delSel(){if(!S.sel.length)return;const s=new Set(S.sel);const rm=S.nodes.filter(n=>s.has(n.id));
+  S.nodes=S.nodes.filter(n=>!s.has(n.id));S.sel=[];push();refresh();snd.del();
+  toast(t('toast.deleted',{n:rm.length}),'warn',{label:t('act.undo'),fn:()=>{S.nodes.push(...rm);push();refresh();}});}
+
+/* events list (blocks + terrain) */
+function evKind(b){return['spawn','wait','group','music'].includes(b.type)?b.type:'other';}
+function listOrder(){return S.nodes.filter(n=>n.kind==='block'||(n.kind==='prop'&&TER.has(n.cmd)));}
+function renderList(){
+  const bs=blocks(),ts=terrains();
+  const counts={all:bs.length+ts.length,spawn:0,wait:0,group:0,music:0,other:0,terrain:ts.length};
+  bs.forEach(b=>counts[evKind(b)]++);
+  document.querySelectorAll('.fchip').forEach(c=>{c.classList.toggle('on',S.filter===c.dataset.f);const bEl=c.querySelector('b');if(bEl)bEl.textContent=counts[c.dataset.f]??0;});
+  setT('evCount',bs.length+ts.length);
+  const bulk=$('btnBulk');if(bulk){bulk.classList.toggle('show',S.sel.length>0);bulk.textContent=t('ev.bulk',{n:S.sel.length});}
+  const q=S.search.toLowerCase();
+  const matchB=b=>!q||b.lines.some(l=>l.cmd.includes(q)||l.args.join(' ').toLowerCase().includes(q));
+  const matchT=n=>!q||(n.cmd+' '+n.lines[0].args.join(' ')).toLowerCase().includes(q);
+  let items=[];
+  if(S.filter==='terrain')items=ts.filter(matchT).map(n=>({kind:'terrain',n}));
+  else if(S.filter==='all')items=[...bs.filter(matchB).map(b=>({kind:'block',b})),...ts.filter(matchT).map(n=>({kind:'terrain',n}))];
+  else items=bs.filter(b=>evKind(b)===S.filter&&matchB(b)).map(b=>({kind:'block',b}));
+  const list=$('evList');if(!list)return;
+  const stt=list.scrollTop;
+  list.innerHTML=items.map(it=>{
+    if(it.kind==='terrain'){const n=it.n,sel=S.sel.includes(n.id);
+      const col=n.cmd==='wall'?'#ffb320':n.cmd==='hole'?'#ff2e97':'#7a5cff';
+      const a=n.lines[0].args.map(Number);
+      const s2=n.cmd==='basemap'?('x'+(a[0]||0)+' z'+(a[1]||0)+' '+ (a[2]||0)+'×'+(a[3]||0)):('x'+(a[0]||0)+' z'+(a[1]||0)+' d'+(a[6]||0)+(n.cmd==='wall'&&a[7]?' h'+a[7]:''));
+      return '<div class="ev'+(sel?' sel':'')+'" data-id="'+n.id+'"><span class="dot" style="background:'+col+'">'+(n.cmd==='wall'?'W':n.cmd==='hole'?'H':'R')+'</span>'
+        +'<span class="meta"><b>'+n.cmd+'</b><small>'+s2+'</small></span>'
+        +'<span class="evmove"><button data-a="up" title="'+esc(t('ev.up'))+'">'+ic('chevu')+'</button><button data-a="down" title="'+esc(t('ev.down'))+'">'+ic('chevd')+'</button></span>'
+        +'<button class="evdel" data-a="del" title="'+esc(t('ev.del'))+'">'+ic('x')+'</button></div>';}
+    const b=it.b,a=atOf(b),c=coordsOf(b),sel=S.sel.includes(b.id);
+    const col=b.type==='spawn'?(isBoss(b)?'#ff3b52':colorFor(spawnName(b))):b.type==='wait'?'#ffb320':b.type==='group'?'#7a5cff':b.type==='music'?'#3dff9a':'#8f97c9';
+    const title=b.type==='spawn'?(spawnName(b)||'—'):b.type==='music'?(sub(b,'music')?.args[0]||'music'):b.type;
+    const miss=VFS.count&&b.type==='spawn'&&entityExists(spawnName(b))===false;
+    const s2=(a===null?'<span class="bad">'+t('ev.noat')+'</span>':'at '+a)+(c?' · x'+c.x+' z'+c.z:'')+(isBoss(b)?' · BOSS':'')+(miss?' · <span class="bad">'+esc(t('insp.miss'))+'</span>':'');
+    return '<div class="ev'+(sel?' sel':'')+'" data-id="'+b.id+'"><span class="dot" style="background:'+col+'">'+b.type[0].toUpperCase()+'</span>'
+      +'<span class="meta"><b>'+esc(title)+'</b><small>'+s2+'</small></span>'
+      +'<span class="evmove"><button data-a="up" title="'+esc(t('ev.up'))+'">'+ic('chevu')+'</button><button data-a="down" title="'+esc(t('ev.down'))+'">'+ic('chevd')+'</button></span>'
+      +'<button class="evdel" data-a="del" title="'+esc(t('ev.del'))+'">'+ic('x')+'</button></div>';}).join('');
+  list.scrollTop=stt;
+  const em=$('evEmpty');if(em){em.classList.toggle('show',items.length===0);em.innerHTML=(bs.length+ts.length)?t('ev.empty2'):t('ev.empty');}
+}
+const evList=$('evList');
+if(evList)evList.addEventListener('click',e=>{const row=e.target.closest('.ev');if(!row)return;const id=+row.dataset.id;const btn=e.target.closest('[data-a]');
+  const order=listOrder();const i=order.findIndex(n=>n.id===id);if(i<0)return;
+  if(btn){const a=btn.dataset.a;
+    if(a==='del'){S.sel=[id];delSel();return;}
+    const dir=a==='up'?-1:1;const j=i+dir;if(j<0||j>=order.length)return;
+    const ai=S.nodes.indexOf(order[i]),aj=S.nodes.indexOf(order[j]);
+    [S.nodes[ai],S.nodes[aj]]=[S.nodes[aj],S.nodes[ai]];push();refresh();snd.tick();return;}
+  S.sel=e.ctrlKey||e.metaKey||e.shiftKey?[...new Set([...S.sel,id])]:[id];
+  const n=byId(id);if(n&&n.kind==='block'){const at=atOf(n);if(at!==null)PAN=Math.max(0,at-100/ZOOM);}
+  refresh();});
+document.querySelectorAll('.fchip').forEach(c=>c.addEventListener('click',()=>{S.filter=c.dataset.f;renderList();snd.tick();}));
+const evSearch=$('evSearch');if(evSearch)evSearch.addEventListener('input',e=>{S.search=e.target.value;renderList();});
+const btnBulk=$('btnBulk');if(btnBulk)btnBulk.addEventListener('click',delSel);
+
+/* add events */
+function addBlock(type,opts={}){const lines=[];const at=opts.at??(+$('addAt').value||0);
+  if(type==='spawn'){lines.push(L('spawn',[opts.name||$('addName').value||'enemy','0']));lines.push(L('coords',[opts.x??360,opts.z??190]));}
+  else if(type==='wait')lines.push(L('wait',[]));
+  else if(type==='group')lines.push(L('group',['2','4']));
+  else if(type==='music')lines.push(L('music',['data/music/stage.bor','0']));
+  else if(type==='load')lines.push(L('load',[$('addName').value||'enemy','0']));
+  lines.push(L('at',[at]));
+  const b={id:S.nextId++,kind:'block',lines};b.type=blockType(b);S.nodes.push(b);return b;}
+const addHandlers={btnAddSpawn:()=>{const b=addBlock('spawn');S.sel=[b.id];push();refresh();snd.add();},
+  btnAddWave:()=>{const n=clamp(+$('addCount').value||3,1,40),at=+$('addAt').value||0,name=$('addName').value||'enemy';
+    const zmin=+S.view.zmin,zmax=+S.view.zmax,ids=[];
+    for(let i=0;i<n;i++){const z=Math.round(zmin+(zmax-zmin)*(n===1?.5:i/(n-1)));const b=addBlock('spawn',{name,at,x:340+(i%3)*40,z});ids.push(b.id);}
+    addBlock('wait',{at});S.sel=ids;push();refresh();snd.add();toast(t('toast.added',{n:n+' + wait'}),'ok');},
+  btnAddWait:()=>{const b=addBlock('wait');S.sel=[b.id];push();refresh();snd.add();},
+  btnAddGroup:()=>{const b=addBlock('group');S.sel=[b.id];push();refresh();snd.add();},
+  btnAddMusic:()=>{const b=addBlock('music');S.sel=[b.id];push();refresh();snd.add();},
+  btnAddLoad:()=>{const b=addBlock('load');S.sel=[b.id];push();refresh();snd.add();}};
+for(const id in addHandlers){const el=$(id);if(el)el.addEventListener('click',addHandlers[id]);}
+
+/* props */
+function propNode(cmd){return S.nodes.find(n=>n.kind==='prop'&&n.cmd===cmd);}
+function setProp(cmd,args){const n=propNode(cmd);
+  if(!args||!args.length||args.every(a=>a==='')){if(n)S.nodes=S.nodes.filter(x=>x!==n);return;}
+  if(n){n.lines[0].args=args.map(String);n.lines[0].dirty=true;}
+  else S.nodes.unshift({id:S.nextId++,kind:'prop',lines:[L(cmd,args)],cmd});}
+function renderProps(){
+  const g=c=>propNode(c)?.lines[0].args||[];
+  const set=(id,v)=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v;};
+  set('pDirection',g('direction')[0]||'');set('pSettime',g('settime')[0]||'');set('pType',g('type')[0]||'');
+  set('pMusic',g('music')[0]||'');set('pBoss',g('bossmusic')[0]||'');set('pBg',g('background')[0]||'');
+  set('pPanel',g('panel')[0]||'');set('pFront',g('frontpanel')[0]||'');set('pOrder',g('order')[0]||'');
+  set('pSpawn1',g('spawn1').join(' '));set('pSpawn2',g('spawn2').join(' '));
+  set('vZmin',S.view.zmin);set('vZmax',S.view.zmax);set('vWidth',S.view.width);set('vLength',S.view.length);
+  const va=$('vAbs');if(va)va.checked=S.view.abs;}
+const propMap={pDirection:'direction',pSettime:'settime',pType:'type',pMusic:'music',pBoss:'bossmusic',pBg:'background',pPanel:'panel',pFront:'frontpanel',pOrder:'order',pSpawn1:'spawn1',pSpawn2:'spawn2'};
+for(const id in propMap){const el=$(id);if(el)el.addEventListener('change',e=>{const v=e.target.value.trim();const cmd=propMap[id];
+  let args=v?v.split(/\s+/):[];
+  if((cmd==='music'||cmd==='bossmusic')&&v)args=[v,propNode(cmd)?.lines[0].args[1]||'0'];
+  if(cmd==='panel'&&v&&args.length===1)args=[v,'none','none'];
+  setProp(cmd,args);matKey='';push();refresh();snd.tick();});}
+['vZmin','vZmax','vWidth','vLength'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',e=>{const k={vZmin:'zmin',vZmax:'zmax',vWidth:'width',vLength:'length'}[id];S.view[k]=+e.target.value||0;dirty=true;refresh();});});
+const vAbs=$('vAbs');if(vAbs)vAbs.addEventListener('change',e=>{S.view.abs=e.target.checked;dirty=true;persistSoon();});
+const selSnap=$('selSnap');if(selSnap)selSnap.addEventListener('change',e=>{S.view.snap=+e.target.value;persistSoon();snd.tick();});
+
+/* validation (guarded) */
+function validate(){
+  const out=[],bs=blocks(),zmin=+S.view.zmin,zmax=+S.view.zmax,waits=[];let boss=false;
+  for(const b of bs){const a=atOf(b),nm=b.type==='spawn'?(spawnName(b)||'spawn'):b.type;
+    if(a===null)out.push({lv:b.type==='spawn'||b.type==='wait'?'err':'warn',m:t('v.noat',{n:nm}),id:b.id});
+    else if(a<0)out.push({lv:'warn',m:t('v.negat',{n:nm}),id:b.id});
+    if(b.type==='spawn'){const sn=spawnName(b);
+      if(!sn)out.push({lv:'err',m:t('v.noname'),id:b.id});
+      else{const ex=entityExists(sn);if(ex===false)out.push({lv:'warn',m:t('v.noent',{n:sn}),id:b.id});}
+      const c=coordsOf(b);
+      if(!c)out.push({lv:'warn',m:t('v.nocoords',{n:nm}),id:b.id});
+      else{if(c.z<zmin||c.z>zmax)out.push({lv:'warn',m:t('v.zout',{n:nm,z:c.z,a:zmin,b:zmax}),id:b.id});
+        if(Math.abs(c.x)>800)out.push({lv:'info',m:t('v.far',{n:nm,x:Math.abs(c.x)}),id:b.id});}
+      if(isBoss(b))boss=true;}
+    if(b.type==='wait'&&a!==null)waits.push(a);
+    if(b.type==='group'){const l=b.lines.find(x=>x.cmd==='group');if(+l.args[0]>+l.args[1])out.push({lv:'warn',m:t('v.grouporder',{a:l.args[0],b:l.args[1]}),id:b.id});}
+    if(b.type==='music'&&!b.lines.find(x=>x.cmd==='music').args[0])out.push({lv:'err',m:t('v.nopath'),id:b.id});
+    if(b.type==='unknown')out.push({lv:'info',m:t('v.unknown',{n:b.lines[0].tok}),id:b.id});}
+  for(const n of terrains()){const a=n.lines[0].args.map(Number);
+    if(n.cmd==='basemap'){if((a[2]||0)<=0||(a[3]||0)<=0)out.push({lv:'warn',m:t('v.terrect',{n:'basemap @'+(a[0]||0)}),id:n.id});}
+    else{if((a[6]||0)<=0)out.push({lv:'warn',m:t('v.terdepth',{n:n.cmd+' @'+(a[0]||0)}),id:n.id});}}
+  const dup=waits.filter((v,i)=>waits.indexOf(v)!==i);[...new Set(dup)].forEach(v=>out.push({lv:'info',m:t('v.dupwait',{a:v})}));
+  if(boss&&!propNode('bossmusic'))out.push({lv:'info',m:t('v.nobossmusic')});
+  if(bs.length&&!waits.length&&!boss)out.push({lv:'info',m:t('v.nowait')});
+  if(VFS.count){['background','panel','frontpanel','water'].forEach(k=>{const p=propPath(k);if(p&&!vfsHas(p))out.push({lv:'warn',m:t('v.missimg',{p})});});}
+  else out.push({lv:'info',m:t('v.noimg')});
+  return out;}
+function renderVal(){const v=validate();const key=v.map(x=>x.lv+x.m).join('|');
+  if(key===valKey)return;valKey=key;
+  setT('valCount',v.length?v.length:'✓');
+  const vc=$('valCount');
+  if(vc){vc.style.color=v.some(x=>x.lv==='err')?'var(--red)':v.some(x=>x.lv==='warn')?'var(--amber)':'var(--grn)';vc.style.borderColor=v.some(x=>x.lv==='err')?'rgba(255,59,82,.5)':v.some(x=>x.lv==='warn')?'rgba(255,179,32,.5)':'rgba(61,255,154,.4)';}
+  const b=$('btnVal');if(b)b.className=v.some(x=>x.lv==='err')?'err':v.some(x=>x.lv==='warn')?'warn':'ok';
+  setT('valTxt',v.length?String(v.length):'✓');
+  const vl=$('valList');if(!vl)return;
+  vl.innerHTML=v.length?v.map((x,i)=>'<div class="issue '+x.lv+'" data-i="'+i+'"><span class="lv">'+t('val.'+x.lv)+'</span><span>'+esc(x.m)+'</span></div>').join(''):'<div class="empty" style="margin:0">'+esc(t('val.ok'))+'</div>';
+  vl._v=v;}
+const btnVal=$('btnVal');if(btnVal)btnVal.addEventListener('click',()=>{valKey='';renderVal();openModal($('valModal'));});
+const valList=$('valList');
+if(valList)valList.addEventListener('click',e=>{const el=e.target.closest('.issue');if(!el)return;const is=valList._v[+el.dataset.i];
+  if(is&&is.id){S.sel=[is.id];const n=byId(is.id);if(n&&n.kind==='block'){const a=atOf(n);if(a!==null)PAN=Math.max(0,a-100/ZOOM);}refresh();}
+  closeModal($('valModal'));});
+
+/* code (guarded) */
+const CMDRX=/^(\s*)([a-zA-Z_][\w]*)/;
+function hlLine(s){const h=s.indexOf('#');if(h===0)return '<span class="tk-c">'+esc(s)+'</span>';
+  const code=h>=0?s.slice(0,h):s,cm=h>=0?s.slice(h):'';const m=code.match(CMDRX);let out='';
+  if(m){out+=esc(m[1])+'<span class="'+((LEADER.has(m[2].toLowerCase())||TER.has(m[2].toLowerCase()))?'tk-k':'tk-p')+'">'+esc(m[2])+'</span>';
+    let rest=code.slice(m[0].length);
+    rest=esc(rest).replace(/(-?\d+(?:\.\d+)?)/g,'<span class="tk-n">$1</span>').replace(/([\w\/.]+\.(?:gif|png|bor|ogg|wav|txt|act|c))/gi,'<span class="tk-s">$1</span>');
+    out+=rest;}else out=esc(code);
+  if(cm)out+='<span class="tk-c">'+esc(cm)+'</span>';return out;}
+function renderCode(){
+  const text=S.mode==='stage'?serializeStage():serializeSet();lastText=text;
+  if(text===renderedCode&&S.srcTab==='gen')return;
+  renderedCode=text;
+  const rows=[];const lines=text.split('\n');
+  if(S.mode==='stage'){let k=0;for(const n of S.nodes){const cnt=n.kind==='raw'?1:n.lines.length;
+    for(let i=0;i<cnt;i++){rows.push({t:lines[k]??'',nid:n.kind==='raw'?'':n.id});k++;}}
+    while(k<lines.length){rows.push({t:lines[k],nid:''});k++;}}
+  else lines.forEach(l=>rows.push({t:l,nid:''}));
+  const sc=$('codeScroll');if(!sc)return;
+  const stt=sc.scrollTop,sl=sc.scrollLeft,sel=new Set(S.sel);
+  const cb=$('codeBody');if(!cb)return;
+  cb.innerHTML=rows.map((r,i)=>'<div class="cl'+(r.nid!==''&&sel.has(r.nid)?' sel':'')+'" data-nid="'+r.nid+'"><span class="ln">'+(i+1)+'</span><span class="lc">'+hlLine(r.t)+'</span></div>').join('');
+  sc.scrollTop=stt;sc.scrollLeft=sl;
+  setT('codeStats',t('code.stats',{l:rows.length,b:blocks().length+terrains().length}));
+  if(S.srcTab==='src'){const sa=$('srcArea');if(sa&&document.activeElement!==sa)sa.value=lastText;}}
+let lightT=null;
+function lightCode(){clearTimeout(lightT);lightT=setTimeout(()=>{renderCode();renderVal();},120);}
+const codeBody=$('codeBody');
+if(codeBody)codeBody.addEventListener('click',e=>{const r=e.target.closest('.cl');if(!r||!r.dataset.nid)return;
+  S.sel=[+r.dataset.nid];const n=byId(+r.dataset.nid);if(n&&n.kind==='block'){const a=atOf(n);if(a!==null)PAN=Math.max(0,a-100/ZOOM);}refresh();});
+const ctGen=$('ctGen'),ctSrc=$('ctSrc');
+if(ctGen)ctGen.addEventListener('click',()=>{S.srcTab='gen';ctGen.classList.add('on');if(ctSrc)ctSrc.classList.remove('on');const cs=$('codeScroll');if(cs)cs.style.display='';const sw=$('srcWrap');if(sw)sw.classList.remove('show');renderedCode='';renderCode();});
+if(ctSrc)ctSrc.addEventListener('click',()=>{S.srcTab='src';ctSrc.classList.add('on');if(ctGen)ctGen.classList.remove('on');const cs=$('codeScroll');if(cs)cs.style.display='none';const sw=$('srcWrap');if(sw)sw.classList.add('show');const sa=$('srcArea');if(sa)sa.value=lastText;});
+const btnApply=$('btnApply');
+if(btnApply)btnApply.addEventListener('click',()=>{const sa=$('srcArea');if(!sa)return;const txt=sa.value;
+  if(S.mode==='stage'){const r=parseStage(txt);if(!r.nodes.length){toast(t('toast.parsefail'),'bad');snd.bad();return;}S.nodes=r.nodes;S.nextId=r.nextId;}
+  else S.sets=parseSet(txt).rows;
+  S.sel=[];renderedCode='';push();refresh();snd.copy();toast(t('toast.applied'),'ok');});
+async function copyText(v){try{await navigator.clipboard.writeText(v);return true;}catch(e){try{const ta=document.createElement('textarea');ta.value=v;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(x){return false;}}}
+const btnCopy=$('btnCopy');if(btnCopy)btnCopy.addEventListener('click',async()=>{if(await copyText(lastText)){toast(t('toast.copied'),'ok');snd.copy();}else{toast(t('toast.copyfail'),'bad');snd.bad();}});
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);}
+const btnDl=$('btnDl');if(btnDl)btnDl.addEventListener('click',()=>{const n=S.mode==='stage'?S.file:'levels.txt';dl(new Blob([lastText],{type:'text/plain;charset=utf-8'}),n);toast(t('toast.saved',{n}),'ok');snd.copy();});
+
+/* sets (guarded) */
+function renderSets(){
+  const sig=S.sets.map(r=>r.id+':'+r.cmd+':'+r.args.join(',')).join('|');
+  if(sig===setKey)return;setKey=sig;
+  const wrap=$('setWrap');if(!wrap)return;
+  const cards=[];let cur=null;const others=[];
+  const flush=()=>{if(cur)cards.push(cur);cur=null;};
+  S.sets.forEach(r=>{if(r.cmd==='set'){flush();cur={title:r,rows:[]};}
+    else if(cur&&['z','file','scene','next','#'].includes(r.cmd))cur.rows.push(r);
+    else{flush();others.push(r);}});
+  flush();
+  let h='<div class="panel"><div class="sec-h"><span>'+esc(t('tab.set'))+'</span><span class="sp"><button class="mini" id="sAddSet" title="'+esc(t('set.addset'))+'">'+ic('plus')+'</button></span></div><div class="sec-b"><div class="grid2"><button class="gbtn acc" id="sAddFile">'+ic('plus')+esc(t('set.addfile'))+'</button><button class="gbtn" id="sAddScene">'+ic('plus')+esc(t('set.addscene'))+'</button></div><div class="hint">'+esc(t('set.hint'))+'</div></div></div>';
+  if(!cards.length)h+='<div class="empty">'+t('set.empty')+'</div>';
+  cards.forEach(c=>{h+='<div class="setcard"><div class="sec-h"><span>set</span><input type="text" data-sid="'+c.title.id+'" value="'+esc(c.title.args.join(' '))+'" style="width:auto;flex:1;font-size:11px;padding:3px 6px"><span class="sp"><button class="mini" data-del="'+c.title.id+'" title="'+esc(t('set.del'))+'">'+ic('x')+'</button></span></div>';
+    c.rows.forEach(r=>{h+='<div class="setrow"><span class="tag">'+esc(r.cmd==='#'?'#':r.cmd)+'</span><input type="text" data-sid="'+r.id+'" value="'+esc(r.cmd==='#'?r.raw:r.args.join(' '))+'"><button class="mini" data-mv="'+r.id+'" data-d="-1" title="'+esc(t('set.up'))+'">'+ic('chevu')+'</button><button class="mini" data-mv="'+r.id+'" data-d="1" title="'+esc(t('set.down'))+'">'+ic('chevd')+'</button><button class="mini" data-del="'+r.id+'" title="'+esc(t('set.del'))+'">'+ic('x')+'</button></div>';});
+    h+='<div class="setrow"><button class="gbtn" data-addf="'+c.title.id+'" style="padding:5px">'+ic('plus')+esc(t('set.addfile'))+'</button></div></div>';});
+  if(others.length)h+='<div class="panel"><div class="sec-h"><span>'+esc(t('set.other'))+'</span></div><div class="sec-b"><textarea id="sOther" rows="8" spellcheck="false" style="font-size:11px;line-height:1.6">'+esc(others.map(r=>r.raw).join('\n'))+'</textarea></div></div>';
+  wrap.innerHTML=h;
+  wrap.querySelectorAll('[data-sid]').forEach(inp=>inp.addEventListener('change',e=>{const r=S.sets.find(x=>x.id===+e.target.dataset.sid);if(!r)return;
+    if(r.cmd==='#'){r.raw=e.target.value;r.dirty=false;}else{r.args=e.target.value.trim()?e.target.value.trim().split(/\s+/):[];r.dirty=true;}
+    push();renderCode();persistSoon();}));
+  wrap.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{const id=+e.currentTarget.dataset.del;const r=S.sets.find(x=>x.id===id);
+    if(r&&r.cmd==='set'){const i=S.sets.indexOf(r);let j=i+1;while(j<S.sets.length&&S.sets[j].cmd!=='set')j++;S.sets.splice(i,j-i);}
+    else S.sets=S.sets.filter(x=>x.id!==id);push();refresh();snd.del();}));
+  wrap.querySelectorAll('[data-mv]').forEach(b=>b.addEventListener('click',e=>{const id=+e.currentTarget.dataset.mv,d=+e.currentTarget.dataset.d;
+    const i=S.sets.findIndex(x=>x.id===id),j=i+d;if(j<0||j>=S.sets.length)return;[S.sets[i],S.sets[j]]=[S.sets[j],S.sets[i]];push();refresh();snd.tick();}));
+  wrap.querySelectorAll('[data-addf]').forEach(b=>b.addEventListener('click',e=>{const id=+e.currentTarget.dataset.addf;const i=S.sets.findIndex(x=>x.id===id);
+    let j=i+1;while(j<S.sets.length&&S.sets[j].cmd!=='set')j++;
+    S.sets.splice(j,0,{id:S.nextId++,cmd:'file',tok:'file',args:['data/levels/stage.txt'],raw:'',dirty:true,comment:''});push();refresh();snd.add();}));
+  const af=$('sAddFile'),asc=$('sAddScene'),as=$('sAddSet'),so=$('sOther');
+  if(as)as.addEventListener('click',()=>{S.sets.push({id:S.nextId++,cmd:'set',tok:'set',args:['new'],raw:'',dirty:true,comment:''},{id:S.nextId++,cmd:'z',tok:'z',args:['160','230'],raw:'',dirty:true,comment:''});push();refresh();snd.add();});
+  if(af)af.addEventListener('click',()=>{S.sets.push({id:S.nextId++,cmd:'file',tok:'file',args:['data/levels/stage.txt'],raw:'',dirty:true,comment:''});push();refresh();snd.add();});
+  if(asc)asc.addEventListener('click',()=>{S.sets.push({id:S.nextId++,cmd:'scene',tok:'scene',args:['data/scenes/scene.txt'],raw:'',dirty:true,comment:''});push();refresh();snd.add();});
+  if(so)so.addEventListener('change',e=>{const inSets=[];let c2=false;
+    S.sets.forEach(r=>{if(r.cmd==='set')c2=true;if(c2&&['set','z','file','scene','next','#'].includes(r.cmd))inSets.push(r);});
+    const nw=e.target.value.split(/\r?\n/).map(raw=>{const l=parseLine(raw);return{id:S.nextId++,cmd:l.cmd,tok:l.tok,args:l.args,raw,dirty:false,comment:l.comment};});
+    S.sets=[...inSets,...nw];push();renderCode();persistSoon();});
+}
+
+/* modes / zoom */
+function setMode(m){S.mode=m;
+  const ts=$('tabStage'),tt2=$('tabSet');
+  if(ts)ts.classList.toggle('on',m==='stage');if(tt2)tt2.classList.toggle('on',m==='set');
+  const stg=m==='stage';
+  const sp=$('stagePanel'),tw=$('tlWrap'),mp=$('mmPanel'),tb=$('toolbar'),sw=$('setWrap'),ev=$('evSec'),ad=$('addSec'),tp=$('terSec'),ip=$('inspSec'),pr=$('propsSec'),vw=$('viewSec'),mt=$('matSec');
+  if(sp)sp.style.display=stg?'':'none';if(tw)tw.style.display=stg?'':'none';if(mp)mp.style.display=stg?'':'none';if(tb)tb.style.display=stg?'':'none';
+  if(sw)sw.classList.toggle('show',!stg);if(ev)ev.style.display=stg?'':'none';
+  if(ad)ad.style.display=stg?'':'none';if(tp)tp.style.display=stg?'':'none';if(ip)ip.style.display=stg?'':'none';if(pr)pr.style.display=stg?'':'none';if(vw)vw.style.display=stg?'':'none';if(mt)mt.style.display=stg?'':'none';
+  S.file=stg?(S.file==='levels.txt'?'stage1.txt':S.file):'levels.txt';
+  renderedCode='';refresh();}
+const tabStage=$('tabStage'),tabSet=$('tabSet');
+if(tabStage)tabStage.addEventListener('click',()=>{setMode('stage');snd.tick();});
+if(tabSet)tabSet.addEventListener('click',()=>{setMode('set');snd.tick();});
+function fit(){ZOOM=Math.max(.05,(tlW-GUT-20)/levelLen());S.view.zoom='fit';PAN=0;const sz=$('selZoom');if(sz)sz.value='fit';dirty=true;}
+const btnFit=$('btnFit');if(btnFit)btnFit.addEventListener('click',fit);
+const btnZoomIn=$('btnZoomIn');if(btnZoomIn)btnZoomIn.addEventListener('click',()=>{const l=[.1,.25,.5,1,2,4];ZOOM=l[Math.min(l.length-1,l.findIndex(v=>v>=ZOOM)+1)]||4;S.view.zoom=ZOOM;const sz=$('selZoom');if(sz)sz.value=String(ZOOM);dirty=true;persistSoon();});
+const btnZoomOut=$('btnZoomOut');if(btnZoomOut)btnZoomOut.addEventListener('click',()=>{const l=[.1,.25,.5,1,2,4];const i=l.findIndex(v=>v>=ZOOM);ZOOM=l[Math.max(0,i-1)]||.1;S.view.zoom=ZOOM;const sz=$('selZoom');if(sz)sz.value=String(ZOOM);dirty=true;persistSoon();});
+const selZoom=$('selZoom');if(selZoom)selZoom.addEventListener('change',e=>{if(e.target.value==='fit')fit();else{ZOOM=+e.target.value;S.view.zoom=ZOOM;dirty=true;}persistSoon();});
+
+/* header */
+const bu=$('btnUndo');if(bu)bu.addEventListener('click',undo);
+const br=$('btnRedo');if(br)br.addEventListener('click',redo);
+const bn=$('btnNew');if(bn)bn.addEventListener('click',()=>{if(S.mode==='stage'){if(!S.nodes.length){toast(t('toast.empty'),'info');return;}S.nodes=[];S.sel=[];}else S.sets=[];
+  setKey='';push();refresh();snd.del();toast(t('toast.cleared'),'warn',{label:t('act.undo'),fn:undo});});
+const bs2=$('btnSave');if(bs2)bs2.addEventListener('click',()=>{dl(new Blob([JSON.stringify({app:'openbor-level-studio',version:1,by:'MKLIUKANG1',text:serializeStage(),sets:serializeSet(),view:S.view},null,2)],{type:'application/json'}),'openbor_level_project.json');toast(t('toast.projSaved'),'ok');snd.copy();});
+const bo=$('btnOpen');if(bo)bo.addEventListener('click',()=>$('fileIn').click());
+const fileIn=$('fileIn');
+if(fileIn)fileIn.addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{const txt=String(rd.result);
+    if(f.name.endsWith('.json')){const d=JSON.parse(txt);
+      if(typeof d.text==='string'){const r=parseStage(d.text);S.nodes=r.nodes;S.nextId=r.nextId;}
+      if(typeof d.sets==='string')S.sets=parseSet(d.sets).rows;
+      if(d.view)S.view=Object.assign(S.view,d.view);toast(t('toast.projLoaded'),'ok');}
+    else{const isSet=/^\s*(set|file|scene)\s/m.test(txt)&&!/^\s*spawn\s/m.test(txt);
+      if(isSet){S.sets=parseSet(txt).rows;setMode('set');}
+      else{const r=parseStage(txt);if(!r.nodes.length)throw 0;S.nodes=r.nodes;S.nextId=r.nextId;S.file=f.name;setMode('stage');}
+      toast(t('toast.opened',{n:blocks().length}),'ok');}
+    S.sel=[];renderedCode='';push();refresh();fit();snd.copy();}catch(err){toast(t('toast.openfail'),'bad');snd.bad();}};
+  rd.readAsText(f);});
+function syncSound(){const b=$('btnSound');if(!b)return;b.innerHTML=ic(S.sound?'vol':'volx');b.classList.toggle('on',S.sound);b.title=t(S.sound?'tt.son':'tt.soff');}
+const btnSound=$('btnSound');if(btnSound)btnSound.addEventListener('click',()=>{S.sound=!S.sound;syncSound();persistSoon();if(S.sound)snd.tick();});
+const selLang=$('selLang');if(selLang)selLang.addEventListener('change',e=>{S.lang=e.target.value;applyLang();snd.tick();});
+let lastFocus=null;
+function openModal(m){if(!m)return;lastFocus=document.activeElement;m.classList.add('open');const b=m.querySelector('.dlg-h .ibtn');if(b)b.focus();}
+function closeModal(m){if(!m)return;m.classList.remove('open');if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m);}));
+const btnHelp=$('btnHelp');if(btnHelp)btnHelp.addEventListener('click',()=>openModal($('helpModal')));
+const closeHelp=$('closeHelp');if(closeHelp)closeHelp.addEventListener('click',()=>closeModal($('helpModal')));
+const closeVal=$('closeVal');if(closeVal)closeVal.addEventListener('click',()=>closeModal($('valModal')));
+const btnDemo=$('btnDemo');if(btnDemo)btnDemo.addEventListener('click',()=>{demo();S.sel=[];setKey='';renderedCode='';push();refresh();fit();closeModal($('helpModal'));toast(t('toast.demo'),'ok');snd.add();});
+function renderRef(){const l=['spawn thug          # leader: entity name','alias Galsia','map 1','health 60','boss 1','coords 380 190 0    # x (screen-relative) z a','at 300              # scroll trigger','','wait','at 300','','group 2 4','at 200','','wall 620 200 -40 -44 40 44 30 24','hole 1180 236 -30 -34 30 34 46','','music data/music/boss.bor 0','at 1100'];
+  const rc=$('refCode');if(rc)rc.innerHTML=l.map(hlLine).join('\n');}
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toUpperCase(),inF=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
+  if(e.key==='Escape'){const m=document.querySelector('.modal.open');if(m){closeModal(m);return;}if(inF){e.target.blur();return;}if(S.sel.length){S.sel=[];refresh();}return;}
+  if(document.querySelector('.modal.open'))return;
+  if(e.key==='F1'){e.preventDefault();openModal($('helpModal'));return;}
+  if(inF)return;
+  const mod=e.ctrlKey||e.metaKey,c=e.code;
+  if(mod&&c==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return;}
+  if(mod&&c==='KeyY'){e.preventDefault();redo();return;}
+  if(mod&&c==='KeyD'){e.preventDefault();if(btnDup)btnDup.click();return;}
+  if(mod&&c==='KeyS'){e.preventDefault();if(bs2)bs2.click();return;}
+  if(mod&&c==='KeyO'){e.preventDefault();if(fileIn)fileIn.click();return;}
+  if(mod&&e.shiftKey&&c==='KeyC'){e.preventDefault();if(btnCopy)btnCopy.click();return;}
+  if(c==='Delete'||c==='Backspace'){e.preventDefault();delSel();return;}
+  if(c==='ArrowLeft'||c==='ArrowRight'){e.preventDefault();const stp=(+S.view.snap)*(e.shiftKey?10:1)*(c==='ArrowLeft'?-1:1);
+    const sel=selBlocks();if(!sel.length)return;sel.forEach(b=>setAt(b,(atOf(b)??0)+stp));push();refresh();return;}
+  if(c==='KeyF'){fit();return;}
+  if(c==='KeyM'){if(btnSound)btnSound.click();return;}});
+function stats(){const bs=blocks();
+  setT('statMain',t('st.main',{b:bs.length,s:bs.filter(b=>b.type==='spawn').length,w:bs.filter(b=>b.type==='wait').length,t:terrains().length,l:levelLen()}));
+  setT('chipSel',S.sel.length?t('insp.multi',{n:S.sel.length}):'—');
+  setT('terCount',String(terrains().length));
+  const cv=$('chipVfs');if(cv){cv.textContent=VFS.count?t('vfs.files',{n:VFS.count}):t('vfs.none');cv.classList.toggle('ok',VFS.count>0);}}
+function refresh(){renderProps();renderInsp();renderList();renderCode();renderVal();renderMat();stats();updUndo();
+  if(S.mode==='set')renderSets();
+  dirty=true;persistSoon();}
+function applyLang(){document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-th]').forEach(e=>e.innerHTML=t(e.dataset.th));
+  document.querySelectorAll('[data-tt]').forEach(e=>{const s=t(e.dataset.tt);e.title=s;e.setAttribute('aria-label',s);});
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  const sl=$('selLang');if(sl)sl.value=S.lang;
+  setT('saveTxt',t('st.on'));
+  syncSound();inspKey='';valKey='';matKey='';setKey='';renderedCode='';renderRef();refresh();}
+function loop(){if(dirty){if(S.mode==='stage'){drawTL();drawMM();drawStage();}dirty=false;}requestAnimationFrame(loop);}
+
+/* startup integrity check */
+(function integrity(){
+  const REQUIRED=['saveTxt','stInfo','chipPos','chipSel','matCount','matGrid','terCount','inspChip','inspBody','evCount','evList','evEmpty','valCount','valTxt','btnVal','valList','codeScroll','codeBody','codeStats','statMain','chipVfs','stage','tl','mm','setWrap','toasts','refCode'];
+  const missing=REQUIRED.filter(id=>!document.getElementById(id));
+  if(missing.length){const d=document.getElementById('fatal');if(d){d.style.display='block';d.textContent='MISSING DOM IDS: '+missing.join(', ');}}
+})();
+
+load();applyLang();setMode(S.mode);push();measureAll();fit();
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{measureAll();if(S.view.zoom==='fit')fit();});
+  if(tlWrap)ro.observe(tlWrap);const mp=$('mmPanel');if(mp)ro.observe(mp);const sp=$('stagePanel');if(sp)ro.observe(sp);}
+window.addEventListener('resize',()=>{measureAll();if(S.view.zoom==='fit')fit();});
+window.addEventListener('beforeunload',saveNow);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
