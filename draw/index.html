@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>OpenBOR Draw Studio — primitives → script · by MKLIUKANG1</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="%2306081a"/><rect x="2.5" y="2.5" width="11" height="11" fill="none" stroke="%2327d7f5"/><rect x="5" y="9" width="6" height="2" fill="%23ff3b52"/><rect x="10" y="4" width="2" height="2" fill="%23ffb320"/></svg>'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=Rubik:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#06081a; --bg1:#0b0f2a; --surf:#12173a; --surf2:#191f4d; --surf3:#212a66;
+  --line:#2b3374; --line2:#414cab;
+  --ink:#eaefff; --mut:#98a0d6; --dim:#6b74a8;
+  --red:#ff3b52; --cyan:#27d7f5; --amber:#ffb320; --mag:#ff2e97; --grn:#3dff9a; --vio:#7a5cff; --blu:#2b6bff; --org:#ff7a1a;
+  --ok:var(--grn); --warn:var(--amber); --bad:var(--red); --info:var(--cyan);
+  --px:'Press Start 2P',monospace; --disp:'Russo One',system-ui,sans-serif;
+  --ui:'Rubik',system-ui,'Segoe UI',sans-serif; --mono:'JetBrains Mono',Consolas,monospace;
+  --r:10px; --recent-empty:"appear after picking a color";
+}
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#39406e transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(10,14,36,.5)}
+::-webkit-scrollbar-thumb{background:#2e3560;border-radius:6px;border:2px solid rgba(10,14,36,.5)}
+::-webkit-scrollbar-thumb:hover{background:var(--line2)}
+::-webkit-scrollbar-corner{background:transparent}
+html,body{height:100%}
+body{font-family:var(--ui);font-size:13px;color:var(--ink);background:var(--bg0);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:var(--ui);color:var(--ink);background:none;border:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+input,select{font-family:var(--ui);color:var(--ink)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
+svg{display:block}
+
+.aur{position:fixed;border-radius:50%;filter:blur(72px);opacity:.5;pointer-events:none;z-index:0;will-change:transform}
+.a1{width:56vmax;height:56vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle at 35% 35%,rgba(122,92,255,.5),rgba(255,46,151,.22) 45%,transparent 70%);animation:drift1 34s ease-in-out infinite alternate}
+.a2{width:52vmax;height:52vmax;right:-16vmax;bottom:-20vmax;background:radial-gradient(circle at 60% 60%,rgba(39,215,245,.34),rgba(43,107,255,.2) 45%,transparent 70%);animation:drift2 41s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(9vmax,7vmax) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vmax,-6vmax) scale(1.08)}}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="160" height="160" filter="url(%23n)" opacity="0.55"/></svg>')}
+
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 16px;min-height:60px;
+  background:linear-gradient(180deg,rgba(18,23,58,.92),rgba(11,15,42,.88));backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);box-shadow:0 6px 24px rgba(3,5,16,.6);animation:fadeDown .5s ease both}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+.logo{width:36px;height:36px;flex:none;border-radius:8px;background:linear-gradient(135deg,#1a2050,#0c1030);border:1px solid var(--line2);
+  display:grid;place-items:center;box-shadow:0 0 14px rgba(39,215,245,.25),inset 0 0 10px rgba(122,92,255,.25)}
+.brand h1{font-family:var(--px);font-size:8px;color:var(--cyan);letter-spacing:1px;line-height:1}
+.brand h1 b{display:block;font-size:12px;margin-top:5px;background:linear-gradient(90deg,var(--mag),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{font-size:10.5px;color:var(--mut);margin-top:4px}
+.tb{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tb .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.ibtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surf2);display:grid;place-items:center;transition:.15s}
+.ibtn svg{width:16px;height:16px}
+.ibtn:hover:not(:disabled){border-color:var(--line2);background:var(--surf3);box-shadow:0 0 10px rgba(65,76,171,.4);transform:translateY(-1px)}
+.ibtn:active:not(:disabled){transform:translateY(0)}
+.ibtn.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(39,215,245,.35)}
+.ibtn.warnb:hover:not(:disabled){border-color:var(--red);color:var(--red);box-shadow:0 0 10px rgba(255,59,82,.35)}
+.by{font-family:var(--px);font-size:7px;color:var(--dim);letter-spacing:1px;white-space:nowrap}
+.by b{color:var(--amber)}
+.langwrap{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surf2);border-radius:8px;padding:0 5px;height:34px;transition:.15s}
+.langwrap:hover{border-color:var(--line2)}
+.langwrap svg{width:14px;height:14px;color:var(--cyan);flex:none}
+#selLang{width:98px;border:none;background-color:transparent;padding:4px 18px 4px 2px;font-size:11.5px;background-position:right 2px center}
+#selLang:focus{box-shadow:none;border:none}
+
+main{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:268px minmax(0,1fr) 402px;gap:12px;padding:12px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+#left{overflow-y:auto;padding-right:2px;animation:fadeUp .55s .08s ease both}
+#right{animation:fadeUp .55s .22s ease both}
+#stagewrap{display:flex;flex-direction:column;min-width:0;min-height:0;animation:fadeUp .6s .14s ease both}
+.panel{background:linear-gradient(180deg,var(--surf),#0e1330);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(3,5,16,.45);overflow:hidden}
+.sec-h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);
+  font-family:var(--disp);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut)}
+.sec-h::before{content:"";width:7px;height:7px;flex:none;background:linear-gradient(135deg,var(--mag),var(--cyan));box-shadow:0 0 8px rgba(255,46,151,.6)}
+.sec-h .sp{margin-left:auto;display:flex;align-items:center;gap:6px}
+.sec-b{padding:11px 12px}
+.chip{font-family:var(--mono);font-size:10.5px;color:var(--mut);border:1px solid var(--line);background:#0a0e24;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.mini{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--surf2);display:grid;place-items:center;transition:.15s}
+.mini svg{width:12px;height:12px}
+.mini:hover:not(:disabled){border-color:var(--line2);color:var(--cyan)}
+.mini.danger:hover{border-color:var(--red);color:var(--red)}
+
+#toolsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tool{position:relative;aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--surf2);display:grid;place-items:center;transition:.15s;color:var(--mut)}
+.tool svg{width:20px;height:20px}
+.tool .key{position:absolute;top:4px;right:6px;font-family:var(--px);font-size:6px;color:var(--dim)}
+.tool:hover{border-color:var(--line2);color:var(--ink);transform:translateY(-1px)}
+.tool.on{color:var(--cyan);border-color:var(--cyan);background:linear-gradient(135deg,rgba(39,215,245,.16),rgba(43,107,255,.16));box-shadow:0 0 12px rgba(39,215,245,.35),inset 0 0 12px rgba(39,215,245,.12)}
+.tool.on .key{color:var(--amber)}
+
+#propChip{font-family:var(--mono);font-size:10px;color:var(--mag);border:1px solid rgba(255,46,151,.45);background:rgba(255,46,151,.08);border-radius:6px;padding:3px 7px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.prow:last-child{margin-bottom:0}
+.plab{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;width:34px;flex:none}
+.coords{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.cwrap{display:flex;align-items:center;gap:6px}
+.cwrap span{font-family:var(--mono);font-size:10px;color:var(--dim);width:22px;flex:none;text-align:right}
+input[type=number],input[type=text]{background:#0a0e24;border:1px solid var(--line);border-radius:7px;padding:6px 7px;font-family:var(--mono);font-size:12px;width:100%;min-width:0;transition:border-color .15s}
+input[type=number]:focus,input[type=text]:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 2px rgba(39,215,245,.15)}
+input.bad{border-color:var(--red)!important;box-shadow:0 0 0 2px rgba(255,59,82,.2)!important}
+input[type=color]{width:38px;height:32px;flex:none;border:1px solid var(--line);border-radius:7px;background:#0a0e24;padding:2px;cursor:pointer}
+#inHex{width:88px;text-transform:uppercase}
+#rgbInfo{font-family:var(--mono);font-size:10px;color:var(--mut)}
+#rgbPreview{font-family:var(--mono);font-size:10px;color:var(--cyan);background:#0a0e24;border:1px dashed var(--line);border-radius:6px;padding:5px 8px;margin-bottom:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;flex:1;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:6px 4px;font-size:11px;color:var(--mut);background:#0a0e24;transition:.15s}
+.seg button.on{color:var(--cyan);background:linear-gradient(135deg,rgba(39,215,245,.18),rgba(43,107,255,.18));text-shadow:0 0 8px rgba(39,215,245,.6)}
+.step{display:flex;flex:1;gap:5px;align-items:center}
+.step button{width:28px;height:28px;flex:none;border:1px solid var(--line);border-radius:7px;background:var(--surf2);display:grid;place-items:center}
+.step button:hover{border-color:var(--line2);color:var(--cyan)}
+.step button svg{width:12px;height:12px}
+.step input{text-align:center}
+#propActions{display:flex;gap:7px;margin-top:10px}
+.gbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 8px;font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:8px;background:var(--surf2);transition:.15s}
+.gbtn svg{width:13px;height:13px}
+.gbtn:hover{border-color:var(--line2);transform:translateY(-1px)}
+.gbtn.danger{color:var(--red)} .gbtn.danger:hover{border-color:var(--red);box-shadow:0 0 10px rgba(255,59,82,.3)}
+#propHint{font-size:10.5px;color:var(--dim);line-height:1.5;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+
+#palGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.sw{aspect-ratio:1;border-radius:6px;border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:.12s;position:relative}
+.sw:hover{transform:scale(1.14);z-index:2;box-shadow:0 0 10px rgba(255,255,255,.25)}
+.sw.on{outline:2px solid var(--cyan);outline-offset:1px;box-shadow:0 0 10px rgba(39,215,245,.5)}
+.pal-t{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px}
+#palRecent{display:flex;gap:6px;flex-wrap:wrap;min-height:22px}
+#palRecent .sw{width:22px;flex:none}
+#palRecent:empty::after{content:var(--recent-empty);font-size:10px;color:var(--dim)}
+
+select{background:#0a0e24;border:1px solid var(--line);border-radius:7px;padding:6px 26px 6px 8px;font-size:12px;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="%2398a0d6" stroke-width="1.6" stroke-linecap="round"/></svg>');
+  background-repeat:no-repeat;background-position:right 9px center}
+select:focus{border-color:var(--cyan);outline:none}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.frow:last-child{margin-bottom:0}
+.frow label{font-size:11px;color:var(--mut);width:74px;flex:none}
+#rowCustom{display:none;gap:7px;margin-bottom:9px}
+#rowCustom.show{display:flex}
+#rowCustom input{flex:1}
+
+#compatSec{border-color:rgba(255,179,32,.4);box-shadow:0 10px 30px rgba(3,5,16,.45),0 0 22px rgba(255,179,32,.09)}
+#compatSec .sec-h{color:var(--amber)}
+#compatSec .sec-h::before{background:linear-gradient(135deg,var(--amber),var(--red));box-shadow:0 0 8px rgba(255,179,32,.7)}
+#fmtNote{font-size:10.5px;line-height:1.55;color:var(--mut);background:#0a0e24;border:1px dashed var(--line);border-radius:7px;padding:7px 9px;margin-bottom:10px}
+#fmtNote b{color:var(--amber)}
+.amberbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px;margin-top:2px;
+  font-size:12px;font-weight:700;color:#2a1400;border-radius:8px;background:linear-gradient(135deg,var(--amber),var(--org));
+  box-shadow:0 0 14px rgba(255,150,30,.35);transition:.15s}
+.amberbtn svg{width:14px;height:14px}
+.amberbtn:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 0 22px rgba(255,150,30,.55)}
+#palMapWrap{display:none;margin-top:11px;border-top:1px dashed var(--line);padding-top:10px}
+#palMapWrap.show{display:block}
+.palmap{display:flex;flex-direction:column;gap:6px;max-height:186px;overflow-y:auto;padding-right:3px}
+.pmrow{display:flex;align-items:center;gap:7px}
+.pmrow .sw2{width:20px;height:20px;flex:none;border-radius:5px;border:1px solid rgba(255,255,255,.22)}
+.pmrow code{font-family:var(--mono);font-size:10.5px;color:var(--mut);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pmrow input{width:62px;flex:none;text-align:center;padding:4px 5px;font-size:11px}
+.palmap-h{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.palmap-h span{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.palmap-h .mini{margin-left:auto}
+.palmap-h .mini+.mini{margin-left:0}
+
+#canvasbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;background:linear-gradient(180deg,var(--surf),#0e1330);border:1px solid var(--line);border-radius:var(--r)}
+#toolChip{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--cyan);padding:4px 9px;border:1px solid rgba(39,215,245,.4);background:rgba(39,215,245,.07);border-radius:7px}
+#toolChip svg{width:14px;height:14px}
+#chipCoord{min-width:96px;text-align:center}
+#chipMeasure{color:var(--cyan);border-color:rgba(39,215,245,.5);display:none}
+#chipMeasure.show{display:inline-block}
+#canvasbar .sp{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#selZoom{width:88px;flex:none}
+.cbtn{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surf2);display:grid;place-items:center;transition:.15s;color:var(--mut)}
+.cbtn svg{width:15px;height:15px}
+.cbtn:hover{border-color:var(--line2);color:var(--ink)}
+.cbtn.on{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 9px rgba(39,215,245,.35);background:rgba(39,215,245,.1)}
+.vsep{width:1px;height:22px;background:var(--line)}
+#stage{position:relative;flex:1;min-height:0;overflow:auto;display:flex;border:1px solid var(--line);border-radius:var(--r);
+  background:radial-gradient(110% 100% at 50% 0%,#0d1130 0%,#070a1e 70%);box-shadow:inset 0 0 60px rgba(3,5,16,.7);touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+#stage[data-tool=dot],#stage[data-tool=line],#stage[data-tool=box],#stage[data-tool=eraser],#stage[data-tool=picker]{cursor:crosshair}
+#stage[data-tool=hand]{cursor:grab}
+#stage.panning{cursor:grabbing!important}
+#stage.hover-shape{cursor:move}
+#holder{margin:auto;padding:28px;flex:none}
+#canvasBox{position:relative;line-height:0;border:1px solid var(--line2);box-shadow:0 0 0 1px rgba(3,5,16,.8),0 0 34px rgba(43,107,255,.22),0 14px 40px rgba(3,5,16,.6)}
+#view{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;background:#05070f}
+#canvasBox[data-bg=checker] #view{background:repeating-conic-gradient(#0c1024 0% 25%,#161c3e 0% 50%) 0 0/16px 16px}
+#crtFx{position:absolute;inset:0;pointer-events:none;display:none;
+  background:repeating-linear-gradient(0deg,rgba(3,6,18,.26) 0 1px,transparent 1px var(--scan,3px)),
+    repeating-linear-gradient(90deg,rgba(255,0,80,.035) 0 1px,rgba(0,255,200,.035) 1px 2px,rgba(0,80,255,.035) 2px 3px),
+    radial-gradient(120% 95% at 50% 50%,transparent 58%,rgba(3,6,18,.4));animation:flick 5s ease-in-out infinite}
+#canvasBox.crt #crtFx{display:block}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.93}}
+#emptyHint{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:16px}
+#canvasBox.empty #emptyHint{display:flex}
+#emptyHint div{font-family:var(--disp);font-size:12px;line-height:1.8;color:var(--dim);border:1px dashed var(--line2);border-radius:10px;padding:14px 18px;background:rgba(6,8,26,.72);max-width:280px}
+#emptyHint b{color:var(--cyan)}
+#statusbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 4px 0;font-size:11px;color:var(--mut)}
+#chipWarn{display:none;color:var(--amber);border:1px solid rgba(255,179,32,.5);background:rgba(255,179,32,.08);border-radius:6px;padding:3px 8px;font-size:10.5px}
+#chipWarn.show{display:inline-block}
+#chipSave{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+#chipSave svg{width:11px;height:11px}
+#chipSave.ok{color:var(--grn)}
+
+#objSec{flex:0 1 auto;max-height:34%;display:flex;flex-direction:column;min-height:132px}
+#objCount{font-family:var(--mono);font-size:10px;color:var(--cyan)}
+#filters{display:flex;gap:5px;padding:8px 10px 0}
+.fchip{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--mut);border:1px solid var(--line);background:#0a0e24;border-radius:6px;padding:4px 8px;transition:.15s}
+.fchip svg{width:11px;height:11px}
+.fchip:hover{border-color:var(--line2)}
+.fchip.on{color:var(--amber);border-color:rgba(255,179,32,.55);background:rgba(255,179,32,.08)}
+#btnBulk{display:none;font-size:10px;color:var(--red);border:1px solid rgba(255,59,82,.5);background:rgba(255,59,82,.08);border-radius:6px;padding:4px 8px;margin-left:auto}
+#btnBulk.show{display:inline-block}
+#objList{flex:1;min-height:0;overflow-y:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:5px}
+#objList.drop-end{box-shadow:inset 0 -3px 0 var(--cyan)}
+.obj{display:flex;align-items:center;gap:7px;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--surf2);cursor:pointer;transition:border-color .12s,background .12s;flex:none}
+.obj:hover{border-color:var(--line2)}
+.obj.sel{border-color:var(--mag);background:rgba(255,46,151,.09);box-shadow:0 0 8px rgba(255,46,151,.2)}
+.obj.off{opacity:.45}
+.obj.dragging{opacity:.35}
+.obj.drop-before{box-shadow:0 -3px 0 var(--cyan)}
+.obj.drop-after{box-shadow:0 3px 0 var(--cyan)}
+.obj .grip{color:var(--dim);cursor:grab;flex:none}
+.obj .grip svg{width:11px;height:14px}
+.ochip{width:20px;height:20px;flex:none;border-radius:5px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2)}
+.ochip svg{width:12px;height:12px;color:#05070f;filter:drop-shadow(0 0 1px rgba(255,255,255,.6))}
+.ometa{flex:1;min-width:0;line-height:1.25}
+.ometa b{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ometa small{font-family:var(--mono);font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.omove{display:flex;flex-direction:column;gap:2px;flex:none}
+.omove button{width:16px;height:12px;display:grid;place-items:center;color:var(--dim);border-radius:3px}
+.omove button:hover{color:var(--cyan);background:rgba(39,215,245,.12)}
+.omove svg{width:9px;height:9px}
+.oeye,.odel{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:5px;color:var(--dim)}
+.oeye:hover{color:var(--cyan);background:rgba(39,215,245,.12)}
+.odel:hover{color:var(--red);background:rgba(255,59,82,.12)}
+.oeye svg,.odel svg{width:13px;height:13px}
+.empty{border:1px dashed var(--line);border-radius:9px;padding:18px 12px;text-align:center;color:var(--dim);font-size:11.5px;line-height:1.6}
+.empty svg{width:26px;height:26px;margin:0 auto 8px;color:var(--line2)}
+#objEmpty{margin:8px 10px 10px;display:none}
+#objEmpty.show{display:block}
+
+#codeSec{flex:1;min-height:0;display:flex;flex-direction:column}
+.live{display:flex;align-items:center;gap:5px;font-family:var(--px);font-size:6px;color:var(--grn)}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+#btnDiagTop{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--amber);border:1px solid rgba(255,179,32,.55);background:rgba(255,179,32,.1);border-radius:6px;padding:4px 8px;transition:.15s;animation:diagGlow 2.8s ease-in-out infinite}
+#btnDiagTop svg{width:11px;height:11px}
+#btnDiagTop:hover{background:rgba(255,179,32,.2);transform:translateY(-1px)}
+@keyframes diagGlow{0%,100%{box-shadow:0 0 0 rgba(255,179,32,0)}50%{box-shadow:0 0 12px rgba(255,179,32,.45)}}
+#fmtChip{font-family:var(--mono);font-size:9.5px;color:var(--cyan);border:1px solid rgba(39,215,245,.4);background:rgba(39,215,245,.07);border-radius:6px;padding:3px 7px;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#codeOpts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--line);font-size:10.5px;color:var(--mut)}
+.sw-l{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.sw-l input{position:absolute;opacity:0;width:0;height:0}
+.track{width:28px;height:15px;flex:none;border-radius:9px;background:#0a0e24;border:1px solid var(--line);position:relative;transition:.18s}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--dim);transition:.18s}
+.sw-l input:checked+.track{background:linear-gradient(90deg,rgba(39,215,245,.35),rgba(43,107,255,.35));border-color:var(--cyan)}
+.sw-l input:checked+.track::after{left:15px;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.sw-l input:focus-visible+.track{outline:2px solid var(--cyan);outline-offset:2px}
+#inFn{width:104px;flex:none;font-size:11px;padding:4px 7px}
+#inFn:disabled{opacity:.4}
+#codeScroll{flex:1;min-height:0;overflow:auto;background:#0a0e22;font-family:var(--mono);font-size:12px;line-height:1.6;padding:8px 0}
+.cl{display:flex;white-space:pre;padding:0 12px 0 0;border-left:2px solid transparent;min-width:max-content}
+.cl[data-sid]:not([data-sid=""]){cursor:pointer}
+.cl:hover{background:rgba(65,76,171,.14)}
+.cl.sel{background:rgba(255,46,151,.12);border-left-color:var(--mag)}
+.cl.flash{animation:cflash 1.3s ease-out}
+@keyframes cflash{0%{background:rgba(39,215,245,.3)}100%{background:transparent}}
+.ln{width:38px;flex:none;text-align:right;padding-right:11px;color:#3a4278;user-select:none}
+.lc{padding-right:14px}
+.tk-k{color:var(--mag)} .tk-f{color:var(--cyan)} .tk-n{color:var(--amber)} .tk-s{color:var(--grn)} .tk-c{color:#667098;font-style:italic}
+#codeFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:9px;font-weight:700;font-size:12.5px;color:#220a00;letter-spacing:.3px;
+  background:linear-gradient(135deg,var(--amber),var(--red));box-shadow:0 0 16px rgba(255,120,40,.4),0 4px 14px rgba(3,5,16,.5);transition:.15s}
+.primary svg{width:14px;height:14px}
+.primary:hover{transform:translateY(-1px);box-shadow:0 0 24px rgba(255,140,40,.6),0 6px 18px rgba(3,5,16,.5);filter:brightness(1.08)}
+.primary:active{transform:translateY(1px)}
+#codeStats{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);text-align:right}
+
+#toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:10px;min-width:250px;max-width:min(92vw,440px);
+  background:linear-gradient(180deg,var(--surf3),var(--surf2));border:1px solid var(--line2);border-left:3px solid var(--info);border-radius:10px;padding:10px 13px;font-size:12px;box-shadow:0 12px 34px rgba(3,5,16,.7);animation:toastIn .25s ease both}
+.toast.ok{border-left-color:var(--ok)} .toast.warn{border-left-color:var(--warn)} .toast.bad{border-left-color:var(--bad)}
+.toast svg{width:15px;height:15px;flex:none;color:var(--info)}
+.toast.ok svg{color:var(--ok)} .toast.warn svg{color:var(--warn)} .toast.bad svg{color:var(--bad)}
+.toast .tact{margin-left:auto;flex:none;font-weight:700;font-size:11.5px;color:var(--amber);padding:4px 8px;border:1px solid rgba(255,179,32,.5);border-radius:6px}
+.toast .tact:hover{background:rgba(255,179,32,.12)}
+.toast.out{animation:toastOut .25s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
+
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,6,20,.72);backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.dialog{width:min(800px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,#161c48,#0d1130);border:1px solid var(--line2);border-radius:14px;box-shadow:0 0 60px rgba(43,107,255,.3),0 30px 80px rgba(3,5,16,.8);animation:fadeUp .3s ease both}
+.dlg-h{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:14px 18px;background:rgba(13,17,48,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:2}
+.dlg-h h2{font-family:var(--disp);font-size:15px;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dlg-h .ibtn{margin-left:auto}
+.dlg-b{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dlg-b h3{font-family:var(--disp);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.dlg-b section{min-width:0}
+.dlg-b .wide{grid-column:1/-1}
+.keys{width:100%;border-collapse:collapse;font-size:11.5px}
+.keys td{padding:4px 6px;border-bottom:1px dashed rgba(43,51,116,.6);color:var(--mut)}
+.keys td:first-child{width:128px;white-space:nowrap}
+kbd{font-family:var(--mono);font-size:10px;color:var(--cyan);background:#0a0e24;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:1px 5px;white-space:nowrap}
+.refcode{font-family:var(--mono);font-size:11px;line-height:1.8;background:#0a0e22;border:1px solid var(--line);border-radius:9px;padding:11px 13px;overflow-x:auto;white-space:pre}
+.codebox{font-family:var(--mono);font-size:11px;line-height:1.65;background:#0a0e22;border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-height:260px;overflow:auto;white-space:pre}
+.dlg-b p{font-size:12px;color:var(--mut);line-height:1.65;margin-bottom:9px}
+.dlg-b p b{color:var(--ink)}
+.dlg-b ol,.dlg-b ul{margin:0 0 9px 18px;font-size:12px;color:var(--mut);line-height:1.7}
+.dlg-b li b{color:var(--ink)}
+.dlg-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 18px;border-top:1px solid var(--line)}
+.dlg-f .by{margin-left:auto}
+.probe{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px}
+.probe th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);padding:0 6px 6px;font-weight:600}
+.probe td{padding:5px 6px;border-bottom:1px dashed rgba(43,51,116,.6);color:var(--mut);vertical-align:middle}
+.probe tr.active td{background:rgba(39,215,245,.08)}
+.probe .rn{font-family:var(--px);font-size:8px;color:var(--amber);width:26px}
+.probe .apply{font-size:10.5px;font-weight:700;color:var(--cyan);border:1px solid rgba(39,215,245,.45);background:rgba(39,215,245,.08);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.probe .apply:hover{background:rgba(39,215,245,.2)}
+.probe tr.active .apply{color:var(--grn);border-color:rgba(61,255,154,.5);background:rgba(61,255,154,.1)}
+.copyrow{display:flex;align-items:center;gap:8px;margin:9px 0 4px;flex-wrap:wrap}
+.copyrow .gbtn{flex:none;padding:7px 12px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+@media (max-width:1230px){main{grid-template-columns:244px minmax(0,1fr) 360px}}
+@media (max-width:1080px){
+  main{grid-template-columns:244px minmax(0,1fr);grid-template-areas:"left stage" "right right"}
+  #left{grid-area:left} #stagewrap{grid-area:stage}
+  #right{grid-area:right;display:grid;grid-template-columns:1fr 1fr;height:400px}
+  #objSec{max-height:none;min-height:0}
+  .by.hd{display:none}
+}
+@media (max-width:780px){
+  body{overflow:auto;height:auto;min-height:100vh}
+  main{display:flex;flex-direction:column;padding:10px}
+  #stagewrap{order:1;height:56vh;min-height:340px}
+  #left{order:2;overflow:visible;display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  #left .panel:first-child{grid-column:1/-1}
+  #toolsGrid{grid-template-columns:repeat(7,1fr)}
+  #right{order:3;display:flex;height:auto}
+  #objSec{max-height:320px}
+  #codeSec{height:460px;flex:none}
+  .dlg-b{grid-template-columns:1fr}
+  header{gap:8px;padding:8px 10px}
+  .brand p{display:none}
+  .a1,.a2{width:46vmax;height:46vmax}
+}
+@media (max-width:480px){
+  #left{grid-template-columns:1fr}
+  #chipCoord{min-width:0}
+  #fmtChip{display:none}
+  #selLang{width:84px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aur a1"></div><div class="aur a2"></div><div class="grain"></div>
+
+<header id="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="#27d7f5"/><path d="M4 11L11 4" stroke="#ff2e97" stroke-width="1.4"/><rect x="4" y="4" width="2" height="2" fill="#ffb320"/><rect x="10" y="10" width="3" height="2" fill="#ff3b52"/></svg>
+    </div>
+    <div>
+      <h1>OPENBOR<b>DRAW STUDIO</b></h1>
+      <p data-t="app.sub">draw primitives with the mouse → get a ready script</p>
+    </div>
+  </div>
+  <div class="tb">
+    <button class="ibtn" id="btnUndo" data-tt="tt.undo" title="Undo (Ctrl+Z)" aria-label="Undo"><i data-i="undo"></i></button>
+    <button class="ibtn" id="btnRedo" data-tt="tt.redo" title="Redo (Ctrl+Y)" aria-label="Redo"><i data-i="redo"></i></button>
+    <span class="sep"></span>
+    <button class="ibtn warnb" id="btnNew" data-tt="tt.new" title="New canvas (clear shapes)" aria-label="New canvas"><i data-i="file"></i></button>
+    <button class="ibtn" id="btnImport" data-tt="tt.open" title="Open project .json (Ctrl+O)" aria-label="Open project"><i data-i="open"></i></button>
+    <button class="ibtn" id="btnExport" data-tt="tt.save" title="Save project .json (Ctrl+S)" aria-label="Save project"><i data-i="save"></i></button>
+    <span class="sep"></span>
+    <span class="langwrap"><i data-i="globe"></i>
+      <select id="selLang" data-tt="tt.lang" title="Interface language" aria-label="Interface language">
+        <option value="en">English</option><option value="ru">Русский</option><option value="zh">中文</option><option value="es">Español</option><option value="pt">Português</option>
+      </select>
+    </span>
+    <button class="ibtn on" id="btnSound" title="Sound: on (M)" aria-label="Sound" aria-pressed="true"><i data-i="vol"></i></button>
+    <button class="ibtn" id="btnHelp" data-tt="tt.help" title="Help & hotkeys (?)" aria-label="Help"><i data-i="help"></i></button>
+  </div>
+  <div class="by hd">by <b>MKLIUKANG1</b></div>
+</header>
+
+<main>
+  <div class="col" id="left">
+    <section class="panel">
+      <div class="sec-h"><span data-t="sec.tools">Tools</span></div>
+      <div class="sec-b">
+        <div id="toolsGrid">
+          <button class="tool" data-tool="select" data-tt="tt.tool.select" title="Select / move (V)"><i data-i="select"></i><span class="key">V</span></button>
+          <button class="tool" data-tool="hand" data-tt="tt.tool.hand" title="Hand — pan (H)"><i data-i="hand"></i><span class="key">H</span></button>
+          <button class="tool" data-tool="dot" data-tt="tt.tool.dot" title="Dot — drawdot (D)"><i data-i="dot"></i><span class="key">D</span></button>
+          <button class="tool" data-tool="line" data-tt="tt.tool.line" title="Line — drawline (L)"><i data-i="line"></i><span class="key">L</span></button>
+          <button class="tool" data-tool="box" data-tt="tt.tool.box" title="Rectangle — drawbox (B)"><i data-i="box"></i><span class="key">B</span></button>
+          <button class="tool" data-tool="eraser" data-tt="tt.tool.eraser" title="Eraser — delete a shape (E)"><i data-i="eraser"></i><span class="key">E</span></button>
+          <button class="tool" data-tool="picker" data-tt="tt.tool.picker" title="Eyedropper (I)"><i data-i="picker"></i><span class="key">I</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="sec-h"><span data-t="sec.props">Properties</span><span class="sp"><span id="propChip">NEW SHAPES</span></span></div>
+      <div class="sec-b">
+        <div class="coords" id="rowCoords" style="display:none">
+          <div class="cwrap" id="cX"><span id="lblX">X</span><input type="number" id="inX" step="1"></div>
+          <div class="cwrap" id="cY"><span id="lblY">Y</span><input type="number" id="inY" step="1"></div>
+          <div class="cwrap" id="cX2"><span>X2</span><input type="number" id="inX2" step="1"></div>
+          <div class="cwrap" id="cY2"><span>Y2</span><input type="number" id="inY2" step="1"></div>
+          <div class="cwrap" id="cW"><span data-t="lbl.w">W</span><input type="number" id="inW" step="1" min="1"></div>
+          <div class="cwrap" id="cH"><span data-t="lbl.h">H</span><input type="number" id="inH" step="1" min="1"></div>
+        </div>
+        <div class="prow">
+          <span class="plab" data-t="lbl.color">Color</span>
+          <input type="color" id="inColor" value="#ff3b52" data-tt="tt.color" title="Shape color">
+          <input type="text" id="inHex" maxlength="7" spellcheck="false" data-tt="tt.hex" title="HEX, e.g. FF3B52">
+          <span id="rgbInfo">255·59·82</span>
+        </div>
+        <div id="rgbPreview">rgbcolor(255, 59, 82)</div>
+        <div class="prow" id="rowMode">
+          <span class="plab" data-t="lbl.box">Box</span>
+          <div class="seg" role="group">
+            <button id="mFill" class="on" data-t="mode.fill">Fill · 0</button>
+            <button id="mOutline" data-t="mode.outline">Outline · 1</button>
+          </div>
+        </div>
+        <div class="prow" id="rowZ">
+          <span class="plab" data-t="lbl.z">Z</span>
+          <div class="step">
+            <button id="zDec" title="Z − 1" aria-label="Z − 1"><i data-i="minus"></i></button>
+            <input type="number" id="inZ" step="1" value="0" data-tt="tt.z" title="Draw layer (dots and lines)">
+            <button id="zInc" title="Z + 1" aria-label="Z + 1"><i data-i="plus"></i></button>
+          </div>
+        </div>
+        <div id="propActions" style="display:none">
+          <button class="gbtn" id="btnDup" title="Ctrl+D"><i data-i="copy"></i><span data-t="btn.dup">Duplicate</span></button>
+          <button class="gbtn danger" id="btnDelSel" title="Del"><i data-i="trash"></i><span data-t="btn.del">Delete</span></button>
+        </div>
+        <div id="propHint"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="compatSec">
+      <div class="sec-h"><span data-t="sec.compat">Engine compatibility</span></div>
+      <div class="sec-b">
+        <div id="fmtNote"></div>
+        <div class="frow"><label data-t="lbl.fmt">Color format</label>
+          <select id="selFmt" data-tt="tt.fmt" title="How color is passed to drawbox / drawline / drawdot">
+            <option value="rgb">rgbcolor(r,g,b)</option>
+            <option value="hex">0xRRGGBB</option>
+            <option value="dec" data-t="fmt.dec">RGB number</option>
+            <option value="expr" data-t="fmt.expr">RGB arithmetic</option>
+            <option value="idx" data-t="fmt.idx">Palette index</option>
+          </select>
+        </div>
+        <div class="frow"><label data-t="lbl.boxOrder">Box args</label>
+          <select id="selBoxOrder" data-tt="tt.boxOrder" title="Order of the last drawbox arguments">
+            <option value="cm" data-t="boxOrder.cm">…, color, mode</option>
+            <option value="mc" data-t="boxOrder.mc">…, mode, color</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label data-t="lbl.zline">Z in dot/line</label>
+          <label class="sw-l" style="flex:1"><input type="checkbox" id="optZ" checked><span class="track"></span><span id="zSig">drawdot(x,y,z,c) · drawline(…z…)</span></label>
+        </div>
+        <div class="frow">
+          <label data-t="lbl.compat">Outline = 4 box</label>
+          <label class="sw-l" style="flex:1"><input type="checkbox" id="optCompat"><span class="track"></span><span data-t="compat.outline">outline as four fills</span></label>
+        </div>
+        <button class="amberbtn" id="btnDiag"><i data-i="probe"></i><span data-t="btn.diag">In-game color diagnostics</span></button>
+        <div id="palMapWrap">
+          <div class="palmap-h"><span data-t="palmap.title">Palette map: color → index</span>
+            <button class="mini" id="btnPalAuto" data-tt="tt.palAuto" title="Reassign indices in order"><i data-i="undo"></i></button>
+            <button class="mini" id="btnPal256" data-tt="tt.pal256" title="Script that shows all 256 indices"><i data-i="grid"></i></button>
+          </div>
+          <div class="palmap" id="palMap"></div>
+          <div style="font-size:10px;color:var(--dim);line-height:1.5;margin-top:8px" data-t="palmap.hint"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="sec-h"><span data-t="sec.palette">Palette</span></div>
+      <div class="sec-b">
+        <div id="palGrid"></div>
+        <div class="pal-t" data-t="pal.recent">Recent</div>
+        <div id="palRecent"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="sec-h"><span data-t="sec.canvas">Canvas</span><span class="sp"><button class="mini" id="btnResetCfg" data-tt="tt.resetCfg" title="Reset canvas settings"><i data-i="undo"></i></button></span></div>
+      <div class="sec-b">
+        <div class="frow"><label data-t="lbl.res">Resolution</label>
+          <select id="selRes" data-tt="tt.res" title="OpenBOR video resolution (video.txt)">
+            <option value="320x240" selected data-t="res.320">320×240 · classic</option>
+            <option value="480x272" data-t="res.480">480×272 · PSP</option>
+            <option value="640x360" data-t="res.640360">640×360 · 16:9</option>
+            <option value="640x480" data-t="res.640480">640×480 · 4:3</option>
+            <option value="800x480">800×480</option>
+            <option value="960x540">960×540</option>
+            <option value="custom" data-t="res.custom">Custom size…</option>
+          </select>
+        </div>
+        <div id="rowCustom">
+          <input type="number" id="inCW" min="16" max="1920" value="320" title="Width, px">
+          <input type="number" id="inCH" min="16" max="1920" value="240" title="Height, px">
+        </div>
+        <div class="frow"><label data-t="lbl.bg">Background</label>
+          <select id="selBg"><option value="dark" data-t="bg.dark">Dark screen</option><option value="checker" data-t="bg.checker">Checker (alpha)</option></select>
+        </div>
+        <div class="frow"><label data-t="lbl.step">Grid step</label>
+          <select id="selStep"><option value="4">4 px</option><option value="8" selected>8 px</option><option value="16">16 px</option><option value="32">32 px</option></select>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="stagewrap">
+    <div id="canvasbar">
+      <span id="toolChip"><span id="toolChipIcon"></span><span id="toolChipName">Rectangle</span></span>
+      <span class="chip" id="chipCoord">X:— Y:—</span>
+      <span class="chip" id="chipMeasure"></span>
+      <span class="sp">
+        <button class="cbtn" id="btnGrid" data-tt="tt.grid" title="Pixel grid (G)" aria-pressed="false"><i data-i="grid"></i></button>
+        <button class="cbtn" id="btnSnap" data-tt="tt.snap" title="Snap to grid step" aria-pressed="false"><i data-i="magnet"></i></button>
+        <button class="cbtn on" id="btnCrt" data-tt="tt.crt" title="CRT effect" aria-pressed="true"><i data-i="tv"></i></button>
+        <span class="vsep"></span>
+        <button class="cbtn" id="btnZoomOut" data-tt="tt.zoomOut" title="Zoom out (−)"><i data-i="minus"></i></button>
+        <select id="selZoom" data-tt="tt.zoomSel" title="Zoom">
+          <option value="fit" data-t="zoom.fit">Fit</option><option value="1">×1</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option><option value="6">×6</option><option value="8">×8</option><option value="12">×12</option><option value="16">×16</option>
+        </select>
+        <button class="cbtn" id="btnZoomIn" data-tt="tt.zoomIn" title="Zoom in (+)"><i data-i="plus"></i></button>
+        <button class="cbtn" id="btnFit" data-tt="tt.fit" title="Fit to window (F)"><i data-i="fit"></i></button>
+        <span class="vsep"></span>
+        <button class="cbtn" id="btnPng" data-tt="tt.png" title="Download PNG at native resolution"><i data-i="cam"></i></button>
+      </span>
+    </div>
+    <div id="stage" data-tool="box">
+      <div id="holder">
+        <div id="canvasBox" data-bg="dark" class="crt">
+          <canvas id="view" width="640" height="480"></canvas>
+          <div id="crtFx"></div>
+          <div id="emptyHint"><div data-th="empty.hint"></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="statusbar">
+      <span id="statMain">—</span>
+      <span id="chipWarn" data-t="warn.calls"></span>
+      <span id="chipSave"><i data-i="save"></i><span id="chipSaveTxt"></span></span>
+    </div>
+  </div>
+
+  <div class="col" id="right">
+    <section class="panel" id="objSec">
+      <div class="sec-h"><span data-t="sec.objects">Objects</span><span class="sp"><span id="objCount">0</span>
+        <button class="mini" id="btnRandom" data-tt="tt.random" title="Random sketch"><i data-i="dice"></i></button></span>
+      </div>
+      <div id="filters">
+        <button class="fchip on" data-f="all" data-tt="tt.f.all" title="All shapes"><span data-t="filter.all">All</span> <b>0</b></button>
+        <button class="fchip" data-f="dot" data-tt="tt.f.dot" title="Dots"><i data-i="dot"></i><b>0</b></button>
+        <button class="fchip" data-f="line" data-tt="tt.f.line" title="Lines"><i data-i="line"></i><b>0</b></button>
+        <button class="fchip" data-f="box" data-tt="tt.f.box" title="Rectangles"><i data-i="box"></i><b>0</b></button>
+        <button id="btnBulk">Delete 0</button>
+      </div>
+      <div id="objList" data-tt="tt.list" title="Draw order: top rows draw first. Drag rows to reorder."></div>
+      <div class="empty" id="objEmpty"></div>
+    </section>
+
+    <section class="panel" id="codeSec">
+      <div class="sec-h"><span data-t="sec.code">OpenBOR script</span><span class="sp">
+        <span id="fmtChip">rgbcolor()</span>
+        <button id="btnDiagTop" data-tt="tt.diagTop" title="Pick the color format for your build"><i data-i="probe"></i><span data-t="btn.diagTop">Colors black?</span></button>
+        <span class="live"><i></i>LIVE</span></span>
+      </div>
+      <div id="codeOpts">
+        <label class="sw-l" data-tt="tt.wrap" title="Wrap calls into a function"><input type="checkbox" id="optWrap" checked><span class="track"></span><span data-t="opt.wrap">Function</span></label>
+        <input type="text" id="inFn" value="main" spellcheck="false" data-tt="tt.fn" title="Function name. update.c runs main() every frame">
+        <label class="sw-l" data-tt="tt.cache" title="Hoist colors into int cN variables"><input type="checkbox" id="optCache" checked><span class="track"></span><span data-t="opt.cache">Color cache</span></label>
+        <label class="sw-l" data-tt="tt.com" title="Comments in code"><input type="checkbox" id="optCom" checked><span class="track"></span><span data-t="opt.com">Comments</span></label>
+      </div>
+      <div id="codeScroll"><div id="codeBody"></div></div>
+      <div id="codeFoot">
+        <button class="primary" id="btnCopy" title="Ctrl+Shift+C"><i data-i="copy"></i><span data-t="btn.copy">Copy script</span></button>
+        <button class="ibtn" id="btnDlC" data-tt="tt.dlC" title="Download .c (update.c when the function is main)"><i data-i="save"></i></button>
+        <span id="codeStats">—</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toasts"></div>
+
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dialog">
+    <div class="dlg-h"><h2 data-t="help.title">HELP · OPENBOR DRAW STUDIO</h2>
+      <button class="ibtn" id="btnCloseHelp" title="Esc" aria-label="Close"><i data-i="x"></i></button></div>
+    <div class="dlg-b">
+      <section class="wide">
+        <h3 data-t="help.why"></h3>
+        <ul>
+          <li data-th="help.why1"></li><li data-th="help.why2"></li><li data-th="help.why3"></li>
+          <li data-th="help.why4"></li><li data-th="help.why5"></li>
+        </ul>
+        <p data-th="help.whyP"></p>
+      </section>
+      <section>
+        <h3 data-t="help.keys"></h3>
+        <table class="keys"><tbody>
+          <tr><td data-th="help.kk1"></td><td data-t="help.k1"></td></tr>
+          <tr><td data-th="help.kk2"></td><td data-t="help.k2"></td></tr>
+          <tr><td data-th="help.kk3"></td><td data-t="help.k3"></td></tr>
+          <tr><td data-th="help.kk4"></td><td data-t="help.k4"></td></tr>
+          <tr><td data-th="help.kk5"></td><td data-t="help.k5"></td></tr>
+          <tr><td data-th="help.kk6"></td><td data-t="help.k6"></td></tr>
+          <tr><td data-th="help.kk7"></td><td data-t="help.k7"></td></tr>
+          <tr><td data-th="help.kk8"></td><td data-t="help.k8"></td></tr>
+          <tr><td data-th="help.kk9"></td><td data-t="help.k9"></td></tr>
+          <tr><td data-th="help.kk10"></td><td data-t="help.k10"></td></tr>
+          <tr><td data-th="help.kk11"></td><td data-t="help.k11"></td></tr>
+          <tr><td data-th="help.kk12"></td><td data-t="help.k12"></td></tr>
+        </tbody></table>
+      </section>
+      <section>
+        <h3 data-t="help.fn"></h3>
+        <div class="refcode" id="helpFnCode"></div>
+        <p style="margin-top:9px" data-th="help.fnNote"></p>
+      </section>
+      <section class="wide">
+        <h3 data-t="help.insert"></h3>
+        <ol><li data-th="help.step1"></li><li data-th="help.step2"></li><li data-th="help.step3"></li></ol>
+        <div class="refcode" id="helpInsertCode"></div>
+        <p style="margin-top:9px" data-th="help.insertNote"></p>
+      </section>
+    </div>
+    <div class="dlg-f">
+      <button class="gbtn" id="btnDemo" style="flex:none;padding:8px 14px"><i data-i="dice"></i><span data-t="help.demo">Load demo HUD</span></button>
+      <span class="by">OPENBOR DRAW STUDIO v1.3 · by <b>MKLIUKANG1</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="diagModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dialog">
+    <div class="dlg-h"><h2 data-t="diag.title"></h2>
+      <button class="ibtn" id="btnCloseDiag" title="Esc" aria-label="Close"><i data-i="x"></i></button></div>
+    <div class="dlg-b">
+      <section class="wide">
+        <h3 data-t="diag.s1"></h3>
+        <p data-th="diag.s1p"></p>
+        <table class="probe" id="probeTable">
+          <thead><tr><th data-t="probe.thRow">Row</th><th data-t="probe.thWhat">What is tested</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="copyrow">
+          <button class="gbtn" id="btnCopyProbe"><i data-i="copy"></i><span data-t="btn.copyProbe">Copy test</span></button>
+          <button class="gbtn" id="btnDlProbe"><i data-i="save"></i><span>color_test.c</span></button>
+          <span style="font-size:10.5px;color:var(--dim)" data-t="diag.allBlack"></span>
+        </div>
+        <div class="codebox" id="probeCode"></div>
+      </section>
+      <section class="wide" id="pal256Sec">
+        <h3 data-t="diag.s2"></h3>
+        <p data-th="diag.s2p"></p>
+        <div class="copyrow">
+          <button class="gbtn" id="btnCopyPal"><i data-i="copy"></i><span data-t="btn.copyPal">Copy viewer</span></button>
+          <button class="gbtn" id="btnDlPal"><i data-i="save"></i><span>palette_test.c</span></button>
+          <button class="gbtn" id="btnUseIdx"><i data-i="grid"></i><span data-t="btn.useIdx">Enable index mode</span></button>
+        </div>
+        <div class="codebox" id="palCode"></div>
+      </section>
+    </div>
+    <div class="dlg-f">
+      <span style="font-size:11.5px;color:var(--mut)" data-t="diag.footer"></span>
+      <span class="by">by <b>MKLIUKANG1</b></span>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+<noscript><p style="padding:20px;color:#ffb320">JavaScript is required for this tool.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hexRgb=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];};
+const rgbHex=(r,g,b)=>'#'+[r,g,b].map(v=>clamp(v|0,0,255).toString(16).padStart(2,'0')).join('');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═ i18n ═ */
+const LANGS=['en','ru','zh','es','pt'];
+const LOCALES={en:'en-GB',ru:'ru-RU',zh:'zh-CN',es:'es-ES',pt:'pt-BR'};
+const T={
+en:{
+'app.title':'OpenBOR Draw Studio — primitives → script · by MKLIUKANG1','app.sub':'draw primitives with the mouse → get a ready script',
+'tt.undo':'Undo (Ctrl+Z)','tt.redo':'Redo (Ctrl+Y)','tt.new':'New canvas (clear shapes)','tt.open':'Open project .json (Ctrl+O)','tt.save':'Save project .json (Ctrl+S)','tt.help':'Help & hotkeys (?)','tt.lang':'Interface language','tt.soundOn':'Sound: on (M)','tt.soundOff':'Sound: off (M)',
+'sec.tools':'Tools','sec.props':'Properties','sec.compat':'Engine compatibility','sec.palette':'Palette','sec.canvas':'Canvas','sec.objects':'Objects','sec.code':'OpenBOR script',
+'tool.select':'Select','tool.hand':'Hand','tool.dot':'Dot','tool.line':'Line','tool.box':'Rectangle','tool.eraser':'Eraser','tool.picker':'Picker',
+'tt.tool.select':'Select / move (V)','tt.tool.hand':'Hand — pan (H), also Space+drag','tt.tool.dot':'Dot — drawdot (D)','tt.tool.line':'Line — drawline (L), Shift — 45° angles','tt.tool.box':'Rectangle — drawbox (B), Shift — square','tt.tool.eraser':'Eraser — delete a shape (E)','tt.tool.picker':'Eyedropper (I), also right mouse button',
+'prop.new':'NEW SHAPES','prop.sel':'SELECTED: {n}',
+'lbl.color':'Color','lbl.box':'Box','lbl.z':'Z','lbl.x':'X','lbl.y':'Y','lbl.x1':'X1','lbl.y1':'Y1','lbl.w':'W','lbl.h':'H',
+'mode.fill':'Fill · 0','mode.outline':'Outline · 1','tt.color':'Shape color','tt.hex':'HEX, e.g. FF3B52','tt.z':'Draw layer (dots and lines)',
+'btn.dup':'Duplicate','btn.del':'Delete',
+'hint.none':'Settings apply to new shapes. Click a shape with the Select tool to edit it.','hint.one':'Edits apply instantly and go straight into the script. Arrows nudge, Shift ×8.','hint.multi':'Group editing: color and Z apply to all selected (Z — dots and lines only).',
+'compat.note':'Colors black in game? The build expects a <b>different color format</b> or argument order. Run the diagnostics — it shows the working variant.','compat.noteIdx':'Emitting <b>numeric palette indices</b>. Enter the color numbers of your mod in the map below, otherwise colors will be wrong.',
+'lbl.fmt':'Color format','lbl.boxOrder':'Box args','lbl.zline':'Z in dot/line','lbl.compat':'Outline = 4 box','tt.fmt':'How color is passed to drawbox / drawline / drawdot','tt.boxOrder':'Order of the last drawbox arguments',
+'fmt.rgb':'rgbcolor()','fmt.hex':'0xRRGGBB','fmt.dec':'RGB number','fmt.expr':'RGB arithmetic','fmt.idx':'Palette index',
+'boxOrder.cm':'…, color, mode','boxOrder.mc':'…, mode, color','compat.outline':'outline as four fills','btn.diag':'In-game color diagnostics',
+'palmap.title':'Palette map: color → index','tt.palAuto':'Reassign indices in order','tt.pal256':'Script that shows all 256 indices','palmap.hint':'Indices are assigned provisionally. Open the 256 palette viewer, find the numbers of the colors you need in your mod, and enter them here.',
+'pal.recent':'Recent','pal.recentEmpty':'appear after picking a color','tt.resetCfg':'Reset canvas settings',
+'lbl.res':'Resolution','lbl.bg':'Background','lbl.step':'Grid step','tt.res':'OpenBOR video resolution (video.txt)',
+'res.320':'320×240 · classic','res.480':'480×272 · PSP','res.640360':'640×360 · 16:9','res.640480':'640×480 · 4:3','res.custom':'Custom size…',
+'bg.dark':'Dark screen','bg.checker':'Checker (alpha)',
+'tt.grid':'Pixel grid (G) — visible at ×4+','tt.snap':'Snap to grid step','tt.crt':'CRT effect (cosmetic, not exported)','tt.zoomOut':'Zoom out (−)','tt.zoomIn':'Zoom in (+)','tt.fit':'Fit to window (F)','tt.png':'Download PNG at native resolution','tt.zoomSel':'Zoom','zoom.fit':'Fit',
+'empty.hint':'Canvas is empty.<br>Pick a tool and draw —<br><b>the script builds on the right →</b>',
+'stat.main':'Shapes: {shapes} · calls: {calls} · {w}×{h} · ×{z}','stat.sel':' · selected: {n}','warn.calls':'⚠ 400+ calls per frame — profile on target hardware',
+'save.on':'Autosave enabled','save.at':'Saved {time}','save.off':'Storage unavailable',
+'obj.count':'{n} pcs','filter.all':'All','tt.f.all':'All shapes','tt.f.dot':'Dots','tt.f.line':'Lines','tt.f.box':'Rectangles','btn.bulk':'Delete {n}','tt.random':'Random sketch — add random shapes','tt.list':'Draw order: top rows draw first. Drag rows to reorder.',
+'type.dot':'Dot','type.line':'Line','type.box':'Rectangle','coord.fill':'fill','coord.outline':'outline',
+'tt.eye.show':'Show','tt.eye.hide':'Hide (commented out in code)','tt.del':'Delete','tt.up':'Earlier (lower layer)','tt.down':'Later (higher layer)',
+'obj.empty1':'Draw your first shape —<br>it will appear in the list and in the script.','obj.empty2':'Nothing in this filter.<br>Switch the filter above.',
+'btn.diagTop':'Colors black?','tt.diagTop':'Pick the color format for your build',
+'opt.wrap':'Function','tt.wrap':'Wrap calls into a function','tt.fn':'Function name. update.c runs main() every frame','opt.cache':'Color cache','tt.cache':'Hoist colors into int cN variables','opt.com':'Comments','tt.com':'Comments in code',
+'btn.copy':'Copy script','tt.dlC':'Download .c (update.c when the function is main)','code.stats':'{lines} lines · {calls} calls · {size}','size.b':'{n} B','size.kb':'{n} KB','act.undo':'Undo',
+'toast.copied':'Script copied — paste it into OpenBOR ✓','toast.copyFail':'Copy failed — download the .c file','toast.fileSaved':'File {name} saved','toast.deletedN':'Shapes deleted: {n}','toast.eraserN':'Eraser: deleted {n}','toast.deletedOne':'Deleted: {type} #{id}','toast.cleared':'Canvas cleared','toast.alreadyEmpty':'Canvas is already empty','toast.projSaved':'Project .json saved','toast.projLoaded':'Project loaded: {n} shapes','toast.projFail':'Failed to read the project file','toast.randomN':'Random sketch: +{n} shapes','toast.cfgReset':'Canvas settings reset','toast.pngSaved':'PNG saved at native resolution','toast.palAuto':'Indices reassigned in order','toast.rowApplied':'Row {n} variant applied — copy the script again','toast.probeCopied':'Color test copied','toast.probeSaved':'color_test.c saved','toast.palCopied':'Palette viewer copied','toast.palSaved':'palette_test.c saved','toast.idxOn':'Index mode enabled — fill in the palette map','toast.demo':'Demo HUD loaded — draw over it or clear the canvas','toast.firstRun':'Demo HUD loaded. Colors black in game? Press “Colors black?” above the script.',
+'measure.dot1':'1 dot','measure.dots':'{n} dots',
+'help.title':'HELP · OPENBOR DRAW STUDIO','help.why':'Why primitives are black in game',
+'help.why1':'<b>Different color format.</b> Some OpenBOR builds expect a <b>palette index</b> (0–255), others a <b>packed RGB</b> (0xRRGGBB). An index fed into an RGB slot looks almost black; RGB fed into an index slot falls outside the palette and also renders black.',
+'help.why2':'<b>Shifted arguments.</b> If the color lands in the <b>mode</b> or <b>z</b> slot, the engine reads 0 → black. Switch the order under “Engine compatibility”.',
+'help.why3':'<b>Palette lacks the color.</b> In 8-bit builds the color comes from the active level palette; a missing shade is replaced by the nearest one, often dark.',
+'help.why4':'<b>Color computed too early.</b> Evaluate rgbcolor() <b>inside the frame</b>, not once at load time — before the palette loads the indices are wrong.',
+'help.why5':'<b>Entity remap / channel.</b> If the calling entity is recolored (remap, channel), primitives inherit the color substitution.',
+'help.whyP':'No guessing needed: press <b>“Color diagnostics”</b> — one script draws every variant side by side. Whichever row is colored is the one to apply.',
+'help.keys':'Hotkeys','help.k1':'select · hand · dot · line · box · eraser · picker','help.k2':'square / 0°·45°·90° angles','help.k3':'quick eyedropper','help.k4':'pan the canvas','help.k5':'zoom to cursor','help.k6':'undo / redo','help.k7':'duplicate / delete','help.k8':'nudge 1 px (×8)','help.k9':'select all / deselect','help.k10':'copy script','help.k11':'project .json / open','help.k12':'grid · fit · sound · help',
+'help.kk1':'<kbd>V</kbd> <kbd>H</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> <kbd>E</kbd> <kbd>I</kbd>','help.kk2':'<kbd>Shift</kbd> while drawing','help.kk3':'<kbd>RMB</kbd>','help.kk4':'<kbd>Space</kbd>+drag / <kbd>MMB</kbd>','help.kk5':'<kbd>Ctrl</kbd>+wheel','help.kk6':'<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>','help.kk7':'<kbd>Ctrl+D</kbd> / <kbd>Del</kbd>','help.kk8':'<kbd>←↑→↓</kbd> (+<kbd>Shift</kbd>)','help.kk9':'<kbd>Ctrl+A</kbd> / <kbd>Esc</kbd>','help.kk10':'<kbd>Ctrl+Shift+C</kbd>','help.kk11':'<kbd>Ctrl+S</kbd> / <kbd>Ctrl+O</kbd>','help.kk12':'<kbd>G</kbd> <kbd>F</kbd> <kbd>M</kbd> <kbd>?</kbd>',
+'help.fn':'OpenBOR functions','help.fnNote':'COLOR is whatever “Color format” selects: rgbcolor(), 0xRRGGBB, a number, arithmetic or a palette index. “Outline=4box” replaces mode 1 with four fills — works even where the outline mode does not exist.',
+'help.insert':'How to insert into OpenBOR','help.step1':'Copy the script or download the .c and save it as <b>data/scripts/update.c</b> in your mod.','help.step2':'OpenBOR runs <b>update.c</b> automatically every frame and calls <b>main()</b> — no updatedscript header line is needed. Keep the wrapper on and the function named <b>main</b>.','help.step3':'Already have an update.c? Merge the calls into its main(), or call your own function from it.','help.insertNote':'Shapes hidden with the eye icon are exported commented out. The order of rows in “Objects” = draw order = call order.','help.demo':'Load demo HUD',
+'help.cmt.withZ':'// with z','help.cmt.noZ':'// without z','help.cmt.boxOrder':'// box: color/mode order','help.cmt.mode':'// mode: 0 — fill, 1 — outline','help.cmt.auto':'// data/scripts/update.c — the engine runs main() every frame','help.cmt.rest':'// ...rest of the calls...','help.cmt.have':'// already have update.c? call your function from its main():',
+'diag.title':'IN-GAME COLOR DIAGNOSTICS','diag.s1':'Step 1 · find the working format','diag.s1p':'Save the script as <b>data/scripts/update.c</b> (back up your existing one first) — the engine runs it every frame. Seven rows appear on screen. In each row, left to right: <b>red box</b>, <b>green box</b>, <b>red line</b>, <b>green line</b>, <b>red dots</b>, <b>green dots</b>. The colored row is the working variant.',
+'probe.thRow':'Row','probe.thWhat':'What is tested','probe.apply':'Apply','probe.applied':'✓ applied',
+'probe.r1':'rgbcolor(r,g,b) · box(color, mode)','probe.r2':'0xRRGGBB · box(color, mode)','probe.r3':'RGB as a decimal number · box(color, mode)','probe.r4':'RGB via arithmetic · box(color, mode)','probe.r5':'rgbcolor(r,g,b) · box(mode, color)','probe.r6':'0xRRGGBB · box(mode, color)','probe.r7':'line/dot without z (5 and 3 args)',
+'diag.allBlack':'All rows black → the color never reaches the primitives: check the entity remap/channel and the level palette.',
+'btn.copyProbe':'Copy test','btn.copyPal':'Copy viewer','btn.useIdx':'Enable index mode',
+'diag.s2':'Step 2 · inspect the palette of your mod','diag.s2p':'If the working row is <b>index-based</b> (or every row is black in an 8-bit build), this script draws all 256 palette indices as a 16×16 grid. Index = <b>row×16 + column</b>, zero-based. Find the shades you need and enter their numbers into the “Palette map” — the editor will emit indices instead of RGB.','diag.footer':'After applying a format the main script regenerates instantly — copy and paste it again.',
+'gen.head2':'// Canvas {w}x{h} · shapes: {n} · calls per frame: {c}','gen.head3':'// Color: {fmt} · box: {order} · z: {z}','gen.head4':'// Save as data/scripts/update.c — the engine calls main() every frame','gen.empty':'// Draw a shape on the canvas — the call appears here','gen.zYes':'yes','gen.zNo':'no','gen.orderCM':'(color, mode)','gen.orderMC':'(mode, color)',
+'probe.head1':'// === OpenBOR color diagnostics · by MKLIUKANG1 ===','probe.head2':'// Save as data/scripts/update.c — the engine runs main() every frame.','probe.head3':'// The colored row is the variant to apply in the editor.','probe.head4':'// Row layout, left to right: red box, green box, red line, green line, dots.','probe.row':'// Row {n}: {label}',
+'pal.head1':'// === OpenBOR palette viewer · 256 indices ===','pal.head2':'// Index = row*16 + column (zero-based, left to right, top to bottom).','pal.head3':'// Save as data/scripts/update.c and look up the numbers of the colors you need.'
+},
+ru:{
+'app.title':'OpenBOR Draw Studio — примитивы → скрипт · by MKLIUKANG1','app.sub':'рисуй примитивы мышью → получай готовый скрипт',
+'tt.undo':'Отменить (Ctrl+Z)','tt.redo':'Повторить (Ctrl+Y)','tt.new':'Новый холст (очистить фигуры)','tt.open':'Открыть проект .json (Ctrl+O)','tt.save':'Сохранить проект .json (Ctrl+S)','tt.help':'Справка и горячие клавиши (?)','tt.lang':'Язык интерфейса','tt.soundOn':'Звук: вкл (M)','tt.soundOff':'Звук: выкл (M)',
+'sec.tools':'Инструменты','sec.props':'Свойства','sec.compat':'Совместимость с билдом','sec.palette':'Палитра','sec.canvas':'Холст','sec.objects':'Объекты','sec.code':'Скрипт OpenBOR',
+'tool.select':'Выбор','tool.hand':'Рука','tool.dot':'Точка','tool.line':'Линия','tool.box':'Прямоугольник','tool.eraser':'Ластик','tool.picker':'Пипетка',
+'tt.tool.select':'Выбор / перемещение (V)','tt.tool.hand':'Рука — панорама (H), также Space+drag','tt.tool.dot':'Точка — drawdot (D)','tt.tool.line':'Линия — drawline (L), Shift — угол 45°','tt.tool.box':'Прямоугольник — drawbox (B), Shift — квадрат','tt.tool.eraser':'Ластик — удалить фигуру (E)','tt.tool.picker':'Пипетка (I), также правая кнопка мыши',
+'prop.new':'НОВЫЕ ФИГУРЫ','prop.sel':'ВЫДЕЛЕНО: {n}',
+'lbl.color':'Цвет','lbl.box':'Box','lbl.z':'Z','lbl.x':'X','lbl.y':'Y','lbl.x1':'X1','lbl.y1':'Y1','lbl.w':'Ш','lbl.h':'В',
+'mode.fill':'Заливка · 0','mode.outline':'Контур · 1','tt.color':'Цвет фигуры','tt.hex':'HEX, например FF3B52','tt.z':'Слой отрисовки (точки и линии)',
+'btn.dup':'Дублировать','btn.del':'Удалить',
+'hint.none':'Параметры применяются к новым фигурам. Клик по фигуре инструментом «Выбор» — редактирование.','hint.one':'Правки применяются мгновенно и сразу попадают в скрипт. Стрелки — сдвиг, Shift — ×8.','hint.multi':'Групповое редактирование: цвет и Z применяются ко всем выбранным (Z — к точкам и линиям).',
+'compat.note':'Цвет в игре чёрный? Значит билд ждёт <b>другой формат цвета</b> или другой порядок аргументов. Запустите диагностику — она покажет рабочий вариант.','compat.noteIdx':'Выдаются <b>числовые индексы палитры</b>. Впишите номера цветов своего мода в карту ниже — иначе цвета будут чужими.',
+'lbl.fmt':'Формат цвета','lbl.boxOrder':'Аргументы box','lbl.zline':'Z в dot/line','lbl.compat':'Рамка = 4 box','tt.fmt':'Как цвет передаётся в drawbox / drawline / drawdot','tt.boxOrder':'Порядок последних аргументов drawbox',
+'fmt.rgb':'rgbcolor()','fmt.hex':'0xRRGGBB','fmt.dec':'RGB числом','fmt.expr':'RGB арифметикой','fmt.idx':'Индекс палитры',
+'boxOrder.cm':'…, цвет, режим','boxOrder.mc':'…, режим, цвет','compat.outline':'контур четырьмя заливками','btn.diag':'Диагностика цвета в игре',
+'palmap.title':'Карта палитры: цвет → индекс','tt.palAuto':'Переназначить индексы по порядку','tt.pal256':'Скрипт просмотра всех 256 индексов','palmap.hint':'Индексы назначены условно. Откройте «Палитру 256», посмотрите номера нужных цветов в своём моде и впишите их здесь.',
+'pal.recent':'Недавние','pal.recentEmpty':'появятся после выбора цвета','tt.resetCfg':'Сбросить настройки холста',
+'lbl.res':'Разрешение','lbl.bg':'Фон','lbl.step':'Шаг сетки','tt.res':'Разрешение видео OpenBOR (video.txt)',
+'res.320':'320×240 · классика','res.480':'480×272 · PSP','res.640360':'640×360 · 16:9','res.640480':'640×480 · 4:3','res.custom':'Свой размер…',
+'bg.dark':'Тёмный экран','bg.checker':'Шахматка (альфа)',
+'tt.grid':'Сетка пикселей (G) — видна при ×4+','tt.snap':'Привязка к шагу сетки','tt.crt':'CRT-эффект (косметика, в код не попадает)','tt.zoomOut':'Уменьшить (−)','tt.zoomIn':'Увеличить (+)','tt.fit':'Вписать в окно (F)','tt.png':'Скачать PNG в нативном разрешении','tt.zoomSel':'Масштаб','zoom.fit':'Вписать',
+'empty.hint':'Холст пуст.<br>Выберите инструмент и рисуйте —<br><b>скрипт соберётся справа →</b>',
+'stat.main':'Фигур: {shapes} · вызовов: {calls} · {w}×{h} · ×{z}','stat.sel':' · выделено: {n}','warn.calls':'⚠ 400+ вызовов на кадр — профилируйте на целевом железе',
+'save.on':'Автосохранение включено','save.at':'Сохранено {time}','save.off':'Хранилище недоступно',
+'obj.count':'{n} шт','filter.all':'Все','tt.f.all':'Все фигуры','tt.f.dot':'Точки','tt.f.line':'Линии','tt.f.box':'Прямоугольники','btn.bulk':'Удалить {n}','tt.random':'Случайный набросок — добавить случайные фигуры','tt.list':'Порядок отрисовки: верхние рисуются раньше. Перетаскивайте строки.',
+'type.dot':'Точка','type.line':'Линия','type.box':'Прямоугольник','coord.fill':'заливка','coord.outline':'контур',
+'tt.eye.show':'Показать','tt.eye.hide':'Скрыть (в коде — комментарий)','tt.del':'Удалить','tt.up':'Раньше (ниже слой)','tt.down':'Позже (выше слой)',
+'obj.empty1':'Нарисуйте первую фигуру —<br>она появится в списке и в скрипте.','obj.empty2':'В этом фильтре пусто.<br>Переключите фильтр выше.',
+'btn.diagTop':'Цвета чёрные?','tt.diagTop':'Подобрать формат цвета для вашего билда',
+'opt.wrap':'Функция','tt.wrap':'Обернуть вызовы в функцию','tt.fn':'Имя функции. update.c выполняет main() каждый кадр','opt.cache':'Кэш цветов','tt.cache':'Вынести цвета в переменные int cN','opt.com':'Комменты','tt.com':'Комментарии в коде',
+'btn.copy':'Копировать скрипт','tt.dlC':'Скачать .c (update.c, если функция main)','code.stats':'{lines} строк · {calls} вызовов · {size}','size.b':'{n} Б','size.kb':'{n} КБ','act.undo':'Вернуть',
+'toast.copied':'Скрипт скопирован — вставляйте в OpenBOR ✓','toast.copyFail':'Не удалось скопировать — скачайте .c файл','toast.fileSaved':'Файл {name} сохранён','toast.deletedN':'Удалено фигур: {n}','toast.eraserN':'Ластик: удалено {n}','toast.deletedOne':'Удалено: {type} #{id}','toast.cleared':'Холст очищен','toast.alreadyEmpty':'Холст уже пуст','toast.projSaved':'Проект .json сохранён','toast.projLoaded':'Проект загружен: {n} фигур','toast.projFail':'Не удалось прочитать файл проекта','toast.randomN':'Случайный набросок: +{n} фигур','toast.cfgReset':'Настройки холста сброшены','toast.pngSaved':'PNG сохранён в нативном разрешении','toast.palAuto':'Индексы переназначены по порядку','toast.rowApplied':'Применён вариант ряда {n} — скопируйте скрипт заново','toast.probeCopied':'Тест цвета скопирован','toast.probeSaved':'color_test.c сохранён','toast.palCopied':'Просмотр палитры скопирован','toast.palSaved':'palette_test.c сохранён','toast.idxOn':'Режим индексов включён — заполните карту палитры','toast.demo':'Демо-HUD загружен — рисуйте поверх или очистите холст','toast.firstRun':'Демо-HUD загружен. Цвета в игре чёрные? Нажмите «Цвета чёрные?» над скриптом.',
+'measure.dot1':'1 точка','measure.dots':'{n} точек',
+'help.title':'СПРАВКА · OPENBOR DRAW STUDIO','help.why':'Почему в игре примитивы чёрные',
+'help.why1':'<b>Разный формат цвета.</b> Часть билдов OpenBOR ждёт <b>индекс палитры</b> (0–255), часть — <b>упакованный RGB</b> (0xRRGGBB). Индекс палитры, попавший в RGB-слот, выглядит почти чёрным; RGB, попавший в индексный слот, уходит за границы палитры и тоже даёт чёрный.',
+'help.why2':'<b>Сдвинутые аргументы.</b> Если цвет попадает в слот <b>mode</b> или <b>z</b>, движок читает 0 → чёрный. Порядок переключается в «Совместимость с билдом».',
+'help.why3':'<b>Палитра не содержит цвет.</b> В 8-битных билдах цвет берётся из активной палитры уровня; если нужного оттенка там нет — подставляется ближайший, часто тёмный.',
+'help.why4':'<b>Цвет посчитан слишком рано.</b> Вычисляйте rgbcolor() <b>в кадре</b>, а не один раз при загрузке — до загрузки палитры индексы неверны.',
+'help.why5':'<b>Remap / канал сущности.</b> Если вызывающая сущность перекрашена (remap, channel), примитивы наследуют подмену цвета.',
+'help.whyP':'Не гадайте: нажмите <b>«Диагностика цвета»</b> — один скрипт рисует все варианты рядом. Какой ряд цветной, тот формат и применяйте кнопкой в таблице.',
+'help.keys':'Горячие клавиши','help.k1':'выбор · рука · точка · линия · box · ластик · пипетка','help.k2':'квадрат / углы 0°·45°·90°','help.k3':'быстрая пипетка','help.k4':'панорама холста','help.k5':'зум к курсору','help.k6':'отменить / повторить','help.k7':'дублировать / удалить','help.k8':'сдвиг на 1 px (×8)','help.k9':'выделить всё / снять','help.k10':'копировать скрипт','help.k11':'проект .json / открыть','help.k12':'сетка · вписать · звук · справка',
+'help.kk1':'<kbd>V</kbd> <kbd>H</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> <kbd>E</kbd> <kbd>I</kbd>','help.kk2':'<kbd>Shift</kbd> при рисовании','help.kk3':'<kbd>ПКМ</kbd>','help.kk4':'<kbd>Space</kbd>+drag / <kbd>СКМ</kbd>','help.kk5':'<kbd>Ctrl</kbd>+колесо','help.kk6':'<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>','help.kk7':'<kbd>Ctrl+D</kbd> / <kbd>Del</kbd>','help.kk8':'<kbd>←↑→↓</kbd> (+<kbd>Shift</kbd>)','help.kk9':'<kbd>Ctrl+A</kbd> / <kbd>Esc</kbd>','help.kk10':'<kbd>Ctrl+Shift+C</kbd>','help.kk11':'<kbd>Ctrl+S</kbd> / <kbd>Ctrl+O</kbd>','help.kk12':'<kbd>G</kbd> <kbd>F</kbd> <kbd>M</kbd> <kbd>?</kbd>',
+'help.fn':'Функции OpenBOR','help.fnNote':'COLOR — то, что выбрано в «Формат цвета»: rgbcolor(), 0xRRGGBB, число, арифметика или индекс палитры. «Рамка=4box» заменяет mode 1 четырьмя заливками — работает даже там, где контурного режима нет.',
+'help.insert':'Как вставить в OpenBOR','help.step1':'Скопируйте скрипт или скачайте .c и сохраните как <b>data/scripts/update.c</b> в вашем моде.','help.step2':'OpenBOR сам выполняет <b>update.c</b> каждый кадр и вызывает <b>main()</b> — строка updatedscript в заголовке не нужна. Оставьте обёртку включённой, а функцию назовите <b>main</b>.','help.step3':'Уже есть update.c? Вставьте вызовы в его main() или вызывайте свою функцию из него.','help.insertNote':'Скрытые «глазом» фигуры попадают в код закомментированными. Порядок строк в «Объектах» = порядок отрисовки = порядок вызовов.','help.demo':'Загрузить демо-HUD',
+'help.cmt.withZ':'// вариант с z','help.cmt.noZ':'// вариант без z','help.cmt.boxOrder':'// box: порядок цвета и режима','help.cmt.mode':'// mode: 0 — заливка, 1 — контур','help.cmt.auto':'// data/scripts/update.c — движок выполняет main() каждый кадр','help.cmt.rest':'// ...остальные вызовы...','help.cmt.have':'// уже есть update.c? вызывайте свою функцию из его main():',
+'diag.title':'ДИАГНОСТИКА ЦВЕТА В ИГРЕ','diag.s1':'Шаг 1 · найдите рабочий формат','diag.s1p':'Сохраните скрипт как <b>data/scripts/update.c</b> (сделайте резервную копию своего) — движок выполняет его каждый кадр. На экране появятся 7 рядов. В каждом слева направо: <b>красный box</b>, <b>зелёный box</b>, <b>красная линия</b>, <b>зелёная линия</b>, <b>красные точки</b>, <b>зелёные точки</b>. Какой ряд цветной — тот вариант рабочий.',
+'probe.thRow':'Ряд','probe.thWhat':'Что проверяется','probe.apply':'Применить','probe.applied':'✓ применено',
+'probe.r1':'rgbcolor(r,g,b) · box(цвет, режим)','probe.r2':'0xRRGGBB · box(цвет, режим)','probe.r3':'RGB десятичным числом · box(цвет, режим)','probe.r4':'RGB арифметикой · box(цвет, режим)','probe.r5':'rgbcolor(r,g,b) · box(режим, цвет)','probe.r6':'0xRRGGBB · box(режим, цвет)','probe.r7':'line/dot без z (5 и 3 аргумента)',
+'diag.allBlack':'Все ряды чёрные → цвет не доходит: проверьте remap/channel сущности и палитру уровня.',
+'btn.copyProbe':'Копировать тест','btn.copyPal':'Копировать просмотр','btn.useIdx':'Включить режим индексов',
+'diag.s2':'Шаг 2 · посмотрите палитру своего мода','diag.s2p':'Если рабочий ряд — <b>индексный</b> (или все ряды чёрные в 8-битном билде), этот скрипт нарисует все 256 индексов палитры сеткой 16×16. Номер индекса = <b>ряд×16 + столбец</b>, отсчёт с нуля. Найдите нужные оттенки и впишите их номера в «Карту палитры» — редактор начнёт выдавать индексы вместо RGB.','diag.footer':'После применения формата основной скрипт перегенерируется мгновенно — копируйте и вставляйте заново.',
+'gen.head2':'// Холст {w}x{h} · фигур: {n} · вызовов на кадр: {c}','gen.head3':'// Цвет: {fmt} · box: {order} · z: {z}','gen.head4':'// Сохраните как data/scripts/update.c — движок вызывает main() каждый кадр','gen.empty':'// Нарисуйте фигуру на холсте — вызов появится здесь','gen.zYes':'есть','gen.zNo':'нет','gen.orderCM':'(цвет, режим)','gen.orderMC':'(режим, цвет)',
+'probe.head1':'// === Диагностика цвета OpenBOR · by MKLIUKANG1 ===','probe.head2':'// Сохраните как data/scripts/update.c — движок выполняет main() каждый кадр.','probe.head3':'// Какой ряд цветной — тот вариант применяйте в редакторе.','probe.head4':'// В ряду слева направо: красный box, зелёный box, красная линия, зелёная линия, точки.','probe.row':'// Ряд {n}: {label}',
+'pal.head1':'// === Просмотр палитры OpenBOR · 256 индексов ===','pal.head2':'// Индекс = ряд*16 + столбец (отсчёт с нуля, слева направо, сверху вниз).','pal.head3':'// Сохраните как data/scripts/update.c и посмотрите номера нужных цветов.'
+},
+zh:{
+'app.title':'OpenBOR Draw Studio — 图元 → 脚本 · by MKLIUKANG1','app.sub':'用鼠标绘制图元 → 生成现成脚本',
+'tt.undo':'撤销 (Ctrl+Z)','tt.redo':'重做 (Ctrl+Y)','tt.new':'新建画布（清空图形）','tt.open':'打开项目 .json (Ctrl+O)','tt.save':'保存项目 .json (Ctrl+S)','tt.help':'帮助与快捷键 (?)','tt.lang':'界面语言','tt.soundOn':'声音：开 (M)','tt.soundOff':'声音：关 (M)',
+'sec.tools':'工具','sec.props':'属性','sec.compat':'引擎兼容','sec.palette':'调色板','sec.canvas':'画布','sec.objects':'对象','sec.code':'OpenBOR 脚本',
+'tool.select':'选择','tool.hand':'抓手','tool.dot':'点','tool.line':'线','tool.box':'矩形','tool.eraser':'橡皮擦','tool.picker':'取色器',
+'tt.tool.select':'选择 / 移动 (V)','tt.tool.hand':'抓手 — 平移 (H)，也可 Space+拖动','tt.tool.dot':'点 — drawdot (D)','tt.tool.line':'线 — drawline (L)，Shift — 45° 角','tt.tool.box':'矩形 — drawbox (B)，Shift — 正方形','tt.tool.eraser':'橡皮擦 — 删除图形 (E)','tt.tool.picker':'取色器 (I)，也可鼠标右键',
+'prop.new':'新图形','prop.sel':'已选择：{n}',
+'lbl.color':'颜色','lbl.box':'Box','lbl.z':'Z','lbl.x':'X','lbl.y':'Y','lbl.x1':'X1','lbl.y1':'Y1','lbl.w':'宽','lbl.h':'高',
+'mode.fill':'填充 · 0','mode.outline':'描边 · 1','tt.color':'图形颜色','tt.hex':'HEX，例如 FF3B52','tt.z':'绘制层级（点和线）',
+'btn.dup':'复制','btn.del':'删除',
+'hint.none':'设置应用于新图形。用「选择」工具点击图形即可编辑。','hint.one':'修改立即生效并写入脚本。方向键微调，Shift ×8。','hint.multi':'批量编辑：颜色和 Z 应用于所有选中项（Z 仅限点和线）。',
+'compat.note':'游戏里颜色是黑的？说明该版本需要<b>不同的颜色格式</b>或参数顺序。运行诊断即可找到可用方案。','compat.noteIdx':'正在输出<b>调色板数字索引</b>。请在下方映射表中填入你 mod 的颜色编号，否则颜色会不对。',
+'lbl.fmt':'颜色格式','lbl.boxOrder':'Box 参数','lbl.zline':'点/线含 Z','lbl.compat':'描边 = 4 box','tt.fmt':'颜色如何传入 drawbox / drawline / drawdot','tt.boxOrder':'drawbox 最后两个参数的顺序',
+'fmt.rgb':'rgbcolor()','fmt.hex':'0xRRGGBB','fmt.dec':'RGB 数值','fmt.expr':'RGB 算式','fmt.idx':'调色板索引',
+'boxOrder.cm':'…，颜色，模式','boxOrder.mc':'…，模式，颜色','compat.outline':'用四次填充画描边','btn.diag':'游戏内颜色诊断',
+'palmap.title':'调色板映射：颜色 → 索引','tt.palAuto':'按顺序重新分配索引','tt.pal256':'显示全部 256 个索引的脚本','palmap.hint':'索引为临时分配。打开 256 调色板查看器，找到你 mod 中所需颜色的编号并填在这里。',
+'pal.recent':'最近使用','pal.recentEmpty':'选色后显示','tt.resetCfg':'重置画布设置',
+'lbl.res':'分辨率','lbl.bg':'背景','lbl.step':'网格步长','tt.res':'OpenBOR 视频分辨率 (video.txt)',
+'res.320':'320×240 · 经典','res.480':'480×272 · PSP','res.640360':'640×360 · 16:9','res.640480':'640×480 · 4:3','res.custom':'自定义尺寸…',
+'bg.dark':'深色屏幕','bg.checker':'棋盘格（透明）',
+'tt.grid':'像素网格 (G) — ×4+ 可见','tt.snap':'吸附到网格步长','tt.crt':'CRT 效果（仅外观，不导出）','tt.zoomOut':'缩小 (−)','tt.zoomIn':'放大 (+)','tt.fit':'适应窗口 (F)','tt.png':'按原始分辨率下载 PNG','tt.zoomSel':'缩放','zoom.fit':'适应',
+'empty.hint':'画布为空。<br>选择工具开始绘制 —<br><b>脚本会在右侧生成 →</b>',
+'stat.main':'图形：{shapes} · 调用：{calls} · {w}×{h} · ×{z}','stat.sel':' · 已选：{n}','warn.calls':'⚠ 每帧 400+ 次调用 — 请在目标硬件上测试',
+'save.on':'自动保存已开启','save.at':'已保存 {time}','save.off':'存储不可用',
+'obj.count':'{n} 个','filter.all':'全部','tt.f.all':'全部图形','tt.f.dot':'点','tt.f.line':'线','tt.f.box':'矩形','btn.bulk':'删除 {n}','tt.random':'随机草图 — 添加随机图形','tt.list':'绘制顺序：上方先画。拖动行可排序。',
+'type.dot':'点','type.line':'线','type.box':'矩形','coord.fill':'填充','coord.outline':'描边',
+'tt.eye.show':'显示','tt.eye.hide':'隐藏（代码中注释）','tt.del':'删除','tt.up':'提前（更低层）','tt.down':'推后（更高层）',
+'obj.empty1':'绘制第一个图形 —<br>它会出现在列表和脚本中。','obj.empty2':'此筛选下为空。<br>请切换上方筛选。',
+'btn.diagTop':'颜色是黑的？','tt.diagTop':'为你的引擎版本选择颜色格式',
+'opt.wrap':'函数','tt.wrap':'将调用包装为函数','tt.fn':'函数名。update.c 每帧执行 main()','opt.cache':'颜色缓存','tt.cache':'将颜色提取为 int cN 变量','opt.com':'注释','tt.com':'代码中的注释',
+'btn.copy':'复制脚本','tt.dlC':'下载 .c（函数为 main 时即 update.c）','code.stats':'{lines} 行 · {calls} 次调用 · {size}','size.b':'{n} B','size.kb':'{n} KB','act.undo':'撤销',
+'toast.copied':'脚本已复制 — 粘贴到 OpenBOR ✓','toast.copyFail':'复制失败 — 请下载 .c 文件','toast.fileSaved':'文件 {name} 已保存','toast.deletedN':'已删除图形：{n}','toast.eraserN':'橡皮擦：删除 {n}','toast.deletedOne':'已删除：{type} #{id}','toast.cleared':'画布已清空','toast.alreadyEmpty':'画布已经是空的','toast.projSaved':'项目 .json 已保存','toast.projLoaded':'项目已加载：{n} 个图形','toast.projFail':'无法读取项目文件','toast.randomN':'随机草图：+{n} 个图形','toast.cfgReset':'画布设置已重置','toast.pngSaved':'PNG 已按原始分辨率保存','toast.palAuto':'索引已按顺序重新分配','toast.rowApplied':'已应用第 {n} 行方案 — 请重新复制脚本','toast.probeCopied':'颜色测试已复制','toast.probeSaved':'color_test.c 已保存','toast.palCopied':'调色板查看器已复制','toast.palSaved':'palette_test.c 已保存','toast.idxOn':'索引模式已启用 — 请填写调色板映射','toast.demo':'演示 HUD 已加载 — 在其上绘制或清空画布','toast.firstRun':'演示 HUD 已加载。游戏里颜色是黑的？点击脚本上方的「颜色是黑的？」。',
+'measure.dot1':'1 个点','measure.dots':'{n} 个点',
+'help.title':'帮助 · OPENBOR DRAW STUDIO','help.why':'为什么游戏里图元是黑的',
+'help.why1':'<b>颜色格式不同。</b>部分 OpenBOR 版本需要<b>调色板索引</b>（0–255），另一些需要<b>打包 RGB</b>（0xRRGGBB）。索引传入 RGB 参数会接近黑色；RGB 传入索引参数会超出调色板，同样渲染为黑色。',
+'help.why2':'<b>参数错位。</b>颜色若落入 <b>mode</b> 或 <b>z</b> 参数，引擎读到 0 → 黑色。可在「引擎兼容」中切换顺序。',
+'help.why3':'<b>调色板缺少该颜色。</b>8 位版本从当前关卡调色板取色；缺少的色调会被最接近的颜色替代，通常偏暗。',
+'help.why4':'<b>颜色计算过早。</b>请在<b>帧内</b>调用 rgbcolor()，不要在加载时只算一次 — 调色板加载前索引是错的。',
+'help.why5':'<b>实体 remap / channel。</b>若调用实体被重映射颜色（remap、channel），图元会继承颜色替换。',
+'help.whyP':'不要猜：点击<b>「颜色诊断」</b> — 一个脚本并排画出所有方案。哪一行有颜色就应用哪一行。',
+'help.keys':'快捷键','help.k1':'选择 · 抓手 · 点 · 线 · 矩形 · 橡皮擦 · 取色器','help.k2':'正方形 / 0°·45°·90° 角','help.k3':'快速取色','help.k4':'平移画布','help.k5':'以光标为中心缩放','help.k6':'撤销 / 重做','help.k7':'复制 / 删除','help.k8':'微调 1 px（×8）','help.k9':'全选 / 取消选择','help.k10':'复制脚本','help.k11':'项目 .json / 打开','help.k12':'网格 · 适应 · 声音 · 帮助',
+'help.kk1':'<kbd>V</kbd> <kbd>H</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> <kbd>E</kbd> <kbd>I</kbd>','help.kk2':'<kbd>Shift</kbd> 绘制时','help.kk3':'<kbd>右键</kbd>','help.kk4':'<kbd>Space</kbd>+拖动 / <kbd>中键</kbd>','help.kk5':'<kbd>Ctrl</kbd>+滚轮','help.kk6':'<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>','help.kk7':'<kbd>Ctrl+D</kbd> / <kbd>Del</kbd>','help.kk8':'<kbd>←↑→↓</kbd>（+<kbd>Shift</kbd>）','help.kk9':'<kbd>Ctrl+A</kbd> / <kbd>Esc</kbd>','help.kk10':'<kbd>Ctrl+Shift+C</kbd>','help.kk11':'<kbd>Ctrl+S</kbd> / <kbd>Ctrl+O</kbd>','help.kk12':'<kbd>G</kbd> <kbd>F</kbd> <kbd>M</kbd> <kbd>?</kbd>',
+'help.fn':'OpenBOR 函数','help.fnNote':'COLOR 即「颜色格式」所选：rgbcolor()、0xRRGGBB、数值、算式或调色板索引。「描边=4box」用四次填充替代 mode 1 — 即使没有描边模式也能用。',
+'help.insert':'如何放入 OpenBOR','help.step1':'复制脚本或下载 .c，保存为 mod 中的 <b>data/scripts/update.c</b>。','help.step2':'OpenBOR 每帧自动执行 <b>update.c</b> 并调用 <b>main()</b> — 无需 updatedscript 头部行。保持包装开启并将函数命名为 <b>main</b>。','help.step3':'已有 update.c？将调用合并进它的 main()，或从中调用你自己的函数。','help.insertNote':'用眼睛图标隐藏的图形会以注释形式导出。「对象」中的行顺序 = 绘制顺序 = 调用顺序。','help.demo':'加载演示 HUD',
+'help.cmt.withZ':'// 含 z','help.cmt.noZ':'// 不含 z','help.cmt.boxOrder':'// box：颜色/模式顺序','help.cmt.mode':'// mode：0 — 填充，1 — 描边','help.cmt.auto':'// data/scripts/update.c — 引擎每帧执行 main()','help.cmt.rest':'// ...其余调用...','help.cmt.have':'// 已有 update.c？在它的 main() 中调用你的函数：',
+'diag.title':'游戏内颜色诊断','diag.s1':'第 1 步 · 找到可用格式','diag.s1p':'将脚本保存为 <b>data/scripts/update.c</b>（先备份原有文件）— 引擎每帧执行它。屏幕上会出现 7 行。每行从左到右：<b>红色 box</b>、<b>绿色 box</b>、<b>红线</b>、<b>绿线</b>、<b>红点</b>、<b>绿点</b>。有颜色的那一行就是可用方案。',
+'probe.thRow':'行','probe.thWhat':'测试内容','probe.apply':'应用','probe.applied':'✓ 已应用',
+'probe.r1':'rgbcolor(r,g,b) · box(颜色, 模式)','probe.r2':'0xRRGGBB · box(颜色, 模式)','probe.r3':'RGB 十进制数值 · box(颜色, 模式)','probe.r4':'RGB 算式 · box(颜色, 模式)','probe.r5':'rgbcolor(r,g,b) · box(模式, 颜色)','probe.r6':'0xRRGGBB · box(模式, 颜色)','probe.r7':'line/dot 不含 z（5 和 3 参数）',
+'diag.allBlack':'全部行都是黑的 → 颜色没有传到图元：检查实体的 remap/channel 和关卡调色板。',
+'btn.copyProbe':'复制测试','btn.copyPal':'复制查看器','btn.useIdx':'启用索引模式',
+'diag.s2':'第 2 步 · 查看你 mod 的调色板','diag.s2p':'如果可用行是<b>索引式</b>（或 8 位版本中全黑），此脚本会以 16×16 网格画出全部 256 个调色板索引。索引 = <b>行×16 + 列</b>，从 0 开始。找到所需色调并把编号填入「调色板映射」— 编辑器将输出索引而非 RGB。','diag.footer':'应用格式后主脚本立即重新生成 — 重新复制粘贴即可。',
+'gen.head2':'// 画布 {w}x{h} · 图形：{n} · 每帧调用：{c}','gen.head3':'// 颜色：{fmt} · box：{order} · z：{z}','gen.head4':'// 保存为 data/scripts/update.c — 引擎每帧调用 main()','gen.empty':'// 在画布上绘制图形 — 调用会出现在这里','gen.zYes':'有','gen.zNo':'无','gen.orderCM':'(颜色, 模式)','gen.orderMC':'(模式, 颜色)',
+'probe.head1':'// === OpenBOR 颜色诊断 · by MKLIUKANG1 ===','probe.head2':'// 保存为 data/scripts/update.c — 引擎每帧执行 main()。','probe.head3':'// 有颜色的行就是要在编辑器中应用的方案。','probe.head4':'// 每行从左到右：红 box、绿 box、红线、绿线、点。','probe.row':'// 第 {n} 行：{label}',
+'pal.head1':'// === OpenBOR 调色板查看器 · 256 索引 ===','pal.head2':'// 索引 = 行*16 + 列（从 0 开始，从左到右，从上到下）。','pal.head3':'// 保存为 data/scripts/update.c，查看所需颜色的编号。'
+},
+es:{
+'app.title':'OpenBOR Draw Studio — primitivas → script · by MKLIUKANG1','app.sub':'dibuja primitivas con el ratón → obtén un script listo',
+'tt.undo':'Deshacer (Ctrl+Z)','tt.redo':'Rehacer (Ctrl+Y)','tt.new':'Nuevo lienzo (vaciar figuras)','tt.open':'Abrir proyecto .json (Ctrl+O)','tt.save':'Guardar proyecto .json (Ctrl+S)','tt.help':'Ayuda y atajos (?)','tt.lang':'Idioma de la interfaz','tt.soundOn':'Sonido: activado (M)','tt.soundOff':'Sonido: silenciado (M)',
+'sec.tools':'Herramientas','sec.props':'Propiedades','sec.compat':'Compatibilidad del motor','sec.palette':'Paleta','sec.canvas':'Lienzo','sec.objects':'Objetos','sec.code':'Script de OpenBOR',
+'tool.select':'Selección','tool.hand':'Mano','tool.dot':'Punto','tool.line':'Línea','tool.box':'Rectángulo','tool.eraser':'Borrador','tool.picker':'Cuentagotas',
+'tt.tool.select':'Seleccionar / mover (V)','tt.tool.hand':'Mano — desplazar (H), también Espacio+arrastre','tt.tool.dot':'Punto — drawdot (D)','tt.tool.line':'Línea — drawline (L), Shift — ángulos de 45°','tt.tool.box':'Rectángulo — drawbox (B), Shift — cuadrado','tt.tool.eraser':'Borrador — eliminar figura (E)','tt.tool.picker':'Cuentagotas (I), también botón derecho',
+'prop.new':'FIGURAS NUEVAS','prop.sel':'SELECCIONADAS: {n}',
+'lbl.color':'Color','lbl.box':'Box','lbl.z':'Z','lbl.x':'X','lbl.y':'Y','lbl.x1':'X1','lbl.y1':'Y1','lbl.w':'A','lbl.h':'H',
+'mode.fill':'Relleno · 0','mode.outline':'Contorno · 1','tt.color':'Color de la figura','tt.hex':'HEX, p. ej. FF3B52','tt.z':'Capa de dibujo (puntos y líneas)',
+'btn.dup':'Duplicar','btn.del':'Eliminar',
+'hint.none':'Los ajustes se aplican a las figuras nuevas. Haz clic en una figura con la herramienta Selección para editarla.','hint.one':'Los cambios se aplican al instante y pasan al script. Flechas desplazan, Shift ×8.','hint.multi':'Edición en grupo: color y Z se aplican a todo lo seleccionado (Z solo puntos y líneas).',
+'compat.note':'¿Colores negros en el juego? Esa versión espera <b>otro formato de color</b> u otro orden de argumentos. Ejecuta el diagnóstico: muestra la variante que funciona.','compat.noteIdx':'Se emiten <b>índices numéricos de paleta</b>. Escribe los números de color de tu mod en el mapa de abajo; si no, los colores serán incorrectos.',
+'lbl.fmt':'Formato de color','lbl.boxOrder':'Args de box','lbl.zline':'Z en dot/line','lbl.compat':'Contorno = 4 box','tt.fmt':'Cómo se pasa el color a drawbox / drawline / drawdot','tt.boxOrder':'Orden de los últimos argumentos de drawbox',
+'fmt.rgb':'rgbcolor()','fmt.hex':'0xRRGGBB','fmt.dec':'Número RGB','fmt.expr':'Aritmética RGB','fmt.idx':'Índice de paleta',
+'boxOrder.cm':'…, color, modo','boxOrder.mc':'…, modo, color','compat.outline':'contorno con cuatro rellenos','btn.diag':'Diagnóstico de color en el juego',
+'palmap.title':'Mapa de paleta: color → índice','tt.palAuto':'Reasignar índices en orden','tt.pal256':'Script que muestra los 256 índices','palmap.hint':'Los índices son provisionales. Abre el visor de 256 colores, busca los números que necesitas en tu mod y escríbelos aquí.',
+'pal.recent':'Recientes','pal.recentEmpty':'aparecen al elegir un color','tt.resetCfg':'Restablecer ajustes del lienzo',
+'lbl.res':'Resolución','lbl.bg':'Fondo','lbl.step':'Paso de cuadrícula','tt.res':'Resolución de vídeo de OpenBOR (video.txt)',
+'res.320':'320×240 · clásico','res.480':'480×272 · PSP','res.640360':'640×360 · 16:9','res.640480':'640×480 · 4:3','res.custom':'Tamaño personalizado…',
+'bg.dark':'Pantalla oscura','bg.checker':'Damero (alfa)',
+'tt.grid':'Cuadrícula de píxeles (G) — visible a ×4+','tt.snap':'Ajustar al paso de cuadrícula','tt.crt':'Efecto CRT (cosmético, no se exporta)','tt.zoomOut':'Alejar (−)','tt.zoomIn':'Acercar (+)','tt.fit':'Ajustar a la ventana (F)','tt.png':'Descargar PNG en resolución nativa','tt.zoomSel':'Zoom','zoom.fit':'Ajustar',
+'empty.hint':'El lienzo está vacío.<br>Elige una herramienta y dibuja —<br><b>el script se genera a la derecha →</b>',
+'stat.main':'Figuras: {shapes} · llamadas: {calls} · {w}×{h} · ×{z}','stat.sel':' · seleccionadas: {n}','warn.calls':'⚠ 400+ llamadas por fotograma — prueba en el hardware objetivo',
+'save.on':'Autoguardado activado','save.at':'Guardado {time}','save.off':'Almacenamiento no disponible',
+'obj.count':'{n} uds','filter.all':'Todas','tt.f.all':'Todas las figuras','tt.f.dot':'Puntos','tt.f.line':'Líneas','tt.f.box':'Rectángulos','btn.bulk':'Eliminar {n}','tt.random':'Boceto aleatorio — añadir figuras aleatorias','tt.list':'Orden de dibujo: las filas de arriba se dibujan primero. Arrastra para reordenar.',
+'type.dot':'Punto','type.line':'Línea','type.box':'Rectángulo','coord.fill':'relleno','coord.outline':'contorno',
+'tt.eye.show':'Mostrar','tt.eye.hide':'Ocultar (comentado en el código)','tt.del':'Eliminar','tt.up':'Antes (capa inferior)','tt.down':'Después (capa superior)',
+'obj.empty1':'Dibuja tu primera figura —<br>aparecerá en la lista y en el script.','obj.empty2':'Nada en este filtro.<br>Cambia el filtro de arriba.',
+'btn.diagTop':'¿Colores negros?','tt.diagTop':'Elige el formato de color para tu versión',
+'opt.wrap':'Función','tt.wrap':'Envolver las llamadas en una función','tt.fn':'Nombre de la función. update.c ejecuta main() cada fotograma','opt.cache':'Caché de colores','tt.cache':'Extraer colores a variables int cN','opt.com':'Comentarios','tt.com':'Comentarios en el código',
+'btn.copy':'Copiar script','tt.dlC':'Descargar .c (update.c si la función es main)','code.stats':'{lines} líneas · {calls} llamadas · {size}','size.b':'{n} B','size.kb':'{n} KB','act.undo':'Deshacer',
+'toast.copied':'Script copiado — pégalo en OpenBOR ✓','toast.copyFail':'Fallo al copiar — descarga el archivo .c','toast.fileSaved':'Archivo {name} guardado','toast.deletedN':'Figuras eliminadas: {n}','toast.eraserN':'Borrador: {n} eliminadas','toast.deletedOne':'Eliminado: {type} #{id}','toast.cleared':'Lienzo vaciado','toast.alreadyEmpty':'El lienzo ya está vacío','toast.projSaved':'Proyecto .json guardado','toast.projLoaded':'Proyecto cargado: {n} figuras','toast.projFail':'No se pudo leer el archivo de proyecto','toast.randomN':'Boceto aleatorio: +{n} figuras','toast.cfgReset':'Ajustes del lienzo restablecidos','toast.pngSaved':'PNG guardado en resolución nativa','toast.palAuto':'Índices reasignados en orden','toast.rowApplied':'Variante de la fila {n} aplicada — copia el script de nuevo','toast.probeCopied':'Test de color copiado','toast.probeSaved':'color_test.c guardado','toast.palCopied':'Visor de paleta copiado','toast.palSaved':'palette_test.c guardado','toast.idxOn':'Modo de índices activado — completa el mapa de paleta','toast.demo':'HUD de demo cargado — dibuja encima o vacía el lienzo','toast.firstRun':'HUD de demo cargado. ¿Colores negros en el juego? Pulsa «¿Colores negros?» sobre el script.',
+'measure.dot1':'1 punto','measure.dots':'{n} puntos',
+'help.title':'AYUDA · OPENBOR DRAW STUDIO','help.why':'Por qué las primitivas salen negras en el juego',
+'help.why1':'<b>Formato de color distinto.</b> Algunas versiones de OpenBOR esperan un <b>índice de paleta</b> (0–255), otras un <b>RGB empaquetado</b> (0xRRGGBB). Un índice en una ranura RGB parece casi negro; un RGB en una ranura de índice se sale de la paleta y también sale negro.',
+'help.why2':'<b>Argumentos desplazados.</b> Si el color cae en la ranura de <b>mode</b> o <b>z</b>, el motor lee 0 → negro. Cambia el orden en «Compatibilidad del motor».',
+'help.why3':'<b>La paleta no tiene el color.</b> En versiones de 8 bits el color sale de la paleta activa del nivel; un tono ausente se sustituye por el más cercano, a menudo oscuro.',
+'help.why4':'<b>Color calculado demasiado pronto.</b> Evalúa rgbcolor() <b>dentro del fotograma</b>, no una vez al cargar: antes de cargar la paleta los índices son incorrectos.',
+'help.why5':'<b>Remap / channel de la entidad.</b> Si la entidad que llama está recoloreada (remap, channel), las primitivas heredan la sustitución de color.',
+'help.whyP':'Sin adivinar: pulsa <b>«Diagnóstico de color»</b> — un script dibuja todas las variantes juntas. La fila que salga coloreada es la que debes aplicar.',
+'help.keys':'Atajos','help.k1':'selección · mano · punto · línea · rectángulo · borrador · cuentagotas','help.k2':'cuadrado / ángulos 0°·45°·90°','help.k3':'cuentagotas rápido','help.k4':'desplazar el lienzo','help.k5':'zoom al cursor','help.k6':'deshacer / rehacer','help.k7':'duplicar / eliminar','help.k8':'mover 1 px (×8)','help.k9':'seleccionar todo / deseleccionar','help.k10':'copiar script','help.k11':'proyecto .json / abrir','help.k12':'cuadrícula · ajustar · sonido · ayuda',
+'help.kk1':'<kbd>V</kbd> <kbd>H</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> <kbd>E</kbd> <kbd>I</kbd>','help.kk2':'<kbd>Shift</kbd> al dibujar','help.kk3':'<kbd>Clic der.</kbd>','help.kk4':'<kbd>Espacio</kbd>+arrastre / <kbd>Central</kbd>','help.kk5':'<kbd>Ctrl</kbd>+rueda','help.kk6':'<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>','help.kk7':'<kbd>Ctrl+D</kbd> / <kbd>Del</kbd>','help.kk8':'<kbd>←↑→↓</kbd> (+<kbd>Shift</kbd>)','help.kk9':'<kbd>Ctrl+A</kbd> / <kbd>Esc</kbd>','help.kk10':'<kbd>Ctrl+Shift+C</kbd>','help.kk11':'<kbd>Ctrl+S</kbd> / <kbd>Ctrl+O</kbd>','help.kk12':'<kbd>G</kbd> <kbd>F</kbd> <kbd>M</kbd> <kbd>?</kbd>',
+'help.fn':'Funciones de OpenBOR','help.fnNote':'COLOR es lo que elija «Formato de color»: rgbcolor(), 0xRRGGBB, un número, aritmética o un índice de paleta. «Contorno=4box» sustituye mode 1 por cuatro rellenos — funciona incluso donde no existe el modo contorno.',
+'help.insert':'Cómo insertarlo en OpenBOR','help.step1':'Copia el script o descarga el .c y guárdalo como <b>data/scripts/update.c</b> en tu mod.','help.step2':'OpenBOR ejecuta <b>update.c</b> automáticamente cada fotograma y llama a <b>main()</b> — no hace falta la línea updatedscript. Mantén la envoltura activada y la función llamada <b>main</b>.','help.step3':'¿Ya tienes un update.c? Integra las llamadas en su main(), o llama a tu función desde él.','help.insertNote':'Las figuras ocultas con el icono del ojo se exportan comentadas. El orden de filas en «Objetos» = orden de dibujo = orden de llamadas.','help.demo':'Cargar HUD de demo',
+'help.cmt.withZ':'// con z','help.cmt.noZ':'// sin z','help.cmt.boxOrder':'// box: orden color/modo','help.cmt.mode':'// mode: 0 — relleno, 1 — contorno','help.cmt.auto':'// data/scripts/update.c — el motor ejecuta main() cada fotograma','help.cmt.rest':'// ...resto de llamadas...','help.cmt.have':'// ¿ya tienes update.c? llama a tu función desde su main():',
+'diag.title':'DIAGNÓSTICO DE COLOR EN EL JUEGO','diag.s1':'Paso 1 · encuentra el formato que funciona','diag.s1p':'Guarda el script como <b>data/scripts/update.c</b> (haz antes una copia del tuyo) — el motor lo ejecuta cada fotograma. Aparecerán 7 filas. En cada fila, de izquierda a derecha: <b>box rojo</b>, <b>box verde</b>, <b>línea roja</b>, <b>línea verde</b>, <b>puntos rojos</b>, <b>puntos verdes</b>. La fila coloreada es la variante que funciona.',
+'probe.thRow':'Fila','probe.thWhat':'Qué se prueba','probe.apply':'Aplicar','probe.applied':'✓ aplicado',
+'probe.r1':'rgbcolor(r,g,b) · box(color, modo)','probe.r2':'0xRRGGBB · box(color, modo)','probe.r3':'RGB como número decimal · box(color, modo)','probe.r4':'RGB mediante aritmética · box(color, modo)','probe.r5':'rgbcolor(r,g,b) · box(modo, color)','probe.r6':'0xRRGGBB · box(modo, color)','probe.r7':'line/dot sin z (5 y 3 argumentos)',
+'diag.allBlack':'Todas las filas negras → el color no llega a las primitivas: revisa remap/channel de la entidad y la paleta del nivel.',
+'btn.copyProbe':'Copiar test','btn.copyPal':'Copiar visor','btn.useIdx':'Activar modo de índices',
+'diag.s2':'Paso 2 · inspecciona la paleta de tu mod','diag.s2p':'Si la fila que funciona es <b>de índices</b> (o todas salen negras en una versión de 8 bits), este script dibuja los 256 índices de paleta en una cuadrícula de 16×16. Índice = <b>fila×16 + columna</b>, desde cero. Busca los tonos que necesitas y escribe sus números en el «Mapa de paleta» — el editor emitirá índices en lugar de RGB.','diag.footer':'Tras aplicar un formato el script principal se regenera al instante — cópialo y pégalo de nuevo.',
+'gen.head2':'// Lienzo {w}x{h} · figuras: {n} · llamadas por fotograma: {c}','gen.head3':'// Color: {fmt} · box: {order} · z: {z}','gen.head4':'// Guardar como data/scripts/update.c — el motor llama a main() cada fotograma','gen.empty':'// Dibuja una figura en el lienzo — la llamada aparecerá aquí','gen.zYes':'sí','gen.zNo':'no','gen.orderCM':'(color, modo)','gen.orderMC':'(modo, color)',
+'probe.head1':'// === Diagnóstico de color OpenBOR · by MKLIUKANG1 ===','probe.head2':'// Guardar como data/scripts/update.c — el motor ejecuta main() cada fotograma.','probe.head3':'// La fila coloreada es la variante que debes aplicar en el editor.','probe.head4':'// Fila de izquierda a derecha: box rojo, box verde, línea roja, línea verde, puntos.','probe.row':'// Fila {n}: {label}',
+'pal.head1':'// === Visor de paleta OpenBOR · 256 índices ===','pal.head2':'// Índice = fila*16 + columna (desde cero, izquierda a derecha, arriba abajo).','pal.head3':'// Guardar como data/scripts/update.c y buscar los números de los colores necesarios.'
+},
+pt:{
+'app.title':'OpenBOR Draw Studio — primitivas → script · by MKLIUKANG1','app.sub':'desenhe primitivas com o mouse → receba um script pronto',
+'tt.undo':'Desfazer (Ctrl+Z)','tt.redo':'Refazer (Ctrl+Y)','tt.new':'Nova tela (limpar formas)','tt.open':'Abrir projeto .json (Ctrl+O)','tt.save':'Salvar projeto .json (Ctrl+S)','tt.help':'Ajuda e atalhos (?)','tt.lang':'Idioma da interface','tt.soundOn':'Som: ligado (M)','tt.soundOff':'Som: desligado (M)',
+'sec.tools':'Ferramentas','sec.props':'Propriedades','sec.compat':'Compatibilidade do motor','sec.palette':'Paleta','sec.canvas':'Tela','sec.objects':'Objetos','sec.code':'Script do OpenBOR',
+'tool.select':'Seleção','tool.hand':'Mão','tool.dot':'Ponto','tool.line':'Linha','tool.box':'Retângulo','tool.eraser':'Borracha','tool.picker':'Conta-gotas',
+'tt.tool.select':'Selecionar / mover (V)','tt.tool.hand':'Mão — mover (H), também Espaço+arrastar','tt.tool.dot':'Ponto — drawdot (D)','tt.tool.line':'Linha — drawline (L), Shift — ângulos de 45°','tt.tool.box':'Retângulo — drawbox (B), Shift — quadrado','tt.tool.eraser':'Borracha — excluir forma (E)','tt.tool.picker':'Conta-gotas (I), também botão direito',
+'prop.new':'NOVAS FORMAS','prop.sel':'SELECIONADAS: {n}',
+'lbl.color':'Cor','lbl.box':'Box','lbl.z':'Z','lbl.x':'X','lbl.y':'Y','lbl.x1':'X1','lbl.y1':'Y1','lbl.w':'L','lbl.h':'A',
+'mode.fill':'Preench. · 0','mode.outline':'Contorno · 1','tt.color':'Cor da forma','tt.hex':'HEX, ex. FF3B52','tt.z':'Camada de desenho (pontos e linhas)',
+'btn.dup':'Duplicar','btn.del':'Excluir',
+'hint.none':'As configurações se aplicam a novas formas. Clique em uma forma com a ferramenta Seleção para editá-la.','hint.one':'As edições se aplicam na hora e vão direto para o script. Setas movem, Shift ×8.','hint.multi':'Edição em grupo: cor e Z se aplicam a tudo que está selecionado (Z só para pontos e linhas).',
+'compat.note':'Cores pretas no jogo? Essa versão espera <b>outro formato de cor</b> ou outra ordem de argumentos. Rode o diagnóstico — ele mostra a variante que funciona.','compat.noteIdx':'Emitindo <b>índices numéricos da paleta</b>. Digite os números das cores do seu mod no mapa abaixo, senão as cores ficarão erradas.',
+'lbl.fmt':'Formato de cor','lbl.boxOrder':'Args do box','lbl.zline':'Z em dot/line','lbl.compat':'Contorno = 4 box','tt.fmt':'Como a cor é passada para drawbox / drawline / drawdot','tt.boxOrder':'Ordem dos últimos argumentos de drawbox',
+'fmt.rgb':'rgbcolor()','fmt.hex':'0xRRGGBB','fmt.dec':'Número RGB','fmt.expr':'Aritmética RGB','fmt.idx':'Índice da paleta',
+'boxOrder.cm':'…, cor, modo','boxOrder.mc':'…, modo, cor','compat.outline':'contorno com quatro preenchimentos','btn.diag':'Diagnóstico de cor no jogo',
+'palmap.title':'Mapa da paleta: cor → índice','tt.palAuto':'Reatribuir índices em ordem','tt.pal256':'Script que mostra os 256 índices','palmap.hint':'Os índices são provisórios. Abra o visualizador de 256 cores, encontre os números que precisa no seu mod e digite-os aqui.',
+'pal.recent':'Recentes','pal.recentEmpty':'aparecem ao escolher uma cor','tt.resetCfg':'Redefinir configurações da tela',
+'lbl.res':'Resolução','lbl.bg':'Fundo','lbl.step':'Passo da grade','tt.res':'Resolução de vídeo do OpenBOR (video.txt)',
+'res.320':'320×240 · clássico','res.480':'480×272 · PSP','res.640360':'640×360 · 16:9','res.640480':'640×480 · 4:3','res.custom':'Tamanho personalizado…',
+'bg.dark':'Tela escura','bg.checker':'Xadrez (alfa)',
+'tt.grid':'Grade de pixels (G) — visível em ×4+','tt.snap':'Encaixar no passo da grade','tt.crt':'Efeito CRT (cosmético, não exportado)','tt.zoomOut':'Reduzir (−)','tt.zoomIn':'Ampliar (+)','tt.fit':'Ajustar à janela (F)','tt.png':'Baixar PNG na resolução nativa','tt.zoomSel':'Zoom','zoom.fit':'Ajustar',
+'empty.hint':'A tela está vazia.<br>Escolha uma ferramenta e desenhe —<br><b>o script é gerado à direita →</b>',
+'stat.main':'Formas: {shapes} · chamadas: {calls} · {w}×{h} · ×{z}','stat.sel':' · selecionadas: {n}','warn.calls':'⚠ 400+ chamadas por quadro — teste no hardware alvo',
+'save.on':'Salvamento automático ativo','save.at':'Salvo {time}','save.off':'Armazenamento indisponível',
+'obj.count':'{n} un','filter.all':'Todas','tt.f.all':'Todas as formas','tt.f.dot':'Pontos','tt.f.line':'Linhas','tt.f.box':'Retângulos','btn.bulk':'Excluir {n}','tt.random':'Rascunho aleatório — adicionar formas aleatórias','tt.list':'Ordem de desenho: as linhas de cima desenham primeiro. Arraste para reordenar.',
+'type.dot':'Ponto','type.line':'Linha','type.box':'Retângulo','coord.fill':'preench.','coord.outline':'contorno',
+'tt.eye.show':'Mostrar','tt.eye.hide':'Ocultar (comentado no código)','tt.del':'Excluir','tt.up':'Antes (camada inferior)','tt.down':'Depois (camada superior)',
+'obj.empty1':'Desenhe sua primeira forma —<br>ela aparecerá na lista e no script.','obj.empty2':'Nada neste filtro.<br>Troque o filtro acima.',
+'btn.diagTop':'Cores pretas?','tt.diagTop':'Escolha o formato de cor para sua versão',
+'opt.wrap':'Função','tt.wrap':'Envolver as chamadas em uma função','tt.fn':'Nome da função. update.c executa main() a cada quadro','opt.cache':'Cache de cores','tt.cache':'Extrair cores para variáveis int cN','opt.com':'Comentários','tt.com':'Comentários no código',
+'btn.copy':'Copiar script','tt.dlC':'Baixar .c (update.c quando a função é main)','code.stats':'{lines} linhas · {calls} chamadas · {size}','size.b':'{n} B','size.kb':'{n} KB','act.undo':'Desfazer',
+'toast.copied':'Script copiado — cole no OpenBOR ✓','toast.copyFail':'Falha ao copiar — baixe o arquivo .c','toast.fileSaved':'Arquivo {name} salvo','toast.deletedN':'Formas excluídas: {n}','toast.eraserN':'Borracha: {n} excluídas','toast.deletedOne':'Excluído: {type} #{id}','toast.cleared':'Tela limpa','toast.alreadyEmpty':'A tela já está vazia','toast.projSaved':'Projeto .json salvo','toast.projLoaded':'Projeto carregado: {n} formas','toast.projFail':'Não foi possível ler o arquivo de projeto','toast.randomN':'Rascunho aleatório: +{n} formas','toast.cfgReset':'Configurações da tela redefinidas','toast.pngSaved':'PNG salvo na resolução nativa','toast.palAuto':'Índices reatribuídos em ordem','toast.rowApplied':'Variante da linha {n} aplicada — copie o script novamente','toast.probeCopied':'Teste de cor copiado','toast.probeSaved':'color_test.c salvo','toast.palCopied':'Visualizador de paleta copiado','toast.palSaved':'palette_test.c salvo','toast.idxOn':'Modo de índices ativado — preencha o mapa da paleta','toast.demo':'HUD de demonstração carregado — desenhe por cima ou limpe a tela','toast.firstRun':'HUD de demonstração carregado. Cores pretas no jogo? Clique em “Cores pretas?” acima do script.',
+'measure.dot1':'1 ponto','measure.dots':'{n} pontos',
+'help.title':'AJUDA · OPENBOR DRAW STUDIO','help.why':'Por que as primitivas ficam pretas no jogo',
+'help.why1':'<b>Formato de cor diferente.</b> Algumas versões do OpenBOR esperam um <b>índice de paleta</b> (0–255), outras um <b>RGB empacotado</b> (0xRRGGBB). Um índice numa entrada RGB parece quase preto; um RGB numa entrada de índice sai da paleta e também fica preto.',
+'help.why2':'<b>Argumentos deslocados.</b> Se a cor cair na entrada de <b>mode</b> ou <b>z</b>, o motor lê 0 → preto. Troque a ordem em «Compatibilidade do motor».',
+'help.why3':'<b>A paleta não tem a cor.</b> Em versões de 8 bits a cor vem da paleta ativa do nível; um tom ausente é substituído pelo mais próximo, muitas vezes escuro.',
+'help.why4':'<b>Cor calculada cedo demais.</b> Avalie rgbcolor() <b>dentro do quadro</b>, não uma vez no carregamento — antes de a paleta carregar, os índices estão errados.',
+'help.why5':'<b>Remap / channel da entidade.</b> Se a entidade que chama está recolorida (remap, channel), as primitivas herdam a substituição de cor.',
+'help.whyP':'Sem adivinhar: clique em <b>«Diagnóstico de cor»</b> — um script desenha todas as variantes lado a lado. A linha colorida é a que você deve aplicar.',
+'help.keys':'Atalhos','help.k1':'seleção · mão · ponto · linha · retângulo · borracha · conta-gotas','help.k2':'quadrado / ângulos 0°·45°·90°','help.k3':'conta-gotas rápido','help.k4':'mover a tela','help.k5':'zoom no cursor','help.k6':'desfazer / refazer','help.k7':'duplicar / excluir','help.k8':'mover 1 px (×8)','help.k9':'selecionar tudo / desmarcar','help.k10':'copiar script','help.k11':'projeto .json / abrir','help.k12':'grade · ajustar · som · ajuda',
+'help.kk1':'<kbd>V</kbd> <kbd>H</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>B</kbd> <kbd>E</kbd> <kbd>I</kbd>','help.kk2':'<kbd>Shift</kbd> ao desenhar','help.kk3':'<kbd>Botão dir.</kbd>','help.kk4':'<kbd>Espaço</kbd>+arrastar / <kbd>Meio</kbd>','help.kk5':'<kbd>Ctrl</kbd>+roda','help.kk6':'<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>','help.kk7':'<kbd>Ctrl+D</kbd> / <kbd>Del</kbd>','help.kk8':'<kbd>←↑→↓</kbd> (+<kbd>Shift</kbd>)','help.kk9':'<kbd>Ctrl+A</kbd> / <kbd>Esc</kbd>','help.kk10':'<kbd>Ctrl+Shift+C</kbd>','help.kk11':'<kbd>Ctrl+S</kbd> / <kbd>Ctrl+O</kbd>','help.kk12':'<kbd>G</kbd> <kbd>F</kbd> <kbd>M</kbd> <kbd>?</kbd>',
+'help.fn':'Funções do OpenBOR','help.fnNote':'COLOR é o que «Formato de cor» escolher: rgbcolor(), 0xRRGGBB, um número, aritmética ou um índice de paleta. «Contorno=4box» substitui mode 1 por quatro preenchimentos — funciona mesmo onde o modo contorno não existe.',
+'help.insert':'Como inserir no OpenBOR','help.step1':'Copie o script ou baixe o .c e salve como <b>data/scripts/update.c</b> no seu mod.','help.step2':'O OpenBOR executa <b>update.c</b> automaticamente a cada quadro e chama <b>main()</b> — nenhuma linha updatedscript é necessária. Mantenha o wrapper ligado e a função chamada <b>main</b>.','help.step3':'Já tem um update.c? Integre as chamadas no main() dele, ou chame sua função a partir dele.','help.insertNote':'Formas ocultas com o ícone de olho são exportadas comentadas. A ordem das linhas em «Objetos» = ordem de desenho = ordem de chamadas.','help.demo':'Carregar HUD de demonstração',
+'help.cmt.withZ':'// com z','help.cmt.noZ':'// sem z','help.cmt.boxOrder':'// box: ordem cor/modo','help.cmt.mode':'// mode: 0 — preench., 1 — contorno','help.cmt.auto':'// data/scripts/update.c — o motor executa main() a cada quadro','help.cmt.rest':'// ...resto das chamadas...','help.cmt.have':'// já tem update.c? chame sua função no main() dele:',
+'diag.title':'DIAGNÓSTICO DE COR NO JOGO','diag.s1':'Passo 1 · encontre o formato que funciona','diag.s1p':'Salve o script como <b>data/scripts/update.c</b> (faça antes um backup do seu) — o motor o executa a cada quadro. Sete linhas aparecem na tela. Em cada linha, da esquerda para a direita: <b>box vermelho</b>, <b>box verde</b>, <b>linha vermelha</b>, <b>linha verde</b>, <b>pontos vermelhos</b>, <b>pontos verdes</b>. A linha colorida é a variante que funciona.',
+'probe.thRow':'Linha','probe.thWhat':'O que é testado','probe.apply':'Aplicar','probe.applied':'✓ aplicado',
+'probe.r1':'rgbcolor(r,g,b) · box(cor, modo)','probe.r2':'0xRRGGBB · box(cor, modo)','probe.r3':'RGB como número decimal · box(cor, modo)','probe.r4':'RGB por aritmética · box(cor, modo)','probe.r5':'rgbcolor(r,g,b) · box(modo, cor)','probe.r6':'0xRRGGBB · box(modo, cor)','probe.r7':'line/dot sem z (5 e 3 argumentos)',
+'diag.allBlack':'Todas as linhas pretas → a cor não chega às primitivas: verifique remap/channel da entidade e a paleta do nível.',
+'btn.copyProbe':'Copiar teste','btn.copyPal':'Copiar visualizador','btn.useIdx':'Ativar modo de índices',
+'diag.s2':'Passo 2 · inspecione a paleta do seu mod','diag.s2p':'Se a linha que funciona é <b>de índices</b> (ou todas ficam pretas numa versão de 8 bits), este script desenha os 256 índices da paleta numa grade 16×16. Índice = <b>linha×16 + coluna</b>, a partir de zero. Encontre os tons que precisa e digite os números no «Mapa da paleta» — o editor passará a emitir índices em vez de RGB.','diag.footer':'Após aplicar um formato o script principal é regenerado na hora — copie e cole novamente.',
+'gen.head2':'// Tela {w}x{h} · formas: {n} · chamadas por quadro: {c}','gen.head3':'// Cor: {fmt} · box: {order} · z: {z}','gen.head4':'// Salvar como data/scripts/update.c — o motor chama main() a cada quadro','gen.empty':'// Desenhe uma forma na tela — a chamada aparecerá aqui','gen.zYes':'sim','gen.zNo':'não','gen.orderCM':'(cor, modo)','gen.orderMC':'(modo, cor)',
+'probe.head1':'// === Diagnóstico de cor OpenBOR · by MKLIUKANG1 ===','probe.head2':'// Salvar como data/scripts/update.c — o motor executa main() a cada quadro.','probe.head3':'// A linha colorida é a variante a aplicar no editor.','probe.head4':'// Linha da esquerda para a direita: box vermelho, box verde, linha vermelha, linha verde, pontos.','probe.row':'// Linha {n}: {label}',
+'pal.head1':'// === Visualizador de paleta OpenBOR · 256 índices ===','pal.head2':'// Índice = linha*16 + coluna (a partir de zero, esquerda→direita, cima→baixo).','pal.head3':'// Salvar como data/scripts/update.c e procurar os números das cores necessárias.'
+}
+};
+function t(key,vars){
+  let s=(T[S.lang]&&T[S.lang][key])||T.en[key]||key;
+  if(vars)for(const k in vars)s=s.split('{'+k+'}').join(vars[k]);
+  return s;
+}
+const fmtLabel=f=>t('fmt.'+f);
+
+/* ═ icons ═ */
+const I={
+select:'<path d="M5 3l14 8-7 1.5L9 20z"/>',
+hand:'<path d="M8 13V6a1.4 1.4 0 0 1 2.8 0v5"/><path d="M10.8 11V4.6a1.4 1.4 0 0 1 2.8 0V11"/><path d="M13.6 11V6a1.4 1.4 0 0 1 2.8 0v7"/><path d="M16.4 13v-1a1.4 1.4 0 0 1 2.8 0v3.2A6.8 6.8 0 0 1 12.4 22h-.9a6.8 6.8 0 0 1-5.6-3L4 15.6a1.6 1.6 0 0 1 2.6-1.8L8 15.5"/>',
+dot:'<rect x="9" y="9" width="6" height="6" fill="currentColor" stroke="none"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+line:'<path d="M6 18L18 6"/><rect x="3" y="17" width="4" height="4" fill="currentColor" stroke="none"/><rect x="17" y="3" width="4" height="4" fill="currentColor" stroke="none"/>',
+box:'<rect x="4" y="6" width="16" height="12"/>',
+eraser:'<path d="M7.5 20h13"/><path d="M5.5 15.5l8-8a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-6.5 6.5H9.3z"/><path d="M11 10l5.5 5.5"/>',
+picker:'<path d="M14 4l6 6-3 3-6-6z"/><path d="M12.5 5.5L4 14l-1 5 5-1 8.5-8.5"/>',
+undo:'<path d="M4 9h10a5.5 5.5 0 0 1 0 11H9"/><path d="M8 5L4 9l4 4"/>',
+redo:'<path d="M20 9H10a5.5 5.5 0 0 0 0 11h5"/><path d="M16 5l4 4-4 4"/>',
+file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15h6"/>',
+open:'<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/>',
+save:'<path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
+volx:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.9.4-1.2 1-1.2 1.9"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/>',
+probe:'<path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/><circle cx="16" cy="9" r="2.4"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+trash:'<path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+grid:'<path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+magnet:'<rect x="5" y="3" width="4" height="5"/><rect x="15" y="3" width="4" height="5"/><path d="M5 8v3a7 7 0 0 0 14 0V8"/>',
+tv:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8"/><path d="M7 9h6M7 12h4"/>',
+cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',
+fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="M4 4l16 16"/><path d="M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.1 6.1A16 16 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/>',
+chevu:'<path d="M6 14l6-6 6 6"/>',chevd:'<path d="M6 10l6 6 6-6"/>',
+grip:'<circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/>'
+};
+const ic=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(I[n]||'')+'</svg>';
+document.querySelectorAll('[data-i]').forEach(el=>{el.innerHTML=ic(el.dataset.i);el.removeAttribute('data-i');});
+
+/* ═ state ═ */
+const LS='openbor_draw_studio_v1';
+const PAL=['#ffffff','#cfd6ff','#8f97c9','#1b2142','#000000','#ff3b52','#a31226','#ff7a1a','#ffb320','#ffe95c','#3dff9a','#0f9d58','#27d7f5','#2b6bff','#7a5cff','#ff2e97'];
+const TOOLS={select:1,hand:1,dot:1,line:1,box:1,eraser:1,picker:1};
+const TYPE_KEYS={dot:1,line:1,box:1};
+const defSettings=()=>({w:320,h:240,grid:false,gridStep:8,snap:false,crt:true,bg:'dark'});
+const defCode=()=>({wrap:true,fn:'main',cache:true,com:true,compat:false,colorFmt:'rgb',boxOrder:'cm',useZ:true});
+let S={shapes:[],nextId:1,tool:'box',color:'#ff3b52',boxMode:0,z:0,lang:'en',
+  settings:defSettings(),code:defCode(),palMap:{},sound:true,recent:[],selection:[],filter:'all'};
+let W=320,H=240,Z=2,zoomMode='fit';
+let needRender=true,drag=null,hover=null,hoverSid=null,flashSid=null,prevTool='box',spaceDown=false,shiftDown=false;
+let lastPlain=[],anchorId=null,firstRun=false,palSig='';
+
+function seed(){
+  const s=[];let id=1;
+  const B=(x,y,w,h,c,m=0)=>s.push({id:id++,type:'box',x,y,w,h,mode:m,color:c});
+  const D=(x,y,c,z=0)=>s.push({id:id++,type:'dot',x,y,z,color:c});
+  const L=(x1,y1,x2,y2,c,z=0)=>s.push({id:id++,type:'line',x1,y1,x2,y2,z,color:c});
+  B(6,6,44,44,'#10142e');B(6,6,44,44,'#e9edff',1);
+  D(20,24,'#e9edff');D(32,24,'#e9edff');L(19,34,33,34,'#e9edff');
+  B(58,10,124,12,'#070a18');B(60,12,88,8,'#ff3b52');B(58,10,124,12,'#e9edff',1);
+  B(58,26,92,8,'#070a18');B(60,28,60,4,'#27d7f5');B(58,26,92,8,'#8f97c9',1);
+  B(58,40,6,6,'#ffb320');B(67,40,6,6,'#ffb320');B(76,40,6,6,'#ffb320');
+  D(59,41,'#ffe95c');D(68,41,'#ffe95c');D(77,41,'#ffe95c');
+  B(146,8,28,20,'#070a18');B(146,8,28,20,'#e9edff',1);B(150,12,8,12,'#ffb320');B(162,12,8,12,'#ffb320');
+  B(230,8,84,20,'#070a18');B(230,8,84,20,'#ffb320',1);
+  D(238,14,'#ffe95c');D(246,14,'#ffe95c');D(254,14,'#ffe95c');D(262,14,'#ffe95c');
+  L(236,22,308,22,'#ff7a1a');
+  L(3,3,18,3,'#ff2e97');L(3,3,3,18,'#ff2e97');L(316,3,301,3,'#ff2e97');L(316,3,316,18,'#ff2e97');
+  L(3,236,18,236,'#ff2e97');L(3,236,3,221,'#ff2e97');L(316,236,301,236,'#ff2e97');L(316,236,316,221,'#ff2e97');
+  L(60,230,260,230,'#2a3266');
+  return{shapes:s,nextId:id};
+}
+function sanitizeShape(o){
+  if(!o||!TYPE_KEYS[o.type])return null;
+  const n=v=>Number.isFinite(+v)?Math.round(+v):0;
+  const c=/^#[0-9a-f]{6}$/i.test(o.color)?o.color.toLowerCase():'#ffffff';
+  const id=Number.isFinite(+o.id)?Math.round(+o.id):0;
+  if(o.type==='dot')return{id,type:'dot',x:n(o.x),y:n(o.y),z:n(o.z),color:c,hidden:!!o.hidden};
+  if(o.type==='line')return{id,type:'line',x1:n(o.x1),y1:n(o.y1),x2:n(o.x2),y2:n(o.y2),z:n(o.z),color:c,hidden:!!o.hidden};
+  return{id,type:'box',x:n(o.x),y:n(o.y),w:Math.max(1,n(o.w)),h:Math.max(1,n(o.h)),mode:o.mode?1:0,color:c,hidden:!!o.hidden};
+}
+let saveT=null;
+function persistSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,500);}
+function saveNow(){
+  try{
+    localStorage.setItem(LS,JSON.stringify({v:1,shapes:S.shapes,nextId:S.nextId,settings:S.settings,tool:S.tool,lang:S.lang,
+      color:S.color,boxMode:S.boxMode,z:S.z,code:S.code,palMap:S.palMap,sound:S.sound,recent:S.recent}));
+    const tm=new Date().toLocaleTimeString(LOCALES[S.lang]||'en-GB',{hour:'2-digit',minute:'2-digit'});
+    $('chipSaveTxt').textContent=t('save.at',{time:tm});$('chipSave').classList.add('ok');
+  }catch(e){$('chipSaveTxt').textContent=t('save.off');}
+}
+function load(){
+  let raw=null;try{raw=localStorage.getItem(LS);}catch(e){}
+  if(raw){
+    try{
+      const d=JSON.parse(raw);
+      S.shapes=(Array.isArray(d.shapes)?d.shapes:[]).map(sanitizeShape).filter(Boolean);
+      S.nextId=S.shapes.reduce((m,s)=>Math.max(m,s.id+1),1);
+      if(Number.isFinite(+d.nextId))S.nextId=Math.max(S.nextId,Math.round(+d.nextId));
+      S.settings=Object.assign(defSettings(),d.settings||{});
+      S.settings.w=clamp(Math.round(S.settings.w)||320,16,1920);S.settings.h=clamp(Math.round(S.settings.h)||240,16,1920);
+      if(![4,8,16,32].includes(S.settings.gridStep))S.settings.gridStep=8;
+      if(!['dark','checker'].includes(S.settings.bg))S.settings.bg='dark';
+      if(TOOLS[d.tool])S.tool=d.tool;
+      if(LANGS.includes(d.lang))S.lang=d.lang;
+      if(/^#[0-9a-f]{6}$/i.test(d.color||''))S.color=d.color.toLowerCase();
+      S.boxMode=d.boxMode?1:0;S.z=Number.isFinite(+d.z)?Math.round(+d.z):0;
+      S.code=Object.assign(defCode(),d.code||{});
+      if(d.code&&d.code.fn==='draw_hud')S.code.fn='main';
+      if(d.code&&d.code.colorFmt==='hex')S.code.colorFmt='rgb';
+      if(!['rgb','hex','dec','expr','idx'].includes(S.code.colorFmt))S.code.colorFmt='rgb';
+      if(!['cm','mc'].includes(S.code.boxOrder))S.code.boxOrder='cm';
+      S.palMap={};
+      if(d.palMap&&typeof d.palMap==='object')
+        for(const k in d.palMap)if(/^#[0-9a-f]{6}$/i.test(k))S.palMap[k.toLowerCase()]=clamp(Math.round(+d.palMap[k])||0,0,255);
+      S.sound=d.sound!==false;
+      S.recent=(Array.isArray(d.recent)?d.recent:[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,8);
+      return;
+    }catch(e){}
+  }
+  const s=seed();S.shapes=s.shapes;S.nextId=s.nextId;firstRun=true;
+}
+
+/* ═ audio ═ */
+let AC=null,master=null;
+function beep(f,d=0.06,type='square',vol=1,slide=0){
+  if(!S.sound)return;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    if(!master){master=AC.createGain();master.gain.value=0.055;master.connect(AC.destination);}
+    const tm=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,tm);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),tm+d);
+    g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(vol,tm+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,tm+d);
+    o.connect(g);g.connect(master);o.start(tm);o.stop(tm+d+0.03);
+  }catch(e){}
+}
+const snd={
+  commit:tp=>beep(tp==='dot'?920:tp==='line'?640:520,tp==='box'?0.07:0.05,tp==='box'?'triangle':'square'),
+  pick:()=>beep(1180,0.04),erase:()=>beep(210,0.07,'sawtooth',0.8,0.55),
+  copy:()=>{beep(660,0.06);setTimeout(()=>beep(990,0.08),70);},
+  save:()=>{beep(520,0.05);setTimeout(()=>beep(780,0.07),60);},
+  undo:()=>beep(340,0.05,'triangle'),tick:()=>beep(480,0.035,'square',0.6),
+  bad:()=>beep(140,0.12,'sawtooth'),
+  rand:()=>{[400,600,800].forEach((f,i)=>setTimeout(()=>beep(f,0.05),i*55));}
+};
+
+/* ═ toasts ═ */
+function toast(msg,type='info',action=null,ms=3800){
+  const box=$('toasts');
+  while(box.children.length>=3)box.firstChild.remove();
+  const el=document.createElement('div');el.className='toast '+type;
+  el.innerHTML=ic(type==='ok'?'copy':type==='bad'?'x':'help')+'<span>'+esc(msg)+'</span>';
+  const kill=()=>{if(!el.parentNode)return;el.classList.add('out');setTimeout(()=>el.remove(),260);};
+  if(action){
+    const b=document.createElement('button');b.className='tact';b.textContent=action.label;
+    b.onclick=()=>{action.fn();kill();};el.appendChild(b);
+  }
+  box.appendChild(el);setTimeout(kill,ms);
+}
+
+/* ═ history ═ */
+const HIST=[];let hIdx=-1,lastTag=null,lastTagT=0;
+const snap=()=>JSON.stringify({shapes:S.shapes,nextId:S.nextId});
+function pushHistory(tag){
+  const now=Date.now();
+  if(tag&&tag===lastTag&&now-lastTagT<800&&hIdx>=0){HIST[hIdx]=snap();}
+  else{HIST.splice(hIdx+1);HIST.push(snap());if(HIST.length>120)HIST.shift();hIdx=HIST.length-1;}
+  lastTag=tag||null;lastTagT=now;updUndo();
+}
+function applySnap(str){const d=JSON.parse(str);S.shapes=d.shapes;S.nextId=d.nextId;pruneSel();refresh();}
+function undo(){if(hIdx>0){hIdx--;applySnap(HIST[hIdx]);snd.undo();lastTag=null;updUndo();}}
+function redo(){if(hIdx<HIST.length-1){hIdx++;applySnap(HIST[hIdx]);snd.undo();lastTag=null;updUndo();}}
+function updUndo(){$('btnUndo').disabled=hIdx<=0;$('btnRedo').disabled=hIdx>=HIST.length-1;}
+
+/* ═ canvas ═ */
+const view=$('view'),vctx=view.getContext('2d');
+const buffer=document.createElement('canvas'),bctx=buffer.getContext('2d',{willReadFrequently:true});
+const stage=$('stage'),canvasBox=$('canvasBox');
+function plotLine(ctx,x0,y0,x1,y1){
+  let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;
+  for(;;){ctx.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;
+    const e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}}
+}
+function drawShape(ctx,s){
+  ctx.fillStyle=s.color;
+  if(s.type==='dot')ctx.fillRect(s.x,s.y,1,1);
+  else if(s.type==='line')plotLine(ctx,s.x1,s.y1,s.x2,s.y2);
+  else{
+    if(!s.mode)ctx.fillRect(s.x,s.y,s.w,s.h);
+    else{
+      ctx.fillRect(s.x,s.y,s.w,1);
+      if(s.h>1)ctx.fillRect(s.x,s.y+s.h-1,s.w,1);
+      if(s.h>2){ctx.fillRect(s.x,s.y+1,1,s.h-2);if(s.w>1)ctx.fillRect(s.x+s.w-1,s.y+1,1,s.h-2);}
+    }
+  }
+}
+function bounds(s){
+  if(s.type==='dot')return{x:s.x,y:s.y,w:1,h:1};
+  if(s.type==='line')return{x:Math.min(s.x1,s.x2),y:Math.min(s.y1,s.y2),w:Math.abs(s.x2-s.x1)+1,h:Math.abs(s.y2-s.y1)+1};
+  return{x:s.x,y:s.y,w:s.w,h:s.h};
+}
+function renderBuffer(extra){
+  bctx.clearRect(0,0,W,H);
+  for(const s of S.shapes)if(!s.hidden)drawShape(bctx,s);
+  if(extra)for(const s of extra)drawShape(bctx,s);
+}
+function previewShape(){
+  if(!drag)return null;
+  if(drag.kind==='dots')return drag.pending;
+  if(drag.kind==='create'&&drag.preview)return[drag.preview];
+  return null;
+}
+function dashRect(x,y,w,h,off,color){
+  vctx.lineWidth=1;vctx.setLineDash([4,4]);
+  vctx.strokeStyle='#05070f';vctx.lineDashOffset=off;vctx.strokeRect(x+.5,y+.5,w,h);
+  vctx.strokeStyle=color||'#ffffff';vctx.lineDashOffset=off+4;vctx.strokeRect(x+.5,y+.5,w,h);
+  vctx.setLineDash([]);
+}
+function renderView(tm){
+  renderBuffer(previewShape());
+  vctx.imageSmoothingEnabled=false;
+  vctx.clearRect(0,0,view.width,view.height);
+  vctx.drawImage(buffer,0,0,W*Z,H*Z);
+  const st=S.settings;
+  if(st.grid&&Z>=4){
+    const step=st.gridStep*Z;
+    for(let x=step,m=1;x<W*Z;x+=step,m++){vctx.fillStyle=m%4?'rgba(140,150,210,.12)':'rgba(140,150,210,.24)';vctx.fillRect(x,0,1,H*Z);}
+    for(let y=step,m=1;y<H*Z;y+=step,m++){vctx.fillStyle=m%4?'rgba(140,150,210,.12)':'rgba(140,150,210,.24)';vctx.fillRect(0,y,W*Z,1);}
+  }
+  if(hover&&['dot','line','box','eraser','picker'].includes(S.tool)){
+    vctx.fillStyle=S.tool==='eraser'?'rgba(255,59,82,.1)':'rgba(39,215,245,.08)';
+    vctx.fillRect(hover.x*Z,0,1,H*Z);vctx.fillRect(0,hover.y*Z,W*Z,1);
+    vctx.strokeStyle=S.tool==='eraser'?'#ff3b52':'#27d7f5';vctx.lineWidth=1;
+    vctx.strokeRect(hover.x*Z+.5,hover.y*Z+.5,Z-1,Z-1);
+  }
+  const off=reduced?0:(tm/120)%8;
+  const hs=hoverSid&&S.shapes.find(s=>s.id===hoverSid);
+  if(hs&&!S.selection.includes(hs.id)){const b=bounds(hs);dashRect(b.x*Z-3,b.y*Z-3,b.w*Z+6,b.h*Z+6,off,'#98a0d6');}
+  for(const id of S.selection){
+    const s=S.shapes.find(q=>q.id===id);if(!s)continue;
+    const b=bounds(s);dashRect(b.x*Z-3,b.y*Z-3,b.w*Z+6,b.h*Z+6,off,'#ffffff');
+  }
+  if(drag&&drag.kind==='create'&&drag.preview){const b=bounds(drag.preview);dashRect(b.x*Z-2,b.y*Z-2,b.w*Z+4,b.h*Z+4,off,'#27d7f5');}
+  if(drag&&drag.kind==='marquee'){
+    const x=Math.min(drag.x0,drag.x1)*Z,y=Math.min(drag.y0,drag.y1)*Z,
+          w=(Math.abs(drag.x1-drag.x0)+1)*Z,h=(Math.abs(drag.y1-drag.y0)+1)*Z;
+    vctx.fillStyle='rgba(39,215,245,.1)';vctx.fillRect(x,y,w,h);dashRect(x,y,w,h,off,'#27d7f5');
+  }
+  canvasBox.classList.toggle('empty',S.shapes.length===0);
+}
+function markDirty(){needRender=true;}
+function tick(tm){if(needRender||S.selection.length||drag){renderView(tm);needRender=false;}requestAnimationFrame(tick);}
+
+const ZPRE=[1,2,3,4,6,8,12,16];
+function fitZ(){return clamp(Math.floor(Math.min((stage.clientWidth-58)/W,(stage.clientHeight-58)/H))||1,1,16);}
+function setZoom(mode,val){
+  zoomMode=mode;
+  Z=mode==='fit'?fitZ():clamp(val|0,1,16);
+  view.width=W*Z;view.height=H*Z;
+  canvasBox.style.setProperty('--scan',Math.max(2,Z)+'px');
+  $('selZoom').value=mode==='fit'?'fit':String(Z);
+  stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;
+  stage.scrollTop=(stage.scrollHeight-stage.clientHeight)/2;
+  markDirty();updateStats();
+}
+function zoomStep(dir){
+  const next=dir>0?ZPRE.find(p=>p>Z):[...ZPRE].reverse().find(p=>p<Z);
+  setZoom('man',next||clamp(Z,1,16));
+}
+function zoomAt(cx,cy,dir){
+  const r=stage.getBoundingClientRect(),mx=cx-r.left,my=cy-r.top;
+  const bx=canvasBox.offsetLeft,by=canvasBox.offsetTop;
+  const nx=(stage.scrollLeft+mx-bx)/Z,ny=(stage.scrollTop+my-by)/Z;
+  zoomStep(dir);
+  stage.scrollLeft=nx*Z+canvasBox.offsetLeft-mx;
+  stage.scrollTop=ny*Z+canvasBox.offsetTop-my;
+}
+function applyResolution(){W=S.settings.w;H=S.settings.h;buffer.width=W;buffer.height=H;setZoom(zoomMode,Z);markDirty();updateStats();}
+if(window.ResizeObserver)new ResizeObserver(()=>{if(zoomMode==='fit')setZoom('fit');}).observe(stage);
+else window.addEventListener('resize',()=>{if(zoomMode==='fit')setZoom('fit');});
+
+function getPos(e){
+  const r=view.getBoundingClientRect();
+  return{x:clamp(Math.floor((e.clientX-r.left)/Z),0,W-1),y:clamp(Math.floor((e.clientY-r.top)/Z),0,H-1)};
+}
+function snapPt(p){
+  const st=S.settings.gridStep;
+  if(!S.settings.snap)return p;
+  return{x:clamp(Math.floor(p.x/st)*st,0,W-1),y:clamp(Math.floor(p.y/st)*st,0,H-1)};
+}
+function segDist(px,py,x1,y1,x2,y2){
+  const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy;
+  let u=l2?((px-x1)*dx+(py-y1)*dy)/l2:0;u=clamp(u,0,1);
+  return Math.hypot(px-(x1+u*dx),py-(y1+u*dy));
+}
+function hitTest(px,py){
+  const tol=Math.max(1,3/Z);
+  for(let i=S.shapes.length-1;i>=0;i--){
+    const s=S.shapes[i];if(s.hidden)continue;
+    if(s.type==='dot'){if(Math.abs(px-s.x)<=tol&&Math.abs(py-s.y)<=tol)return s;}
+    else if(s.type==='line'){if(segDist(px,py,s.x1,s.y1,s.x2,s.y2)<=tol+0.5)return s;}
+    else{const b=bounds(s);if(px>=b.x-tol&&px<b.x+b.w+tol&&py>=b.y-tol&&py<b.y+b.h+tol)return s;}
+  }
+  return null;
+}
+function buildPreview(d,cx,cy){
+  let p0=snapPt({x:d.sx,y:d.sy}),p1=snapPt({x:cx,y:cy});
+  if(d.tool==='line'){
+    let dx=p1.x-p0.x,dy=p1.y-p0.y;
+    if(shiftDown){
+      const ax=Math.abs(dx),ay=Math.abs(dy);
+      if(ay<=ax*0.4142)dy=0;
+      else if(ax<=ay*0.4142)dx=0;
+      else{
+        let m=Math.max(ax,ay);
+        const lx=dx>0?W-1-p0.x:p0.x,ly=dy>0?H-1-p0.y:p0.y;
+        m=Math.min(m,lx,ly);dx=(dx<0?-1:1)*m;dy=(dy<0?-1:1)*m;
+      }
+    }
+    const x2=clamp(p0.x+dx,0,W-1),y2=clamp(p0.y+dy,0,H-1);
+    if(x2===p0.x&&y2===p0.y)return null;
+    return{type:'line',x1:p0.x,y1:p0.y,x2,y2,z:d.z,color:d.color};
+  }
+  let x=Math.min(p0.x,p1.x),y=Math.min(p0.y,p1.y),w=Math.abs(p1.x-p0.x)+1,h=Math.abs(p1.y-p0.y)+1;
+  if(shiftDown){
+    let side=Math.max(w,h);
+    const lx=p1.x>=p0.x?W-p0.x:p0.x+1,ly=p1.y>=p0.y?H-p0.y:p0.y+1;
+    side=Math.min(side,lx,ly);
+    x=p1.x>=p0.x?p0.x:p0.x-side+1;y=p1.y>=p0.y?p0.y:p0.y-side+1;w=h=side;
+  }
+  if(S.settings.snap){
+    const st=S.settings.gridStep;
+    x=Math.round(x/st)*st;y=Math.round(y/st)*st;
+    w=Math.max(st,Math.round(w/st)*st);h=Math.max(st,Math.round(h/st)*st);
+    x=clamp(x,0,W-1);y=clamp(y,0,H-1);w=Math.min(w,W-x);h=Math.min(h,H-y);
+  }
+  return{type:'box',x,y,w,h,mode:d.mode,color:d.color};
+}
+
+function pruneSel(){const ids=new Set(S.shapes.map(s=>s.id));S.selection=S.selection.filter(id=>ids.has(id));}
+function selShapes(){const set=new Set(S.selection);return S.shapes.filter(s=>set.has(s.id));}
+function setSelection(ids,scroll){S.selection=[...new Set(ids)];refresh({scroll:!!scroll});}
+function removeShapes(ids){
+  const set=new Set(ids),removed=[];
+  for(let i=S.shapes.length-1;i>=0;i--)if(set.has(S.shapes[i].id))removed.unshift({shape:S.shapes[i],index:i});
+  S.shapes=S.shapes.filter(s=>!set.has(s.id));pruneSel();return removed;
+}
+function restoreRemoved(removed){
+  for(const r of removed)S.shapes.splice(Math.min(r.index,S.shapes.length),0,r.shape);
+  pushHistory();refresh();snd.tick();
+}
+function deleteSelection(){
+  if(!S.selection.length)return;
+  const removed=removeShapes(S.selection);
+  pushHistory();refresh();snd.erase();
+  toast(t('toast.deletedN',{n:removed.length}),'warn',{label:t('act.undo'),fn:()=>restoreRemoved(removed)});
+}
+function duplicateSelection(){
+  const sel=selShapes();if(!sel.length)return;
+  let mx=0,my=0;
+  for(const s of sel){const b=bounds(s);mx=Math.max(mx,b.x+b.w-1);my=Math.max(my,b.y+b.h-1);}
+  const dx=Math.max(0,Math.min(4,W-1-mx)),dy=Math.max(0,Math.min(4,H-1-my)),ids=[];
+  for(const s of sel){
+    const c=JSON.parse(JSON.stringify(s));c.id=S.nextId++;
+    if(c.type==='dot'){c.x+=dx;c.y+=dy;}
+    else if(c.type==='line'){c.x1+=dx;c.x2+=dx;c.y1+=dy;c.y2+=dy;}
+    else{c.x+=dx;c.y+=dy;}
+    S.shapes.push(c);ids.push(c.id);
+  }
+  S.selection=ids;flashSid=ids[ids.length-1];
+  pushHistory();refresh({scroll:true});snd.tick();
+}
+function nudge(dx,dy){
+  const sel=selShapes();if(!sel.length)return;
+  for(const s of sel){
+    if(s.type==='dot'){s.x+=dx;s.y+=dy;}
+    else if(s.type==='line'){s.x1+=dx;s.x2+=dx;s.y1+=dy;s.y2+=dy;}
+    else{s.x+=dx;s.y+=dy;}
+  }
+  pushHistory('nudge');refresh();
+}
+function commitShape(p){
+  const s=Object.assign({id:S.nextId++,hidden:false},p);
+  S.shapes.push(s);S.selection=[s.id];flashSid=s.id;anchorId=s.id;
+  pushHistory();refresh({scroll:true});snd.commit(s.type);
+}
+
+let lightT=null,lastLight=0;
+function lightRefresh(){
+  const n=performance.now();
+  if(n-lastLight>120){lastLight=n;renderCode();updateStats();}
+  else{clearTimeout(lightT);lightT=setTimeout(()=>{lastLight=performance.now();renderCode();updateStats();},130);}
+}
+function setMeasure(txt){
+  const el=$('chipMeasure');
+  if(txt){el.textContent=txt;el.classList.add('show');}else el.classList.remove('show');
+}
+function sample(px){
+  const d=bctx.getImageData(px.x,px.y,1,1).data;
+  const hex=d[3]===0?(S.settings.bg==='dark'?'#05070f':'#0c1024'):rgbHex(d[0],d[1],d[2]);
+  setColorLive(hex,false);addRecent(hex);updateProps();renderPalMap();snd.pick();
+}
+view.addEventListener('contextmenu',e=>e.preventDefault());
+view.addEventListener('pointerdown',e=>{
+  if(e.button===2){renderBuffer(previewShape());sample(getPos(e));return;}
+  if(spaceDown||e.button===1||S.tool==='hand'){
+    e.preventDefault();
+    drag={kind:'pan',cx:e.clientX,cy:e.clientY,sl:stage.scrollLeft,st:stage.scrollTop};
+    stage.classList.add('panning');view.setPointerCapture(e.pointerId);return;
+  }
+  if(e.button!==0)return;
+  e.preventDefault();view.setPointerCapture(e.pointerId);
+  renderBuffer(previewShape());
+  const p=getPos(e);shiftDown=e.shiftKey;
+  if(S.tool==='select'){
+    const hit=hitTest(p.x,p.y);
+    if(hit){
+      if(e.shiftKey){S.selection=S.selection.includes(hit.id)?S.selection.filter(i=>i!==hit.id):[...S.selection,hit.id];refresh();}
+      else if(!S.selection.includes(hit.id)){S.selection=[hit.id];anchorId=hit.id;refresh();}
+      const orig=new Map();for(const s of selShapes())orig.set(s.id,JSON.parse(JSON.stringify(s)));
+      drag={kind:'move',sx:p.x,sy:p.y,orig,moved:false};
+    }else{
+      if(!e.shiftKey&&S.selection.length){S.selection=[];refresh();}
+      drag={kind:'marquee',x0:p.x,y0:p.y,x1:p.x,y1:p.y,add:e.shiftKey,base:[...S.selection]};
+    }
+  }else if(S.tool==='dot'){
+    const sp=snapPt(p);
+    drag={kind:'dots',pending:[{id:S.nextId++,type:'dot',x:sp.x,y:sp.y,z:S.z,color:S.color,hidden:false}],seen:new Set([sp.x+','+sp.y])};
+    setMeasure(t('measure.dot1'));
+  }else if(S.tool==='line'||S.tool==='box'){
+    drag={kind:'create',tool:S.tool,sx:p.x,sy:p.y,color:S.color,mode:S.boxMode,z:S.z,preview:null};
+    drag.preview=buildPreview(drag,p.x,p.y);
+  }else if(S.tool==='eraser'){drag={kind:'erase',removed:[]};eraseAt(p);}
+  else if(S.tool==='picker'){drag={kind:'pick'};sample(p);}
+  markDirty();
+});
+function eraseAt(p){
+  const hit=hitTest(p.x,p.y);
+  if(hit){
+    const idx=S.shapes.indexOf(hit);
+    drag.removed.push({shape:hit,index:idx});
+    S.shapes.splice(idx,1);pruneSel();markDirty();lightRefresh();snd.erase();
+  }
+}
+view.addEventListener('pointermove',e=>{
+  const p=getPos(e),r=view.getBoundingClientRect();
+  const inside=e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
+  $('chipCoord').textContent=inside?('X:'+p.x+' Y:'+p.y):'X:— Y:—';
+  if(!hover||hover.x!==p.x||hover.y!==p.y){hover=inside?p:null;markDirty();}
+  if(!drag){
+    if(S.tool==='select'){
+      const h=inside?hitTest(p.x,p.y):null;
+      hoverSid=h?h.id:null;stage.classList.toggle('hover-shape',!!h);markDirty();
+    }else if(hoverSid){hoverSid=null;stage.classList.remove('hover-shape');markDirty();}
+    return;
+  }
+  shiftDown=e.shiftKey;
+  if(drag.kind==='pan'){stage.scrollLeft=drag.sl-(e.clientX-drag.cx);stage.scrollTop=drag.st-(e.clientY-drag.cy);return;}
+  if(drag.kind==='move'){
+    let dx=p.x-drag.sx,dy=p.y-drag.sy;
+    if(S.settings.snap){const st=S.settings.gridStep;dx=Math.round(dx/st)*st;dy=Math.round(dy/st)*st;}
+    if(dx||dy)drag.moved=true;
+    for(const s of selShapes()){
+      const o=drag.orig.get(s.id);if(!o)continue;
+      if(s.type==='dot'){s.x=o.x+dx;s.y=o.y+dy;}
+      else if(s.type==='line'){s.x1=o.x1+dx;s.x2=o.x2+dx;s.y1=o.y1+dy;s.y2=o.y2+dy;}
+      else{s.x=o.x+dx;s.y=o.y+dy;}
+    }
+    setMeasure('Δ '+dx+', '+dy);markDirty();lightRefresh();return;
+  }
+  if(drag.kind==='marquee'){drag.x1=p.x;drag.y1=p.y;setMeasure((Math.abs(p.x-drag.x0)+1)+'×'+(Math.abs(p.y-drag.y0)+1));markDirty();return;}
+  if(drag.kind==='dots'){
+    const sp=snapPt(p),key=sp.x+','+sp.y;
+    if(!drag.seen.has(key)){
+      drag.seen.add(key);
+      drag.pending.push({id:S.nextId++,type:'dot',x:sp.x,y:sp.y,z:S.z,color:S.color,hidden:false});
+      setMeasure(t('measure.dots',{n:drag.pending.length}));markDirty();
+    }return;
+  }
+  if(drag.kind==='create'){
+    drag.preview=buildPreview(drag,p.x,p.y);
+    if(drag.preview){
+      if(drag.tool==='box')setMeasure(drag.preview.w+'×'+drag.preview.h);
+      else{
+        const dx=drag.preview.x2-drag.preview.x1,dy=drag.preview.y2-drag.preview.y1;
+        setMeasure(Math.round(Math.hypot(dx,dy))+' px · '+Math.round(Math.atan2(-dy,dx)*180/Math.PI)+'°');
+      }
+    }
+    markDirty();return;
+  }
+  if(drag.kind==='erase'){eraseAt(p);return;}
+  if(drag.kind==='pick'){renderBuffer(null);sample(p);}
+});
+function endDrag(e,cancel){
+  if(!drag)return;
+  const d=drag;drag=null;stage.classList.remove('panning');setMeasure(null);
+  try{view.releasePointerCapture(e.pointerId);}catch(err){}
+  if(d.kind==='pan'){markDirty();return;}
+  if(cancel){
+    if(d.kind==='move')for(const s of selShapes()){const o=d.orig.get(s.id);if(o)Object.assign(s,o);}
+    refresh();return;
+  }
+  if(d.kind==='move'){if(d.moved){pushHistory();refresh();snd.tick();}else refresh();return;}
+  if(d.kind==='marquee'){
+    const x0=Math.min(d.x0,d.x1),y0=Math.min(d.y0,d.y1),x1=Math.max(d.x0,d.x1),y1=Math.max(d.y0,d.y1);
+    const ids=S.shapes.filter(s=>{
+      if(s.hidden)return false;const b=bounds(s);
+      return b.x<=x1&&b.x+b.w-1>=x0&&b.y<=y1&&b.y+b.h-1>=y0;
+    }).map(s=>s.id);
+    setSelection(d.add?[...d.base,...ids]:ids);return;
+  }
+  if(d.kind==='dots'){
+    if(d.pending.length){
+      S.shapes.push(...d.pending);
+      S.selection=d.pending.map(s=>s.id);flashSid=S.selection[S.selection.length-1];
+      pushHistory();refresh({scroll:true});snd.commit('dot');
+    }else refresh();
+    return;
+  }
+  if(d.kind==='create'){if(d.preview)commitShape(d.preview);else markDirty();return;}
+  if(d.kind==='erase'){
+    if(d.removed.length){pushHistory();refresh();toast(t('toast.eraserN',{n:d.removed.length}),'warn',{label:t('act.undo'),fn:()=>restoreRemoved(d.removed)});}
+    else refresh();
+    return;
+  }
+  if(d.kind==='pick'){setTool(prevTool==='picker'?'box':prevTool);refresh();}
+}
+view.addEventListener('pointerup',e=>endDrag(e,false));
+view.addEventListener('pointercancel',e=>endDrag(e,true));
+view.addEventListener('pointerleave',()=>{if(!drag){hover=null;$('chipCoord').textContent='X:— Y:—';hoverSid=null;stage.classList.remove('hover-shape');markDirty();}});
+stage.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1:-1);}},{passive:false});
+
+function setTool(tp){
+  if(tp==='picker'&&S.tool!=='picker')prevTool=S.tool;
+  S.tool=tp;
+  document.querySelectorAll('.tool').forEach(b=>{const on=b.dataset.tool===tp;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  $('toolChipIcon').innerHTML=ic(tp);$('toolChipName').textContent=t('tool.'+tp);
+  stage.dataset.tool=tp;stage.classList.remove('hover-shape');hoverSid=null;
+  markDirty();persistSoon();
+}
+document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{setTool(b.dataset.tool);snd.tick();}));
+
+function addRecent(hex){S.recent=[hex,...S.recent.filter(c=>c!==hex)].slice(0,8);renderRecent();persistSoon();}
+function setColorLive(hex,applySel=true){
+  S.color=hex;
+  if(applySel&&S.selection.length){for(const s of selShapes())s.color=hex;markDirty();lightRefresh();}
+  updateColorUI();persistSoon();
+}
+function updateColorUI(){
+  const[r,g,b]=hexRgb(S.color);
+  if(document.activeElement!==$('inColor'))$('inColor').value=S.color;
+  if(document.activeElement!==$('inHex'))$('inHex').value=S.color.toUpperCase();
+  $('rgbInfo').textContent=r+'·'+g+'·'+b;
+  $('rgbPreview').textContent=colorExpr(S.color)+(S.code.colorFmt==='idx'?'  ← '+S.color.toUpperCase():'');
+  document.querySelectorAll('#palGrid .sw,#palRecent .sw').forEach(el=>el.classList.toggle('on',el.dataset.c===S.color));
+}
+$('inColor').addEventListener('input',e=>setColorLive(e.target.value));
+$('inColor').addEventListener('change',e=>{setColorLive(e.target.value);addRecent(e.target.value);if(S.selection.length)pushHistory('color');refresh();});
+$('inHex').addEventListener('change',e=>{
+  let v=e.target.value.trim().replace(/^#/,'');
+  if(/^[0-9a-f]{6}$/i.test(v)){const hex='#'+v.toLowerCase();setColorLive(hex);addRecent(hex);if(S.selection.length)pushHistory('color');refresh();}
+  else{e.target.classList.add('bad','shake');setTimeout(()=>e.target.classList.remove('shake'),350);setTimeout(()=>e.target.classList.remove('bad'),900);snd.bad();}
+  updateColorUI();
+});
+function buildPalette(){
+  $('palGrid').innerHTML=PAL.map(c=>'<button class="sw" data-c="'+c+'" style="background:'+c+'" title="'+c.toUpperCase()+'"></button>').join('');
+  $('palGrid').addEventListener('click',e=>{
+    const b=e.target.closest('.sw');if(!b)return;
+    setColorLive(b.dataset.c);addRecent(b.dataset.c);if(S.selection.length)pushHistory('color');refresh();snd.tick();
+  });
+}
+function renderRecent(){
+  $('palRecent').innerHTML=S.recent.map(c=>'<button class="sw" data-c="'+c+'" style="background:'+c+'" title="'+c.toUpperCase()+'"></button>').join('');
+  updateColorUI();
+}
+$('palRecent').addEventListener('click',e=>{
+  const b=e.target.closest('.sw');if(!b)return;
+  setColorLive(b.dataset.c);if(S.selection.length)pushHistory('color');refresh();snd.tick();
+});
+function setMode(m){
+  S.boxMode=m;let touched=false;
+  for(const s of selShapes())if(s.type==='box'){s.mode=m;touched=true;}
+  if(touched)pushHistory('mode');
+  refresh();snd.tick();
+}
+$('mFill').addEventListener('click',()=>setMode(0));
+$('mOutline').addEventListener('click',()=>setMode(1));
+function setZ(v){
+  S.z=clamp(Math.round(v)||0,-99999,99999);let touched=false;
+  for(const s of selShapes())if(s.type!=='box'){s.z=S.z;touched=true;}
+  if(touched)pushHistory('z');
+  refresh();
+}
+$('zDec').addEventListener('click',()=>{setZ(S.z-1);snd.tick();});
+$('zInc').addEventListener('click',()=>{setZ(S.z+1);snd.tick();});
+$('inZ').addEventListener('change',e=>setZ(parseInt(e.target.value,10)));
+function bindCoord(inp,fn){
+  inp.addEventListener('change',()=>{
+    const sel=selShapes();if(sel.length!==1)return;
+    const v=parseInt(inp.value,10);if(!Number.isFinite(v))return updateProps();
+    fn(sel[0],clamp(v,-9999,9999));pushHistory('coord');refresh();
+  });
+}
+bindCoord($('inX'),(s,v)=>{if(s.type==='line')s.x1=v;else s.x=v;});
+bindCoord($('inY'),(s,v)=>{if(s.type==='line')s.y1=v;else s.y=v;});
+bindCoord($('inX2'),(s,v)=>{s.x2=v;});
+bindCoord($('inY2'),(s,v)=>{s.y2=v;});
+bindCoord($('inW'),(s,v)=>{s.w=Math.max(1,v);});
+bindCoord($('inH'),(s,v)=>{s.h=Math.max(1,v);});
+$('btnDup').addEventListener('click',duplicateSelection);
+$('btnDelSel').addEventListener('click',deleteSelection);
+function setVal(inp,v){if(document.activeElement!==inp)inp.value=v;}
+function updateProps(){
+  const sel=selShapes(),one=sel.length===1?sel[0]:null;
+  $('propChip').textContent=sel.length===0?t('prop.new'):one?(t('type.'+one.type)+' #'+one.id).toUpperCase():t('prop.sel',{n:sel.length});
+  $('rowCoords').style.display=one?'grid':'none';
+  if(one){
+    const line=one.type==='line',box=one.type==='box';
+    $('lblX').textContent=line?t('lbl.x1'):t('lbl.x');$('lblY').textContent=line?t('lbl.y1'):t('lbl.y');
+    $('cX2').style.display=line?'flex':'none';$('cY2').style.display=line?'flex':'none';
+    $('cW').style.display=box?'flex':'none';$('cH').style.display=box?'flex':'none';
+    setVal($('inX'),line?one.x1:one.x);setVal($('inY'),line?one.y1:one.y);
+    if(line){setVal($('inX2'),one.x2);setVal($('inY2'),one.y2);}
+    if(box){setVal($('inW'),one.w);setVal($('inH'),one.h);}
+  }
+  $('rowMode').style.display=(sel.length===0||sel.some(s=>s.type==='box'))?'flex':'none';
+  const mode=one&&one.type==='box'?one.mode:S.boxMode;
+  $('mFill').classList.toggle('on',mode===0);$('mOutline').classList.toggle('on',mode===1);
+  $('rowZ').style.display=(sel.length===0||sel.some(s=>s.type!=='box'))?'flex':'none';
+  setVal($('inZ'),one&&one.type!=='box'?one.z:S.z);
+  $('propActions').style.display=sel.length?'flex':'none';
+  $('propHint').textContent=sel.length===0?t('hint.none'):one?t('hint.one'):t('hint.multi');
+  updateColorUI();
+}
+
+/* ═ objects ═ */
+const objList=$('objList');
+function coordStr(s){
+  if(s.type==='dot')return s.x+','+s.y+' · z'+s.z;
+  if(s.type==='line')return '('+s.x1+','+s.y1+')→('+s.x2+','+s.y2+')';
+  return s.x+','+s.y+' · '+s.w+'×'+s.h+' · '+(s.mode?t('coord.outline'):t('coord.fill'));
+}
+function renderList(){
+  const st=objList.scrollTop;
+  const counts={all:S.shapes.length,dot:0,line:0,box:0};
+  for(const s of S.shapes)counts[s.type]++;
+  document.querySelectorAll('.fchip').forEach(ch=>{const f=ch.dataset.f;ch.classList.toggle('on',S.filter===f);ch.querySelector('b').textContent=counts[f];});
+  $('objCount').textContent=t('obj.count',{n:S.shapes.length});
+  const bulk=$('btnBulk');bulk.classList.toggle('show',S.selection.length>0);bulk.textContent=t('btn.bulk',{n:S.selection.length});
+  const vis=S.shapes.filter(s=>S.filter==='all'||s.type===S.filter);
+  objList.innerHTML=vis.map(s=>{
+    const sel=S.selection.includes(s.id);
+    return '<div class="obj'+(sel?' sel':'')+(s.hidden?' off':'')+'" draggable="true" data-id="'+s.id+'">'
+      +'<span class="grip">'+ic('grip')+'</span>'
+      +'<span class="ochip" style="background:'+s.color+'">'+ic(s.type)+'</span>'
+      +'<span class="ometa"><b>'+esc(t('type.'+s.type))+' #'+s.id+'</b><small>'+esc(coordStr(s))+'</small></span>'
+      +'<span class="omove"><button data-act="up" title="'+esc(t('tt.up'))+'">'+ic('chevu')+'</button><button data-act="down" title="'+esc(t('tt.down'))+'">'+ic('chevd')+'</button></span>'
+      +'<button class="oeye" data-act="eye" title="'+esc(t(s.hidden?'tt.eye.show':'tt.eye.hide'))+'">'+ic(s.hidden?'eyeoff':'eye')+'</button>'
+      +'<button class="odel" data-act="del" title="'+esc(t('tt.del'))+'">'+ic('x')+'</button></div>';
+  }).join('');
+  const empty=$('objEmpty');
+  empty.classList.toggle('show',vis.length===0);
+  empty.innerHTML=ic('box')+(S.shapes.length===0?t('obj.empty1'):t('obj.empty2'));
+  objList.scrollTop=st;
+}
+objList.addEventListener('click',e=>{
+  const row=e.target.closest('.obj');if(!row)return;
+  const id=+row.dataset.id,btn=e.target.closest('[data-act]');
+  const idx=S.shapes.findIndex(s=>s.id===id);if(idx<0)return;
+  if(btn){
+    const act=btn.dataset.act;
+    if(act==='eye'){S.shapes[idx].hidden=!S.shapes[idx].hidden;pushHistory();refresh();snd.tick();}
+    else if(act==='del'){
+      const removed=removeShapes([id]);pushHistory();refresh();snd.erase();
+      toast(t('toast.deletedOne',{type:t('type.'+removed[0].shape.type),id}),'warn',{label:t('act.undo'),fn:()=>restoreRemoved(removed)});
+    }
+    else if(act==='up'&&idx>0){[S.shapes[idx-1],S.shapes[idx]]=[S.shapes[idx],S.shapes[idx-1]];pushHistory();refresh();snd.tick();}
+    else if(act==='down'&&idx<S.shapes.length-1){[S.shapes[idx+1],S.shapes[idx]]=[S.shapes[idx],S.shapes[idx+1]];pushHistory();refresh();snd.tick();}
+    return;
+  }
+  if(e.ctrlKey||e.metaKey)setSelection(S.selection.includes(id)?S.selection.filter(i=>i!==id):[...S.selection,id],true);
+  else if(e.shiftKey&&anchorId!=null){
+    const vis=S.shapes.filter(s=>S.filter==='all'||s.type===S.filter).map(s=>s.id);
+    const a=vis.indexOf(anchorId),b=vis.indexOf(id);
+    if(a>=0&&b>=0)setSelection(vis.slice(Math.min(a,b),Math.max(a,b)+1),true);else setSelection([id],true);
+  }else{anchorId=id;setSelection([id],true);}
+});
+objList.addEventListener('mouseover',e=>{const r=e.target.closest('.obj');const nid=r?+r.dataset.id:null;if(nid!==hoverSid){hoverSid=nid;markDirty();}});
+objList.addEventListener('mouseleave',()=>{hoverSid=null;markDirty();});
+document.querySelectorAll('.fchip').forEach(ch=>ch.addEventListener('click',()=>{S.filter=ch.dataset.f;renderList();snd.tick();}));
+$('btnBulk').addEventListener('click',deleteSelection);
+let dragId=null;
+objList.addEventListener('dragstart',e=>{
+  const row=e.target.closest('.obj');if(!row)return;
+  dragId=+row.dataset.id;row.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragId));
+});
+objList.addEventListener('dragover',e=>{
+  if(dragId==null)return;e.preventDefault();e.dataTransfer.dropEffect='move';
+  objList.querySelectorAll('.drop-before,.drop-after').forEach(r=>r.classList.remove('drop-before','drop-after'));
+  const row=e.target.closest('.obj');
+  if(row&&+row.dataset.id!==dragId){
+    const r=row.getBoundingClientRect();
+    row.classList.add(e.clientY<r.top+r.height/2?'drop-before':'drop-after');
+    objList.classList.remove('drop-end');
+  }else objList.classList.add('drop-end');
+});
+objList.addEventListener('drop',e=>{
+  if(dragId==null)return;e.preventDefault();
+  const row=e.target.closest('.obj');
+  const from=S.shapes.findIndex(s=>s.id===dragId);if(from<0)return cleanupDnd();
+  const[moved]=S.shapes.splice(from,1);
+  if(row&&+row.dataset.id!==dragId){
+    const ti=S.shapes.findIndex(s=>s.id===+row.dataset.id);
+    const r=row.getBoundingClientRect();
+    S.shapes.splice(ti+(e.clientY<r.top+r.height/2?0:1),0,moved);
+  }else S.shapes.push(moved);
+  pushHistory();refresh();snd.tick();cleanupDnd();
+});
+objList.addEventListener('dragend',cleanupDnd);
+function cleanupDnd(){
+  dragId=null;objList.classList.remove('drop-end');
+  objList.querySelectorAll('.dragging,.drop-before,.drop-after').forEach(r=>r.classList.remove('dragging','drop-before','drop-after'));
+}
+
+/* ═ color formats & palette map ═ */
+function cx(fmt,hex){
+  const[r,g,b]=hexRgb(hex);
+  if(fmt==='hex')return '0x'+hex.slice(1).toUpperCase();
+  if(fmt==='dec')return String(r*65536+g*256+b);
+  if(fmt==='expr')return '('+r+'*65536 + '+g+'*256 + '+b+')';
+  if(fmt==='idx')return String(palIdx(hex));
+  return 'rgbcolor('+r+', '+g+', '+b+')';
+}
+function colorExpr(hex){return cx(S.code.colorFmt,hex);}
+function palIdx(hex){const v=S.palMap[hex];return Number.isFinite(v)?clamp(v|0,0,255):0;}
+function usedColors(){
+  const out=[];
+  for(const s of S.shapes)if(!out.includes(s.color))out.push(s.color);
+  if(!out.includes(S.color))out.push(S.color);
+  return out;
+}
+function syncPalMap(){
+  const used=usedColors(),taken=new Set(Object.values(S.palMap));
+  let next=1;
+  for(const c of used){
+    if(!Number.isFinite(S.palMap[c])){
+      while(taken.has(next)&&next<255)next++;
+      S.palMap[c]=next;taken.add(next);
+    }
+  }
+  return used;
+}
+function renderPalMap(){
+  const used=syncPalMap();
+  $('palMapWrap').classList.toggle('show',S.code.colorFmt==='idx');
+  if(S.code.colorFmt!=='idx')return;
+  const sig=used.join(',');
+  if(sig!==palSig){
+    palSig=sig;
+    $('palMap').innerHTML=used.map(c=>'<div class="pmrow"><span class="sw2" style="background:'+c+'"></span><code>'+c.toUpperCase()+'</code>'
+      +'<input type="number" min="0" max="255" step="1" data-c="'+c+'" value="'+palIdx(c)+'"></div>').join('');
+  }else{
+    $('palMap').querySelectorAll('input[data-c]').forEach(inp=>{if(document.activeElement!==inp)inp.value=palIdx(inp.dataset.c);});
+  }
+}
+$('palMap').addEventListener('change',e=>{
+  const inp=e.target.closest('input[data-c]');if(!inp)return;
+  S.palMap[inp.dataset.c]=clamp(parseInt(inp.value,10)||0,0,255);
+  inp.value=S.palMap[inp.dataset.c];
+  renderCode();updateColorUI();persistSoon();snd.tick();
+});
+$('btnPalAuto').addEventListener('click',()=>{
+  for(const c of usedColors())delete S.palMap[c];
+  palSig='';renderPalMap();renderCode();updateColorUI();persistSoon();
+  toast(t('toast.palAuto'),'info');snd.tick();
+});
+$('btnPal256').addEventListener('click',()=>{openModal($('diagModal'));setTimeout(()=>$('pal256Sec').scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'}),60);});
+
+/* ═ code generation ═ */
+function fnName(){return /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(S.code.fn)?S.code.fn:'main';}
+function cFileName(){return (S.code.wrap&&fnName()==='main')?'update.c':fnName()+'.c';}
+function boxArgs(c,mode){return S.code.boxOrder==='mc'?(mode+', '+c):(c+', '+mode);}
+function dotCall(s,c){return S.code.useZ?('drawdot('+s.x+', '+s.y+', '+s.z+', '+c+');'):('drawdot('+s.x+', '+s.y+', '+c+');');}
+function lineCall(s,c){
+  return S.code.useZ
+    ?('drawline('+s.x1+', '+s.y1+', '+s.z+', '+s.x2+', '+s.y2+', '+s.z+', '+c+');')
+    :('drawline('+s.x1+', '+s.y1+', '+s.x2+', '+s.y2+', '+c+');');
+}
+function callCount(){
+  let n=0;
+  for(const s of S.shapes){
+    if(s.hidden)continue;
+    n+=(s.type==='box'&&s.mode===1&&S.code.compat)?(s.h>1?2:1)+(s.h>2?(s.w>1?2:1):0):1;
+  }
+  return n;
+}
+function genCode(){
+  syncPalMap();
+  const rows=[],cmap=new Map(),cvars=[];
+  const cv=hex=>{
+    const expr=colorExpr(hex);
+    if(!S.code.cache)return expr;
+    if(!cmap.has(hex)){const n='c'+cmap.size;cmap.set(hex,n);cvars.push({t:'int '+n+' = '+expr+';'+(S.code.com?' // '+hex.toUpperCase():'')});}
+    return cmap.get(hex);
+  };
+  const body=[];
+  for(const s of S.shapes){
+    const c=cv(s.color);let lines=[];
+    if(s.type==='dot')lines.push({t:dotCall(s,c),sid:s.id});
+    else if(s.type==='line')lines.push({t:lineCall(s,c),sid:s.id});
+    else if(s.mode===0||!S.code.compat)lines.push({t:'drawbox('+s.x+', '+s.y+', '+s.w+', '+s.h+', '+boxArgs(c,s.mode)+');',sid:s.id});
+    else{
+      lines.push({t:'drawbox('+s.x+', '+s.y+', '+s.w+', 1, '+boxArgs(c,0)+');',sid:s.id});
+      if(s.h>1)lines.push({t:'drawbox('+s.x+', '+(s.y+s.h-1)+', '+s.w+', 1, '+boxArgs(c,0)+');',sid:s.id});
+      if(s.h>2){
+        lines.push({t:'drawbox('+s.x+', '+(s.y+1)+', 1, '+(s.h-2)+', '+boxArgs(c,0)+');',sid:s.id});
+        if(s.w>1)lines.push({t:'drawbox('+(s.x+s.w-1)+', '+(s.y+1)+', 1, '+(s.h-2)+', '+boxArgs(c,0)+');',sid:s.id});
+      }
+    }
+    lines.forEach((l,i)=>{
+      if(S.code.com&&i===0){
+        const tag=s.type==='box'?(s.mode===1?(S.code.compat?'outline x4':'outline'):'fill'):s.type;
+        l.t+=' // '+tag+' #'+s.id+(S.code.colorFmt==='idx'?' idx'+palIdx(s.color)+' '+s.color.toUpperCase():'');
+      }
+      if(s.hidden)l.t='// '+l.t+' [hidden]';
+      body.push(l);
+    });
+  }
+  if(S.code.com){
+    rows.push({t:'// --- OpenBOR Draw Studio · by MKLIUKANG1 ---'});
+    rows.push({t:t('gen.head2',{w:W,h:H,n:S.shapes.length,c:callCount()})});
+    rows.push({t:t('gen.head3',{fmt:fmtLabel(S.code.colorFmt),order:t(S.code.boxOrder==='mc'?'gen.orderMC':'gen.orderCM'),z:t(S.code.useZ?'gen.zYes':'gen.zNo')})});
+    rows.push({t:t('gen.head4')});
+    rows.push({t:''});
+  }
+  const wrap=S.code.wrap,ind=wrap?'    ':'';
+  if(wrap)rows.push({t:'void '+fnName()+'()'},{t:'{'});
+  for(const v of cvars)rows.push({t:ind+v.t});
+  if(cvars.length&&body.length)rows.push({t:''});
+  if(!body.length)rows.push({t:ind+t('gen.empty')});
+  for(const l of body)rows.push({t:ind+l.t,sid:l.sid});
+  if(wrap)rows.push({t:'}'});
+  return rows;
+}
+const HL_RX=/(\/\/.*$)|("[^"]*")|\b(void|int)\b|\b(drawbox|drawline|drawdot|rgbcolor)\b|(0[xX][0-9a-fA-F]{6})|\b(\d+)\b/g;
+function hl(line){
+  let out='',last=0,m;HL_RX.lastIndex=0;
+  while((m=HL_RX.exec(line))){
+    out+=esc(line.slice(last,m.index));
+    const cls=m[1]?'tk-c':m[2]?'tk-s':m[3]?'tk-k':m[4]?'tk-f':'tk-n';
+    out+='<span class="'+cls+'">'+esc(m[0])+'</span>';
+    last=m.index+m[0].length;
+  }
+  return out+esc(line.slice(last));
+}
+function renderCode(scrollToSel){
+  const rows=genCode();
+  lastPlain=rows.map(r=>r.t);
+  const selSet=new Set(S.selection),sc=$('codeScroll'),st=sc.scrollTop,sl=sc.scrollLeft;
+  $('codeBody').innerHTML=rows.map((r,i)=>{
+    const sid=r.sid!=null?r.sid:'';
+    const cls='cl'+(sid!==''&&selSet.has(sid)?' sel':'')+(sid!==''&&sid===flashSid?' flash':'');
+    return '<div class="'+cls+'" data-sid="'+sid+'"><span class="ln">'+(i+1)+'</span><span class="lc">'+hl(r.t)+'</span></div>';
+  }).join('');
+  flashSid=null;sc.scrollTop=st;sc.scrollLeft=sl;
+  if(scrollToSel&&S.selection.length){const el=$('codeBody').querySelector('.cl.sel');if(el)el.scrollIntoView({block:'nearest'});}
+  const bytes=new Blob([lastPlain.join('\n')]).size;
+  $('codeStats').textContent=t('code.stats',{lines:rows.length,calls:callCount(),size:bytes<1024?t('size.b',{n:bytes}):t('size.kb',{n:(bytes/1024).toFixed(1)})});
+  $('fmtChip').textContent=fmtLabel(S.code.colorFmt)+(S.code.boxOrder==='mc'?' · box↔':'');
+}
+$('codeBody').addEventListener('click',e=>{
+  const row=e.target.closest('.cl');if(!row||row.dataset.sid==='')return;
+  const id=+row.dataset.sid;
+  if(e.ctrlKey||e.metaKey)setSelection(S.selection.includes(id)?S.selection.filter(i=>i!==id):[...S.selection,id]);
+  else{anchorId=id;setSelection([id]);}
+  const lr=objList.querySelector('.obj[data-id="'+id+'"]');if(lr)lr.scrollIntoView({block:'nearest'});
+});
+$('codeBody').addEventListener('mouseover',e=>{
+  const row=e.target.closest('.cl');const nid=row&&row.dataset.sid!==''?+row.dataset.sid:null;
+  if(nid!==hoverSid){hoverSid=nid;markDirty();}
+});
+$('codeBody').addEventListener('mouseleave',()=>{hoverSid=null;markDirty();});
+$('optWrap').addEventListener('change',e=>{S.code.wrap=e.target.checked;$('inFn').disabled=!e.target.checked;renderCode();persistSoon();snd.tick();});
+$('optCache').addEventListener('change',e=>{S.code.cache=e.target.checked;renderCode();persistSoon();snd.tick();});
+$('optCom').addEventListener('change',e=>{S.code.com=e.target.checked;renderCode();persistSoon();snd.tick();});
+$('optCompat').addEventListener('change',e=>{S.code.compat=e.target.checked;renderCode();updateStats();persistSoon();snd.tick();});
+$('optZ').addEventListener('change',e=>{
+  S.code.useZ=e.target.checked;
+  $('zSig').textContent=e.target.checked?'drawdot(x,y,z,c) · drawline(…z…)':'drawdot(x,y,c) · drawline(x1,y1,x2,y2,c)';
+  renderCode();persistSoon();snd.tick();
+});
+$('selFmt').addEventListener('change',e=>{
+  S.code.colorFmt=e.target.value;
+  syncCompatUI();renderPalMap();renderCode();updateColorUI();renderProbe();persistSoon();snd.tick();
+});
+$('selBoxOrder').addEventListener('change',e=>{S.code.boxOrder=e.target.value;renderCode();renderProbe();persistSoon();snd.tick();});
+$('inFn').addEventListener('input',e=>{
+  S.code.fn=e.target.value.trim();
+  e.target.classList.toggle('bad',!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(S.code.fn));
+  renderCode();persistSoon();
+});
+async function copyText(tx){
+  try{await navigator.clipboard.writeText(tx);return true;}
+  catch(e){
+    try{
+      const ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;opacity:0';
+      document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;
+    }catch(e2){return false;}
+  }
+}
+async function copyScript(){
+  if(await copyText(lastPlain.join('\n'))){toast(t('toast.copied'),'ok');snd.copy();}
+  else{toast(t('toast.copyFail'),'bad');snd.bad();}
+}
+$('btnCopy').addEventListener('click',copyScript);
+function dl(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+const dlText=(tx,n)=>dl(new Blob([tx],{type:'text/plain;charset=utf-8'}),n);
+$('btnDlC').addEventListener('click',()=>{const n=cFileName();dlText(lastPlain.join('\n'),n);toast(t('toast.fileSaved',{name:n}),'ok');snd.save();});
+
+function updateStats(){
+  $('statMain').textContent=t('stat.main',{shapes:S.shapes.length,calls:callCount(),w:W,h:H,z:Z})+(S.selection.length?t('stat.sel',{n:S.selection.length}):'');
+  $('chipWarn').classList.toggle('show',callCount()>400);
+}
+
+/* ═ diagnostics ═ */
+const PROBE_ROWS=[
+ {fmt:'rgb', order:'cm', z:true,  key:'probe.r1'},
+ {fmt:'hex', order:'cm', z:true,  key:'probe.r2'},
+ {fmt:'dec', order:'cm', z:true,  key:'probe.r3'},
+ {fmt:'expr',order:'cm', z:true,  key:'probe.r4'},
+ {fmt:'rgb', order:'mc', z:true,  key:'probe.r5'},
+ {fmt:'hex', order:'mc', z:true,  key:'probe.r6'},
+ {fmt:'hex', order:'cm', z:false, key:'probe.r7'}
+];
+function probeScript(){
+  const L=[t('probe.head1'),t('probe.head2'),t('probe.head3'),t('probe.head4'),'','void main()','{'];
+  PROBE_ROWS.forEach((row,i)=>{
+    const y=10+i*22,R=cx(row.fmt,'#ff0000'),G=cx(row.fmt,'#00ff00');
+    L.push('    '+t('probe.row',{n:i+1,label:t(row.key)}));
+    const box=(x,c)=>row.order==='mc'
+      ?'    drawbox('+x+', '+y+', 34, 12, 0, '+c+');'
+      :'    drawbox('+x+', '+y+', 34, 12, '+c+', 0);';
+    L.push(box(10,R),box(48,G));
+    const line=(yy,c)=>row.z
+      ?'    drawline(90, '+yy+', 0, 150, '+yy+', 0, '+c+');'
+      :'    drawline(90, '+yy+', 150, '+yy+', '+c+');';
+    L.push(line(y+3,R),line(y+9,G));
+    const dot=(x,yy,c)=>row.z?'    drawdot('+x+', '+yy+', 0, '+c+');':'    drawdot('+x+', '+yy+', '+c+');';
+    [158,162].forEach(x=>L.push(dot(x,y+3,R)));
+    [158,162].forEach(x=>L.push(dot(x,y+9,G)));
+    L.push('');
+  });
+  L.push('}');
+  return L.join('\n');
+}
+function paletteScript(){
+  return [t('pal.head1'),t('pal.head2'),t('pal.head3'),'','void main()','{','    int i;','    int x;','    int y;',
+    '    for(i = 0; i < 256; i = i + 1)','    {',
+    '        x = 8 + (i - (i / 16) * 16) * 18;',
+    '        y = 8 + (i / 16) * 12;',
+    '        drawbox(x, y, 16, 10, i, 0);',
+    '    }','}'].join('\n');
+}
+function renderProbe(){
+  const tb=$('probeTable').querySelector('tbody');
+  tb.innerHTML=PROBE_ROWS.map((r,i)=>{
+    const active=S.code.colorFmt===r.fmt&&S.code.boxOrder===r.order&&S.code.useZ===r.z;
+    return '<tr class="'+(active?'active':'')+'"><td class="rn">'+(i+1)+'</td><td>'+esc(t(r.key))+'</td>'
+      +'<td style="text-align:right"><button class="apply" data-row="'+i+'">'+esc(t(active?'probe.applied':'probe.apply'))+'</button></td></tr>';
+  }).join('');
+  $('probeCode').innerHTML=probeScript().split('\n').map(l=>hl(l)).join('\n');
+  $('palCode').innerHTML=paletteScript().split('\n').map(l=>hl(l)).join('\n');
+}
+$('probeTable').addEventListener('click',e=>{
+  const b=e.target.closest('.apply');if(!b)return;
+  const r=PROBE_ROWS[+b.dataset.row];
+  S.code.colorFmt=r.fmt;S.code.boxOrder=r.order;S.code.useZ=r.z;
+  syncCompatUI();renderPalMap();renderCode();updateColorUI();renderProbe();persistSoon();
+  closeModal($('diagModal'));
+  toast(t('toast.rowApplied',{n:+b.dataset.row+1}),'ok');snd.copy();
+});
+$('btnCopyProbe').addEventListener('click',async()=>{
+  if(await copyText(probeScript())){toast(t('toast.probeCopied'),'ok');snd.copy();}else{toast(t('toast.copyFail'),'bad');snd.bad();}
+});
+$('btnDlProbe').addEventListener('click',()=>{dlText(probeScript(),'color_test.c');toast(t('toast.probeSaved'),'ok');snd.save();});
+$('btnCopyPal').addEventListener('click',async()=>{
+  if(await copyText(paletteScript())){toast(t('toast.palCopied'),'ok');snd.copy();}else{toast(t('toast.copyFail'),'bad');snd.bad();}
+});
+$('btnDlPal').addEventListener('click',()=>{dlText(paletteScript(),'palette_test.c');toast(t('toast.palSaved'),'ok');snd.save();});
+$('btnUseIdx').addEventListener('click',()=>{
+  S.code.colorFmt='idx';syncCompatUI();renderPalMap();renderCode();updateColorUI();renderProbe();persistSoon();
+  closeModal($('diagModal'));toast(t('toast.idxOn'),'info');snd.tick();
+});
+function openDiag(){renderProbe();openModal($('diagModal'));}
+$('btnDiag').addEventListener('click',openDiag);
+$('btnDiagTop').addEventListener('click',openDiag);
+
+/* ═ canvas settings ═ */
+function syncSettingsUI(){
+  const st=S.settings,preset=st.w+'x'+st.h,sel=$('selRes');
+  sel.value=[...sel.options].some(o=>o.value===preset)?preset:'custom';
+  $('rowCustom').classList.toggle('show',sel.value==='custom');
+  $('inCW').value=st.w;$('inCH').value=st.h;
+  $('selBg').value=st.bg;$('selStep').value=String(st.gridStep);
+  canvasBox.dataset.bg=st.bg;canvasBox.classList.toggle('crt',st.crt);
+  for(const[id,on]of[['btnGrid',st.grid],['btnSnap',st.snap],['btnCrt',st.crt]]){$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on);}
+}
+function syncCompatUI(){
+  $('selFmt').value=S.code.colorFmt;
+  $('selBoxOrder').value=S.code.boxOrder;
+  $('optZ').checked=S.code.useZ;
+  $('optCompat').checked=S.code.compat;
+  $('zSig').textContent=S.code.useZ?'drawdot(x,y,z,c) · drawline(…z…)':'drawdot(x,y,c) · drawline(x1,y1,x2,y2,c)';
+  $('fmtNote').innerHTML=t(S.code.colorFmt==='idx'?'compat.noteIdx':'compat.note');
+}
+$('selRes').addEventListener('change',e=>{
+  if(e.target.value==='custom'){$('rowCustom').classList.add('show');return;}
+  $('rowCustom').classList.remove('show');
+  const[w,h]=e.target.value.split('x').map(Number);
+  S.settings.w=w;S.settings.h=h;applyResolution();refresh();snd.tick();
+});
+function customRes(){
+  S.settings.w=clamp(parseInt($('inCW').value,10)||320,16,1920);
+  S.settings.h=clamp(parseInt($('inCH').value,10)||240,16,1920);
+  $('inCW').value=S.settings.w;$('inCH').value=S.settings.h;applyResolution();refresh();
+}
+$('inCW').addEventListener('change',customRes);$('inCH').addEventListener('change',customRes);
+$('selBg').addEventListener('change',e=>{S.settings.bg=e.target.value;canvasBox.dataset.bg=e.target.value;persistSoon();snd.tick();});
+$('selStep').addEventListener('change',e=>{S.settings.gridStep=+e.target.value;markDirty();persistSoon();snd.tick();});
+$('btnGrid').addEventListener('click',()=>{
+  S.settings.grid=!S.settings.grid;
+  if(S.settings.grid&&Z<4)setZoom('man',4);
+  syncSettingsUI();markDirty();persistSoon();snd.tick();
+});
+$('btnSnap').addEventListener('click',()=>{S.settings.snap=!S.settings.snap;syncSettingsUI();persistSoon();snd.tick();});
+$('btnCrt').addEventListener('click',()=>{S.settings.crt=!S.settings.crt;syncSettingsUI();persistSoon();snd.tick();});
+$('btnResetCfg').addEventListener('click',()=>{S.settings=defSettings();syncSettingsUI();applyResolution();refresh();toast(t('toast.cfgReset'),'info');snd.tick();});
+$('btnZoomIn').addEventListener('click',()=>zoomStep(1));
+$('btnZoomOut').addEventListener('click',()=>zoomStep(-1));
+$('btnFit').addEventListener('click',()=>setZoom('fit'));
+$('selZoom').addEventListener('change',e=>{e.target.value==='fit'?setZoom('fit'):setZoom('man',+e.target.value);});
+$('btnPng').addEventListener('click',()=>{
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  if(S.settings.bg==='dark'){x.fillStyle='#05070f';x.fillRect(0,0,W,H);}
+  renderBuffer(null);x.drawImage(buffer,0,0);
+  c.toBlob(b=>{if(b){dl(b,'openbor_draw_'+W+'x'+H+'.png');toast(t('toast.pngSaved'),'ok');snd.save();}},'image/png');
+});
+
+/* ═ header ═ */
+$('btnUndo').addEventListener('click',undo);
+$('btnRedo').addEventListener('click',redo);
+$('btnNew').addEventListener('click',()=>{
+  if(!S.shapes.length){toast(t('toast.alreadyEmpty'),'info');return;}
+  S.shapes=[];S.selection=[];pushHistory();refresh();snd.erase();
+  toast(t('toast.cleared'),'warn',{label:t('act.undo'),fn:undo});
+});
+function exportJSON(){
+  const data={app:'openbor-draw-studio',version:1,by:'MKLIUKANG1',settings:S.settings,shapes:S.shapes,nextId:S.nextId,code:S.code,palMap:S.palMap,color:S.color,boxMode:S.boxMode,z:S.z};
+  dl(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'openbor_draw_project.json');
+  toast(t('toast.projSaved'),'ok');snd.save();
+}
+$('btnExport').addEventListener('click',exportJSON);
+$('btnImport').addEventListener('click',()=>$('fileImport').click());
+$('fileImport').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      if(!Array.isArray(d.shapes))throw 0;
+      S.shapes=d.shapes.map(sanitizeShape).filter(Boolean);
+      S.nextId=S.shapes.reduce((m,s)=>Math.max(m,s.id+1),1);
+      if(d.settings){S.settings=Object.assign(defSettings(),d.settings);S.settings.w=clamp(Math.round(S.settings.w)||320,16,1920);S.settings.h=clamp(Math.round(S.settings.h)||240,16,1920);}
+      if(d.code)S.code=Object.assign(defCode(),d.code);
+      if(d.palMap&&typeof d.palMap==='object'){S.palMap={};for(const k in d.palMap)if(/^#[0-9a-f]{6}$/i.test(k))S.palMap[k.toLowerCase()]=clamp(Math.round(+d.palMap[k])||0,0,255);}
+      S.selection=[];palSig='';
+      syncSettingsUI();syncCompatUI();syncCodeUI();applyResolution();
+      pushHistory();refresh();toast(t('toast.projLoaded',{n:S.shapes.length}),'ok');snd.save();
+    }catch(err){toast(t('toast.projFail'),'bad');snd.bad();}
+  };
+  rd.readAsText(f);
+});
+$('btnRandom').addEventListener('click',()=>{
+  const n=8+Math.floor(Math.random()*7),ids=[];
+  for(let i=0;i<n;i++){
+    const c=PAL[Math.floor(Math.random()*PAL.length)],tp=['dot','line','box'][Math.floor(Math.random()*3)];
+    const s={id:S.nextId++,hidden:false,color:c};
+    if(tp==='dot'){s.type='dot';s.x=Math.floor(Math.random()*W);s.y=Math.floor(Math.random()*H);s.z=S.z;}
+    else if(tp==='line'){s.type='line';s.x1=Math.floor(Math.random()*W);s.y1=Math.floor(Math.random()*H);s.x2=Math.floor(Math.random()*W);s.y2=Math.floor(Math.random()*H);s.z=S.z;}
+    else{s.type='box';s.w=4+Math.floor(Math.random()*Math.min(64,W-1));s.h=4+Math.floor(Math.random()*Math.min(48,H-1));
+      s.x=Math.floor(Math.random()*(W-s.w));s.y=Math.floor(Math.random()*(H-s.h));s.mode=Math.random()<0.4?1:0;}
+    S.shapes.push(s);ids.push(s.id);
+  }
+  S.selection=ids;flashSid=ids[ids.length-1];
+  pushHistory();refresh({scroll:true});snd.rand();toast(t('toast.randomN',{n}),'info');
+});
+function syncSoundUI(){
+  const b=$('btnSound');
+  b.innerHTML=ic(S.sound?'vol':'volx');b.classList.toggle('on',S.sound);
+  b.setAttribute('aria-pressed',S.sound);b.title=t(S.sound?'tt.soundOn':'tt.soundOff');
+}
+$('btnSound').addEventListener('click',()=>{S.sound=!S.sound;syncSoundUI();persistSoon();if(S.sound)snd.tick();});
+$('selLang').addEventListener('change',e=>{S.lang=LANGS.includes(e.target.value)?e.target.value:'en';applyLang();snd.tick();});
+
+/* ═ modals ═ */
+let lastFocus=null;
+function openModal(el){lastFocus=document.activeElement;el.classList.add('open');el.setAttribute('aria-hidden','false');const b=el.querySelector('.dlg-h .ibtn');if(b)b.focus();}
+function closeModal(el){el.classList.remove('open');el.setAttribute('aria-hidden','true');if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+function anyModal(){return document.querySelector('.modal.open');}
+for(const m of document.querySelectorAll('.modal')){
+  m.addEventListener('click',e=>{if(e.target===m)closeModal(m);});
+  m.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const f=[...m.querySelectorAll('button,input,select,[href]')].filter(el=>!el.disabled&&el.offsetParent!==null);
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  });
+}
+$('btnHelp').addEventListener('click',()=>openModal($('helpModal')));
+$('btnCloseHelp').addEventListener('click',()=>closeModal($('helpModal')));
+$('btnCloseDiag').addEventListener('click',()=>closeModal($('diagModal')));
+$('btnDemo').addEventListener('click',()=>{
+  const s=seed();S.shapes=s.shapes;S.nextId=s.nextId;S.selection=[];
+  pushHistory();refresh();closeModal($('helpModal'));
+  toast(t('toast.demo'),'ok');snd.rand();
+});
+function renderHelpCode(){
+  const fn=[t('help.cmt.withZ'),'drawdot(x, y, z, COLOR);','drawline(x1, y1, z, x2, y2, z, COLOR);',
+    t('help.cmt.noZ'),'drawdot(x, y, COLOR);','drawline(x1, y1, x2, y2, COLOR);',
+    t('help.cmt.boxOrder'),'drawbox(x, y, w, h, COLOR, mode);','drawbox(x, y, w, h, mode, COLOR);',t('help.cmt.mode')];
+  $('helpFnCode').innerHTML=fn.map(l=>hl(l)).join('\n');
+  const ins=[t('help.cmt.auto'),'void main()','{','    drawbox(58, 10, 124, 12, rgbcolor(7, 10, 24), 0);','    '+t('help.cmt.rest'),'}','',t('help.cmt.have'),'draw_hud();'];
+  $('helpInsertCode').innerHTML=ins.map(l=>hl(l)).join('\n');
+}
+
+/* ═ keyboard ═ */
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toUpperCase();
+  const inField=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||e.target.isContentEditable;
+  if(e.key==='Escape'){
+    const m=anyModal();if(m){closeModal(m);return;}
+    if(inField){e.target.blur();return;}
+    if(drag){endDrag({pointerId:-1},true);return;}
+    if(S.selection.length)setSelection([]);
+    return;
+  }
+  if(anyModal())return;
+  if(inField)return;
+  const c=e.code,mod=e.ctrlKey||e.metaKey;
+  if(c==='Space'){spaceDown=true;e.preventDefault();return;}
+  if(c==='ShiftLeft'||c==='ShiftRight'){shiftDown=true;if(drag&&drag.kind==='create'){const p=hover||{x:drag.sx,y:drag.sy};drag.preview=buildPreview(drag,p.x,p.y);markDirty();}return;}
+  if(mod&&c==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return;}
+  if(mod&&c==='KeyY'){e.preventDefault();redo();return;}
+  if(mod&&c==='KeyD'){e.preventDefault();duplicateSelection();return;}
+  if(mod&&c==='KeyA'){e.preventDefault();setSelection(S.shapes.filter(s=>!s.hidden).map(s=>s.id));return;}
+  if(mod&&c==='KeyS'){e.preventDefault();exportJSON();return;}
+  if(mod&&c==='KeyO'){e.preventDefault();$('fileImport').click();return;}
+  if(mod&&e.shiftKey&&c==='KeyC'){e.preventDefault();copyScript();return;}
+  if(mod)return;
+  const tk={KeyV:'select',KeyH:'hand',KeyD:'dot',KeyL:'line',KeyB:'box',KeyE:'eraser',KeyI:'picker'};
+  if(tk[c]){setTool(tk[c]);snd.tick();return;}
+  if(c==='Delete'||c==='Backspace'){e.preventDefault();deleteSelection();return;}
+  if(c==='ArrowLeft'||c==='ArrowRight'||c==='ArrowUp'||c==='ArrowDown'){
+    e.preventDefault();
+    const step=e.shiftKey?(S.settings.snap?S.settings.gridStep:8):1;
+    nudge(c==='ArrowLeft'?-step:c==='ArrowRight'?step:0,c==='ArrowUp'?-step:c==='ArrowDown'?step:0);return;
+  }
+  if(c==='Equal'||c==='NumpadAdd'){zoomStep(1);return;}
+  if(c==='Minus'||c==='NumpadSubtract'){zoomStep(-1);return;}
+  if(c==='KeyG'){$('btnGrid').click();return;}
+  if(c==='KeyF'){setZoom('fit');return;}
+  if(c==='KeyM'){$('btnSound').click();return;}
+  if(e.key==='?'||c==='F1'){e.preventDefault();openModal($('helpModal'));}
+});
+document.addEventListener('keyup',e=>{
+  if(e.code==='Space')spaceDown=false;
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight')shiftDown=false;
+});
+window.addEventListener('blur',()=>{spaceDown=false;shiftDown=false;});
+
+/* ═ language & refresh ═ */
+function syncCodeUI(){
+  $('optWrap').checked=S.code.wrap;$('inFn').value=S.code.fn;$('inFn').disabled=!S.code.wrap;
+  $('optCache').checked=S.code.cache;$('optCom').checked=S.code.com;
+}
+function applyLang(){
+  document.documentElement.lang=S.lang;
+  document.title=t('app.title');
+  document.documentElement.style.setProperty('--recent-empty','"'+t('pal.recentEmpty').replace(/"/g,'\\"')+'"');
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  document.querySelectorAll('[data-th]').forEach(el=>el.innerHTML=t(el.dataset.th));
+  document.querySelectorAll('[data-tt]').forEach(el=>{const s=t(el.dataset.tt);el.title=s;if(el.hasAttribute('aria-label'))el.setAttribute('aria-label',s);});
+  $('selLang').value=S.lang;
+  syncSoundUI();setTool(S.tool);syncCompatUI();
+  $('chipSaveTxt').textContent=t('save.on');
+  refresh();renderProbe();renderHelpCode();
+}
+function refresh(opts={}){
+  renderList();updateProps();renderCode(opts.scroll);renderPalMap();updateStats();updUndo();markDirty();persistSoon();
+}
+
+/* ═ init ═ */
+load();
+buildPalette();renderRecent();
+syncSettingsUI();syncCompatUI();syncCodeUI();
+applyResolution();
+applyLang();
+pushHistory();
+requestAnimationFrame(tick);
+window.addEventListener('beforeunload',saveNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
+if(firstRun)setTimeout(()=>toast(t('toast.firstRun'),'warn',null,6000),700);
+})();
+</script>
+</body>
+</html>
