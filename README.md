@@ -2,7 +2,7 @@
 
 > Draw your HUD with the mouse. Build your level with living sprites. Tune every attack frame and every jump. Copy the script. Done.
 
-[![Live suite](https://img.shields.io/badge/demo-live-27d7f5?style=flat-square)](https://mkliukang1.github.io/openbor-studio/)
+[![Live suite](https://img.shields.io/badge/demo-live-27d7f5?style=flat-square)](https://mkliukang1.github.io/OpenBor-Studio/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3dff9a?style=flat-square)](LICENSE)
 [![Single file](https://img.shields.io/badge/each%20tool-one%20HTML-ffb320?style=flat-square)]()
 [![No dependencies](https://img.shields.io/badge/dependencies-none-ff2e97?style=flat-square)]()
@@ -25,7 +25,7 @@
 
 ## Quick start
 
-1. Open the [live suite](https://mkliukang1.github.io/openbor-studio/) — or clone and open `index.html` locally (everything works from `file://`).
+1. Open the [live suite](https://mkliukang1.github.io/OpenBor-Studio/) — or clone and open `index.html` locally (everything works from `file://`).
 2. Pick a tool. Each starts with a seeded demo so it is useful immediately.
 3. Press **Load data folder** and choose your mod root or its `data/` directory. Files are indexed **in browser memory only**; nothing is uploaded.
 4. Edit visually, then **Copy** or **Download** the generated text straight into your mod.
