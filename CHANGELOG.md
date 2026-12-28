@@ -1,25 +1,23 @@
 # Changelog
 
-## Suite 1.0 — 2026-12-26
+## Suite 1.1 — 2026-12-28
 
-First public release of the OpenBOR Studio suite (three single-file tools + hub page).
-
-### Draw Studio v1.3
-- Visual editor for `drawdot` / `drawline` / `drawbox` on pixel-exact OpenBOR canvases.
-- Live script with color cache, comments, wrapper; export `.c` as `update.c` when function is `main`.
-- Color-format compatibility: rgbcolor / 0xRRGGBB / decimal / arithmetic / palette index, box argument order, Z toggle, outline-as-4-box.
-- Diagnostics: `color_test.c` (7 variant rows) and `palette_test.c` (256-index viewer); palette map color → index.
-
-### Level Studio v1.1
-- `levels.txt` stage timeline by scroll position (`at`), wave chips, wait gates, top-down X/Z map.
-- Lossless parser/serializer for header commands and object blocks; `levels.txt` set editor.
-- Data-folder loading: stage preview with real background / tiled panels / frontpanel, materials thumbnails, missing-image warnings.
+### Level Studio v2.0
+- **Palette-key transparency**: palette entry 0 is read from the file (GIF global/local colour table, PNG PLTE) and keyed out; key modes palette / corner / manual, tolerance slider, "auto from frame" eyedropper.
+- Checkerboard and flat preview backdrops to verify alpha; transparency also applied to panel / frontpanel / water.
+- Animated **idle** playback on stage with per-frame delays and entity offset; silhouette fallback when art is missing.
+- Terrain editor: wall height extrusion + `h` label + draggable height handle, hole quads, basemap ramps with corner handles.
+- Levels browser (`data/levels`) and entity palette (`data/chars`) with search, thumbnails and entity scanning by file name / folder / `name` field.
+- Click-to-select / click-again-to-deselect everywhere; all three columns scroll independently.
 
 ### Entity Studio v1.6
-- Entity browser over the loaded `data/` folder with search and one-click load.
-- Header constructor (7 categories), animation/frame editor, models.txt line generator.
-- Sprite player with per-frame `bbox / attack / platform` overlay, auto-detected box coordinate space, pan/zoom camera, onion skin, flip.
-- Validator with create-missing-animation fixes; lossless round-trip.
+- Per-frame bbox / attack / platform overlay with auto-detected coordinate space, ATK readout chip, pan/zoom camera, onion skin, flip.
+
+### Draw Studio v1.3
+- Live `drawdot` / `drawline` / `drawbox` canvas, colour-format compatibility presets, `color_test.c` and 256-index palette diagnostics.
 
 ### Hub
-- `index.html` launcher with keyboard shortcuts 1/2/3 and suite overview.
+- Launcher refreshed for v2.0, keyboard shortcuts 1/2/3, sound toggle, suite overview.
+
+## Suite 1.0 — 2026-12-26
+First public release: three single-file tools + hub page, README (EN/RU), MIT licence.
