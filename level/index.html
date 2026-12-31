@@ -1171,6 +1171,7 @@ function drawMM(){
   ['spawn1','spawn2'].forEach((k,i)=>{const n=S.nodes.find(x=>x.kind==='prop'&&x.cmd===k);if(!n)return;const a=n.lines[0].args;
     const p=X(+a[0]||0),q=Z(clamp(M.zmin+(+a[1]||0),M.zmin,M.zmax));
     mx.fillStyle='#3dff9a';mx.beginPath();mx.moveTo(p,q-6);mx.lineTo(p+6,q+5);mx.lineTo(p-6,q+5);mx.closePath();mx.fill();
+    if(S.sel.includes(n.id)){mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.beginPath();mx.arc(p,q,10,0,7);mx.stroke();}
     mx.fillStyle='#05070f';mx.font='700 8px Rubik';mx.fillText(String(i+1),p-2,q+3);});
   mm._dots=dots;mm._ters=ters;
 }
@@ -1554,9 +1555,10 @@ if(st){
       const dd=Math.min(Math.hypot(px_-hrec.p,py_-(hrec.q-24*cam2.s)),Math.hypot(px_-hrec.p,py_-hrec.q));
       if(dd<bd){bd=dd;best=hrec;}}
     if(!best)for(const hrec of hits){
-      if((hrec.kind==='wait'&&Math.abs(px_-hrec.p)<6)||(hrec.kind==='start'&&Math.hypot(px_-hrec.p,py_-hrec.q)<13)){
-        best=hrec;break;
-      }
+      if(hrec.kind==='start'&&Math.hypot(px_-hrec.p,py_-hrec.q)<13){best=hrec;break;}
+    }
+    if(!best)for(const hrec of hits){
+      if(hrec.kind==='wait'&&Math.abs(px_-hrec.p)<6){best=hrec;break;}
     }
     if(best){
       const id=best.kind==='start'?best.n.id:best.b.id;
