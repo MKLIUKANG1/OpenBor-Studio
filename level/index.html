@@ -1083,7 +1083,8 @@ function spawnBand(b){
 function lanes(){
   const map=new Map(),rank={back:0,mid:1,front:2};
   for(const b of blocks().filter(b=>b.type==='spawn')){
-    const name=spawnName(b),band=spawnBand(b),key='s:'+name+':'+band;
+    const name=spawnName(b);if(!name)continue;
+    const band=spawnBand(b),key='s:'+name+':'+band;
     if(!map.has(key))map.set(key,{key,name,band,label:name+' · '+t('tl.z'+band),color:colorFor(name)});
   }
   const rows=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name)||rank[a.band]-rank[b.band]);
@@ -1148,11 +1149,7 @@ if(tl){
       const batch=g.at===null?g.blocks:waveBlocksAt(g.at),ids=batch.map(b=>b.id);
       const all=batch.length>0&&batch.every(b=>S.sel.includes(b.id));
       if(all&&!e.shiftKey){clearSel();return;}
-      if(e.shiftKey){
-        const next=new Set(S.sel);
-        ids.forEach(id=>{if(all)next.delete(id);else next.add(id);});
-        S.sel=[...next];
-      }else S.sel=ids;
+      S.sel=e.shiftKey?[...new Set([...S.sel,...ids])]:ids;
       inspKey='';
       const moving=batch.filter(b=>atOf(b)!==null);
       drag={kind:'at',px:px_,orig:moving.map(b=>({b,at:atOf(b)})),moved:false};
