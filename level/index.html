@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>OpenBOR Level Studio v2.0 — palette-key transparency · by MKLIUKANG1</title>
+<title>OpenBOR Level Studio v2.1 — enemy wave editor · by MKLIUKANG1</title>
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="%2306081a"/><rect x="2" y="7" width="12" height="2" fill="%2327d7f5"/><rect x="3" y="4" width="2" height="2" fill="%23ffb320"/><rect x="7" y="10" width="2" height="2" fill="%23ff2e97"/><rect x="11" y="4" width="2" height="2" fill="%23ff3b52"/></svg>'>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -331,6 +331,32 @@ window.addEventListener('error',function(e){
         </div>
       </div>
     </section>
+    <section class="panel" id="waveSec">
+      <div class="sec-h"><span data-t="sec.wave"></span><span class="sp"><span class="chip" id="waveCount">0</span></span></div>
+      <div class="sec-b">
+        <div class="grid2">
+          <div class="frow"><label data-t="wave.zmin"></label><input type="number" id="waveZMin" value="160" step="1"></div>
+          <div class="frow"><label data-t="wave.zmax"></label><input type="number" id="waveZMax" value="230" step="1"></div>
+        </div>
+        <div class="frow"><label data-t="wave.formation"></label>
+          <select id="waveFormation">
+            <option value="depth" data-t="wave.depth"></option>
+            <option value="row" data-t="wave.row"></option>
+            <option value="v" data-t="wave.v"></option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="frow"><label data-t="wave.spacing"></label><input type="number" id="waveSpacing" value="48" min="8" max="400" step="4"></div>
+          <div class="frow"><label data-t="wave.step"></label><input type="number" id="waveStep" value="200" min="1" max="10000" step="10"></div>
+        </div>
+        <div class="grid2" style="margin-bottom:7px">
+          <button class="gbtn" id="btnDuplicateWave"><i data-i="copy"></i><span data-t="wave.copy"></span></button>
+          <button class="gbtn" id="btnWaveEarlier"><i data-i="chevu"></i><span data-t="wave.earlier"></span></button>
+        </div>
+        <button class="gbtn" id="btnWaveLater" style="width:100%"><i data-i="chevd"></i><span data-t="wave.later"></span></button>
+        <div class="hint" data-t="wave.hint"></div>
+      </div>
+    </section>
     <section class="panel" id="terSec">
       <div class="sec-h"><span data-t="sec.ter"></span><span class="sp"><span class="chip" id="terCount">0</span></span></div>
       <div class="sec-b">
@@ -543,6 +569,12 @@ ru:{'app.sub':'уровни · спрайты · прозрачность пал
 'ter.hint':'Стена показывает высоту: плита выдавлена на alt и подписана h. Выделите стену и тяните круглую ручку или правьте alt. Повторный клик снимает выделение.',
 'mat.hint':'Из загруженной папки data. Прозрачность применена к panel / frontpanel / water.',
 'add.entity':'сущность','add.at':'at','add.count':'кол-во','add.spawn':'Спавн','add.wave':'Волна','add.wait':'Wait','add.group':'Group','add.music':'Музыка','add.load':'Load',
+'sec.wave':'Редактор волн',
+'wave.zmin':'Z от','wave.zmax':'Z до','wave.formation':'Формация','wave.depth':'По глубине','wave.row':'В линию X','wave.v':'V-форма',
+'wave.spacing':'Шаг расстановки','wave.step':'Шаг по времени','wave.copy':'Копировать волну','wave.earlier':'Раньше','wave.later':'Позже','wave.count':'волн',
+'wave.hint':'Волна создаётся кнопкой «Волна» выше. Выбери событие на Timeline — выделится весь пакет с тем же at. Перетаскивай его целиком или копируй со сдвигом. Дорожки разделены по глубине Z.',
+'tl.zback':'ЗАДНИЙ Z','tl.zmid':'СРЕДНИЙ Z','tl.zfront':'ПЕРЕДНИЙ Z',
+'toast.waveSelect':'Выбери события одной волны на Timeline или в списке.','toast.waveCopied':'Волна скопирована на at {at}.','toast.waveMoved':'Волна перемещена на at {at}.','toast.waveCreated':'Создана волна: {n} врагов.',
 'insp.none':'НИЧЕГО НЕ ВЫБРАНО','insp.multi':'ВЫБРАНО: {n}','ev.dup':'Дублировать','ev.del':'Удалить',
 'insp.found':'есть в data','insp.miss':'НЕТ в data','insp.unknown':'data не загружена','insp.sprite':'спрайт','insp.key':'ключ',
 'insp.hint':'Клик — выделить, повторный клик — снять. Тяните объект, чтобы двигать; у стены есть ручка высоты.','insp.hintMulti':'Групповое редактирование: «at» сдвигает все выбранные блоки.',
@@ -583,6 +615,12 @@ en:{'app.sub':'levels · sprites · palette transparency','tab.stage':'Stage fil
 'ter.hint':'Walls show height: the slab is extruded by alt and labelled h. Select and drag its round handle or edit alt. Click again to deselect.',
 'mat.hint':'From the loaded data folder. Transparency applied to panel / frontpanel / water.',
 'add.entity':'entity','add.at':'at','add.count':'count','add.spawn':'Spawn','add.wave':'Wave','add.wait':'Wait','add.group':'Group','add.music':'Music','add.load':'Load',
+'sec.wave':'Wave editor',
+'wave.zmin':'Z min','wave.zmax':'Z max','wave.formation':'Formation','wave.depth':'Depth spread','wave.row':'X row','wave.v':'V formation',
+'wave.spacing':'Formation spacing','wave.step':'Time offset','wave.copy':'Duplicate wave','wave.earlier':'Earlier','wave.later':'Later','wave.count':'waves',
+'wave.hint':'Create a wave with the Wave button above. Select any event on the timeline to select the whole batch at the same time. Drag the batch, or duplicate / shift it by the time offset. Timeline spawn lanes are split by Z depth.',
+'tl.zback':'BACK Z','tl.zmid':'MIDDLE Z','tl.zfront':'FRONT Z',
+'toast.waveSelect':'Select events from a single wave on the timeline or in the event list.','toast.waveCopied':'Wave duplicated at {at}.','toast.waveMoved':'Wave moved to {at}.','toast.waveCreated':'Created a wave with {n} enemies.',
 'insp.none':'NOTHING SELECTED','insp.multi':'SELECTED: {n}','ev.dup':'Duplicate','ev.del':'Delete',
 'insp.found':'found in data','insp.miss':'MISSING in data','insp.unknown':'data not loaded','insp.sprite':'sprite','insp.key':'key',
 'insp.hint':'Click selects, clicking again deselects. Drag to move; walls have a height handle.','insp.hintMulti':'Group edit: "at" moves every selected block.',
@@ -1037,15 +1075,32 @@ function measureAll(){DPR=Math.min(window.devicePixelRatio||1,2);
   tlW=(tlWrap&&tlWrap.clientWidth)||600;mmW=(mm&&mm.clientWidth)||600;stW=(st&&st.clientWidth)||600;stH=250;
   dirty=true;stageDirty=true;}
 const GUT=118,RUL=24,LANE=30;
-function lanes(){const names=[...new Set(blocks().filter(b=>b.type==='spawn').map(spawnName))].filter(Boolean);
-  const rows=names.map(n=>({key:'s:'+n,label:n,color:colorFor(n)}));
-  if(!rows.length)rows.push({key:'s:enemy',label:'enemy',color:PAL[0]});
+function spawnBand(b){
+  const c=coordsOf(b),z=c?c.z:+S.view.zmin;
+  const lo=+S.view.zmin,hi=+S.view.zmax,p=(z-lo)/Math.max(1,hi-lo);
+  return p<1/3?'back':p<2/3?'mid':'front';
+}
+function lanes(){
+  const map=new Map(),rank={back:0,mid:1,front:2};
+  for(const b of blocks().filter(b=>b.type==='spawn')){
+    const name=spawnName(b);if(!name)continue;
+    const band=spawnBand(b),key='s:'+name+':'+band;
+    if(!map.has(key))map.set(key,{key,name,band,label:name+' · '+t('tl.z'+band),color:colorFor(name)});
+  }
+  const rows=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name)||rank[a.band]-rank[b.band]);
+  if(!rows.length)rows.push({key:'s:enemy:mid',label:'enemy · '+t('tl.zmid'),color:PAL[0]});
   rows.push({key:'wait',label:t('tl.wait'),color:'#ffb320'});
   if(blocks().some(b=>b.type==='group'))rows.push({key:'group',label:t('tl.group'),color:'#7a5cff'});
   if(blocks().some(b=>b.type==='music'))rows.push({key:'music',label:t('tl.music'),color:'#3dff9a'});
   if(blocks().some(b=>!['spawn','wait','group','music'].includes(b.type)))rows.push({key:'other',label:t('tl.other'),color:'#8f97c9'});
-  return rows;}
-function laneOf(b){if(b.type==='spawn')return 's:'+spawnName(b);if(b.type==='wait')return 'wait';if(b.type==='group')return 'group';if(b.type==='music')return 'music';return 'other';}
+  return rows;
+}
+function laneOf(b){
+  if(b.type==='spawn')return 's:'+spawnName(b)+':'+spawnBand(b);
+  if(b.type==='wait')return 'wait';if(b.type==='group')return 'group';
+  if(b.type==='music')return 'music';return 'other';
+}
+function waveBlocksAt(at){return blocks().filter(b=>atOf(b)===at);}
 function groups(){const map=new Map();for(const b of blocks()){const k=laneOf(b)+'@'+(atOf(b)==null?'null':atOf(b));if(!map.has(k))map.set(k,{lane:laneOf(b),at:atOf(b),blocks:[]});map.get(k).blocks.push(b);}return[...map.values()];}
 const x2p=v=>GUT+(v-PAN)*ZOOM;
 const p2x=p=>PAN+(p-GUT)/ZOOM;
@@ -1074,7 +1129,7 @@ function drawTL(){
   for(const g of gs){const i=idx.get(g.lane);if(i===undefined||g.at===null)continue;
     const p=x2p(g.at);if(p<GUT-70||p>w)continue;
     const r=rows[i],y=RUL+i*LANE+6,cw=Math.max(38,Math.min(90,r.label.length*6+26)),ch=LANE-12;
-    const sel=g.blocks.some(b=>S.sel.includes(b.id));
+    const sel=g.at!==null?waveBlocksAt(g.at).some(b=>S.sel.includes(b.id)):g.blocks.some(b=>S.sel.includes(b.id));
     tx.fillStyle=r.color;tx.globalAlpha=sel?1:.82;tx.fillRect(Math.max(GUT,p),y,cw,ch);tx.globalAlpha=1;
     if(g.blocks.some(isBoss)){tx.fillStyle='#ff3b52';tx.fillRect(Math.max(GUT,p),y,3,ch);}
     tx.fillStyle='#05070f';tx.font='600 10px Rubik,sans-serif';
@@ -1091,10 +1146,15 @@ if(tl){
   tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),px_=e.clientX-r.left,py_=e.clientY-r.top;
     tl.setPointerCapture(e.pointerId);const g=hitTL(px_,py_);
     if(g){
-      const all=S.sel.length===g.blocks.length&&g.blocks.every(b=>S.sel.includes(b.id));
+      const batch=g.at===null?g.blocks:waveBlocksAt(g.at),ids=batch.map(b=>b.id);
+      const all=batch.length>0&&batch.every(b=>S.sel.includes(b.id));
       if(all&&!e.shiftKey){clearSel();return;}
-      S.sel=e.shiftKey?[...new Set([...S.sel,...g.blocks.map(b=>b.id)])]:g.blocks.map(b=>b.id);
-      inspKey='';drag={kind:'at',px:px_,orig:g.blocks.map(b=>({b,at:atOf(b)||0})),moved:false};refresh();}
+      S.sel=e.shiftKey?[...new Set([...S.sel,...ids])]:ids;
+      inspKey='';
+      const moving=batch.filter(b=>atOf(b)!==null);
+      drag={kind:'at',px:px_,orig:moving.map(b=>({b,at:atOf(b)})),moved:false};
+      refresh();
+    }
     else{drag={kind:'pan',px:px_,pan:PAN};clearSel(true);}});
   tl.addEventListener('pointermove',e=>{const r=tl.getBoundingClientRect(),px_=e.clientX-r.left,py_=e.clientY-r.top;
     setT('chipPos','at: '+Math.round(p2x(px_)));
@@ -1519,6 +1579,74 @@ function addBlock(type,opts){
   else if(type==='load')lines.push(L('load',[($('addName')?$('addName').value:'enemy')||'enemy','0']));
   lines.push(L('at',[at]));
   const b={id:S.nextId++,kind:'block',lines};b.type=blockType(b);S.nodes.push(b);return b;}
+function waveTimeOffset(){
+  return clamp(Math.round(+$('waveStep').value||200),1,10000);
+}
+function selectedWaveTime(){
+  const selected=S.sel.map(byId).filter(n=>n&&n.kind==='block');
+  const times=[...new Set(selected.map(atOf).filter(v=>v!==null))];
+  return times.length===1?times[0]:null;
+}
+function updateWaveCount(){
+  const times=new Set(blocks().filter(b=>b.type==='spawn').map(atOf).filter(v=>v!==null));
+  setT('waveCount',String(times.size));
+}
+function createWave(){
+  const count=clamp(Math.round(+$('addCount').value||3),1,40);
+  const at=Math.max(0,Math.round(+$('addAt').value||0));
+  const name=($('addName').value||'enemy').trim()||'enemy';
+  let lo=+$('waveZMin').value,hi=+$('waveZMax').value;
+  if(!Number.isFinite(lo))lo=+S.view.zmin;
+  if(!Number.isFinite(hi))hi=+S.view.zmax;
+  lo=clamp(Math.round(lo),0,SH);hi=clamp(Math.round(hi),0,SH);
+  if(lo>hi){const temp=lo;lo=hi;hi=temp;}
+  const spacing=clamp(Math.round(+$('waveSpacing').value||48),8,400);
+  const formation=$('waveFormation').value,mid=(lo+hi)/2,ids=[];
+  for(let i=0;i<count;i++){
+    let x=360,z=mid;
+    if(formation==='depth'){
+      z=count===1?mid:lo+(hi-lo)*i/(count-1);
+      x+=Math.floor(i/3)*spacing+(i%3)*Math.round(spacing*.4);
+    }else if(formation==='row'){
+      x+=i*spacing;z=mid;
+    }else{
+      const tier=Math.floor(i/2)+1,side=i%2===0?-1:1;
+      x+=tier*spacing*.65;
+      z=clamp(mid+side*tier*spacing*.45,lo,hi);
+    }
+    const b=addBlock('spawn',{name,at,x:Math.round(x),z:Math.round(z)});
+    ids.push(b.id);
+  }
+  addBlock('wait',{at});
+  S.sel=ids;inspKey='';push();refresh();snd.add();
+  toast(t('toast.waveCreated',{n:count}),'ok');
+}
+function duplicateSelectedWave(){
+  const at=selectedWaveTime();
+  if(at===null){toast(t('toast.waveSelect'),'warn');return;}
+  const source=waveBlocksAt(at);
+  if(!source.length){toast(t('toast.waveSelect'),'warn');return;}
+  const nextAt=at+waveTimeOffset(),copies=source.map(b=>{
+    const copy=JSON.parse(JSON.stringify(b));copy.id=S.nextId++;setAt(copy,nextAt);return copy;
+  });
+  const insertAt=Math.max.apply(null,source.map(b=>S.nodes.indexOf(b)))+1;
+  S.nodes.splice(insertAt,0,...copies);
+  S.sel=copies.map(b=>b.id);inspKey='';push();refresh();snd.add();
+  toast(t('toast.waveCopied',{at:nextAt}),'ok');
+}
+function moveSelectedWave(direction){
+  const at=selectedWaveTime();
+  if(at===null){toast(t('toast.waveSelect'),'warn');return;}
+  const batch=waveBlocksAt(at),nextAt=Math.max(0,at+direction*waveTimeOffset());
+  if(!batch.length)return;
+  batch.forEach(b=>setAt(b,nextAt));
+  S.sel=batch.map(b=>b.id);inspKey='';push();refresh();snd.tick();
+  toast(t('toast.waveMoved',{at:nextAt}),'ok');
+}
+const btnDuplicateWave=$('btnDuplicateWave');if(btnDuplicateWave)btnDuplicateWave.addEventListener('click',duplicateSelectedWave);
+const btnWaveEarlier=$('btnWaveEarlier');if(btnWaveEarlier)btnWaveEarlier.addEventListener('click',()=>moveSelectedWave(-1));
+const btnWaveLater=$('btnWaveLater');if(btnWaveLater)btnWaveLater.addEventListener('click',()=>moveSelectedWave(1));
+
 function placeSpawnAt(lx,ly){
   const at=+($('addAt')?$('addAt').value:0)||0,stp=+S.view.snap||10;
   const b=addBlock('spawn',{name:brush,at,x:Math.round((lx-at)/stp)*stp,z:clamp(Math.round(ly),0,SH)});
@@ -1933,10 +2061,7 @@ function addTerrain(kind){
   S.sel=[n.id];inspKey='';push();refresh();snd.add();toast(t('toast.added',{n:kind}),'ok');}
 const addHandlers={
   btnAddSpawn:()=>{const b=addBlock('spawn');S.sel=[b.id];inspKey='';push();refresh();snd.add();},
-  btnAddWave:()=>{const n=clamp(+($('addCount')?$('addCount').value:3)||3,1,40),at=+($('addAt')?$('addAt').value:0)||0,name=($('addName')?$('addName').value:'enemy')||'enemy';
-    const zmin=+S.view.zmin,zmax=+S.view.zmax,ids=[];
-    for(let i=0;i<n;i++){const z=Math.round(zmin+(zmax-zmin)*(n===1?.5:i/(n-1)));const b=addBlock('spawn',{name,at,x:340+(i%3)*40,z});ids.push(b.id);}
-    addBlock('wait',{at});S.sel=ids;inspKey='';push();refresh();snd.add();toast(t('toast.added',{n:n+' + wait'}),'ok');},
+  btnAddWave:()=>createWave(),
   btnAddWait:()=>{const b=addBlock('wait');S.sel=[b.id];inspKey='';push();refresh();snd.add();},
   btnAddGroup:()=>{const b=addBlock('group');S.sel=[b.id];inspKey='';push();refresh();snd.add();},
   btnAddMusic:()=>{const b=addBlock('music');S.sel=[b.id];inspKey='';push();refresh();snd.add();},
@@ -2134,7 +2259,7 @@ function setMode(m){S.mode=m;
   const ts=$('tabStage'),tt2=$('tabSet');
   if(ts)ts.classList.toggle('on',m==='stage');if(tt2)tt2.classList.toggle('on',m==='set');
   const on=m==='stage';
-  [['stagePanel',on],['tlWrap',on],['mmPanel',on],['toolbar',on],['evSec',on],['addSec',on],['terSec',on],['inspSec',on],['propsSec',on],['viewSec',on],['matSec',on],['lvlSec',on],['charSec',on]]
+  [['stagePanel',on],['tlWrap',on],['mmPanel',on],['toolbar',on],['evSec',on],['addSec',on],['waveSec',on],['terSec',on],['inspSec',on],['propsSec',on],['viewSec',on],['matSec',on],['lvlSec',on],['charSec',on]]
     .forEach(pair=>{const e=$(pair[0]);if(e)e.style.display=pair[1]?'':'none';});
   const sw=$('setWrap');if(sw)sw.classList.toggle('show',!on);
   S.file=on?(S.file==='levels.txt'?'stage1.txt':S.file):'levels.txt';
@@ -2219,6 +2344,7 @@ document.addEventListener('keydown',e=>{
 function stats(){
   const bs=blocks();
   setT('statMain',t('st.main',{b:bs.length,s:bs.filter(b=>b.type==='spawn').length,w:bs.filter(b=>b.type==='wait').length,t:terrains().length,l:levelLen()}));
+  updateWaveCount();
   setT('chipSel',S.sel.length?t('insp.multi',{n:S.sel.length}):'—');
   setT('terCount',String(terrains().length));
   const cv=$('chipVfs');if(cv){cv.textContent=VFS.count?t('vfs.files',{n:VFS.count}):t('vfs.none');cv.classList.toggle('ok',VFS.count>0);}}
@@ -2249,6 +2375,7 @@ function loop(ts){
   const REQ=['fatal','drop','tabStage','tabSet','btnDir','btnUndo','btnRedo','btnNew','btnOpen','btnSave','selLang','btnSound','btnHelp',
     'lvlSec','lvlSearch','lvlList','lvlCount','charSec','charSearch','charList','charCount','charInfo','charThumb','charMeta','charAdd','btnRescan',
     'addSec','addName','addAt','addCount','btnAddSpawn','btnAddWave','btnAddWait','btnAddGroup','btnAddMusic','btnAddLoad',
+    'waveSec','waveCount','waveZMin','waveZMax','waveFormation','waveSpacing','waveStep','btnDuplicateWave','btnWaveEarlier','btnWaveLater',
     'terSec','terCount','btnAddWall','btnAddHole','btnAddRamp','propsSec','viewSec','matSec','matGrid','matCount',
     'stagePanel','stInfo','sprInfo','keyInfo','chipVfs','stage','pvctl','pvctl2','tgSprites','tgAnim','tgFallback','rgSpeed','lbSpeed','rgZoom','lbZoom','tgPlace','tgGuides','tgLabels','tgShadow','tgWalls','tgHoles','tgRamps','stFit','stReset',
     'tgAlpha','selKeyMode','colKey','lbKey','rgTol','lbTol','selStageBg','btnAutoKey',

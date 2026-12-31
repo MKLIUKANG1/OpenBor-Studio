@@ -15,7 +15,7 @@
 | Tool | Opens at | What it does |
 |---|---|---|
 | **Draw Studio** v1.3 | [`/draw/`](./draw/index.html) | Pixel-exact canvas for `drawbox` / `drawline` / `drawdot`; live script; colour-format diagnostics; palette map |
-| **Level Studio** v2.0 | [`/level/`](./level/index.html) | Level browser, character palette, animated idle sprites with palette-key transparency, terrain editor (wall / hole / basemap), timeline, top-down map, validator |
+| **Level Studio** v2.1 | [`/level/`](./level/index.html) | Level browser, living sprites, direct stage editing, enemy wave formations, Z-depth timeline lanes, wave copy / move, terrain handles, top-down map, validator |
 | **Entity Studio** v2.0 | [`/entity/`](./entity/index.html) | Per-frame attack resolution, jumpframe / `@cmd dasher` flight simulation with Y/X/Z graph, hit-window strip, sprite player, header constructor, validator |
 | **Asset Studio** v1.0 | [`/assets/`](./assets/index.html) | Repository artwork: 1280×640 social banner + tool illustrations, themes, pixel font, SVG / PNG ×2 / ZIP export, README snippet |
 
@@ -37,6 +37,14 @@
 - **Hit-window strip.** A cell per frame under the frame list: red = attack active, amber edge = motion impulse, click to jump to that frame.
 - **Flight along X / Y / Z.** `jumpframe {frame} {x} {y} {z}`, `@cmd dasher {x} {y} {z}` and `velocity` are integrated with adjustable gravity. The preview draws the trajectory, jump/land marks and a Y/X/Z graph with attack windows; presets give hop / jump / launch heights.
 - **Frame-safe reordering.** Dragging a frame row carries its whole command block, so attacks and impulses never slide onto a neighbouring frame.
+
+## Level Studio — what changed in v2.1
+
+- **Enemy wave builder.** Create a batch of spawns by enemy name, count and time. Choose depth spread, horizontal row or V formation and set the Z range / spacing.
+- **Z-depth Timeline lanes.** Spawn tracks are split into back, middle and front depth bands from each entity's `coords z` value.
+- **Whole-wave editing.** Clicking a Timeline event selects all event blocks that share the same `at` value. Drag the selection to move the batch together.
+- **Duplicate and shift waves.** Copy the selected time batch with a configurable offset, or move it earlier / later using the wave controls.
+- **Direct stage editing.** Move selected spawns, waits, player start markers and terrain objects on the stage. Selected `basemap`, `wall` and `hole` terrain exposes corner handles; wall height keeps its separate handle.
 
 ## Level Studio — what changed in v2.0
 

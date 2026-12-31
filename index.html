@@ -74,6 +74,16 @@ h1 b{display:block;margin-top:7px;color:transparent;background:linear-gradient(9
 .c-level{--glow:rgba(255,179,32,.15);--edge:var(--am)}
 .c-entity{--glow:rgba(255,46,151,.15);--edge:var(--mg)}
 .c-assets{--glow:rgba(61,255,154,.14);--edge:var(--gr)}
+.updates{margin-top:28px;border:1px solid rgba(255,179,32,.34);border-radius:14px;background:linear-gradient(125deg,rgba(255,179,32,.09),rgba(12,16,41,.84) 48%,rgba(39,215,245,.06));padding:20px 22px;animation:up .6s .36s ease both}
+.updates .upmeta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.updates .upmeta span{font-family:var(--mono);font-size:10px;letter-spacing:.6px;color:var(--am);border:1px solid rgba(255,179,32,.36);border-radius:5px;padding:3px 7px}
+.updates h3{font-family:var(--disp);font-size:14px;letter-spacing:1px;color:var(--ink);margin-bottom:8px}
+.updates p{font-size:12.5px;color:var(--mut);line-height:1.65;margin-bottom:12px}
+.updates ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 20px;margin-bottom:14px}
+.updates li{font-size:12px;color:var(--mut);line-height:1.5;padding-left:16px;position:relative}
+.updates li::before{content:"";position:absolute;left:0;top:6px;width:7px;height:7px;background:var(--gr);border-radius:2px}
+.updates a{display:inline-flex;align-items:center;gap:8px;color:var(--cy);font-size:12px;font-weight:700;text-decoration:none;border-bottom:1px dashed rgba(39,215,245,.42);padding-bottom:3px}
+.updates a:hover{color:var(--ink)}
 .about{margin-top:38px;border:1px solid var(--line);border-radius:14px;background:rgba(12,16,41,.74);padding:22px;animation:up .6s .4s ease both}
 .about h3{font-family:var(--disp);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--am);margin-bottom:12px}
 .about ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
@@ -86,7 +96,7 @@ footer .by b{color:var(--am)}
 footer a{color:var(--cy);text-decoration:none;border-bottom:1px dashed rgba(39,215,245,.4)}
 footer a:hover{color:var(--ink)}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(max-width:900px){.grid{grid-template-columns:1fr}.about ul{grid-template-columns:1fr}.wrap{padding-top:30px}.hctl{margin-left:0}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.about ul,.updates ul{grid-template-columns:1fr}.wrap{padding-top:30px}.hctl{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -125,7 +135,7 @@ footer a:hover{color:var(--ink)}
       <span class="key">2</span>
       <div class="head">
         <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb320" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="4" height="4" fill="#ff3b52" stroke="none"/><rect x="12" y="10" width="5" height="4" fill="#27d7f5" stroke="none"/><rect x="8" y="16" width="3" height="4" fill="#ff2e97" stroke="none"/></svg></span>
-        <h2>Level Studio <span class="ver">v2.0</span><span data-t="l.sub"></span></h2>
+        <h2>Level Studio <span class="ver">v2.1</span><span data-t="l.sub"></span></h2>
       </div>
       <p data-th="l.p"></p>
       <div class="feats"><i data-t="l.f1"></i><i data-t="l.f2"></i><i data-t="l.f3"></i><i data-t="l.f4"></i><i data-t="l.f5"></i></div>
@@ -155,6 +165,14 @@ footer a:hover{color:var(--ink)}
     </a>
   </div>
 
+  <section class="updates" aria-labelledby="updatesTitle">
+    <div class="upmeta"><span data-t="u.label"></span><span>LEVEL STUDIO v2.1 · 2026-12-31</span></div>
+    <h3 id="updatesTitle" data-t="u.title"></h3>
+    <p data-th="u.p"></p>
+    <ul><li data-th="u.f1"></li><li data-th="u.f2"></li><li data-th="u.f3"></li><li data-th="u.f4"></li></ul>
+    <a href="./level/index.html"><span data-t="u.go"></span><span aria-hidden="true">→</span></a>
+  </section>
+
   <div class="about">
     <h3 data-t="why"></h3>
     <ul><li data-th="w1"></li><li data-th="w2"></li><li data-th="w3"></li><li data-th="w4"></li></ul>
@@ -162,7 +180,7 @@ footer a:hover{color:var(--ink)}
 
   <footer>
     <span class="by">OPENBOR STUDIO · by <b>MKLIUKANG1</b></span>
-    <span>Draw v1.3 · Level v2.0 · Entity v2.0 · Assets v1.0</span>
+    <span>Draw v1.3 · Level v2.1 · Entity v2.0 · Assets v1.0</span>
     <a href="./README.md">README</a>
     <span data-t="foot"></span>
   </footer>
@@ -174,12 +192,19 @@ footer a:hover{color:var(--ink)}
 var T={
 ru:{title:'ВЫБЕРИ ИНСТРУМЕНТ',
 sub:'Четыре однофайловых браузерных инструмента для моддинга <b>OpenBOR</b>: рисуй HUD-примитивы, собирай уровни с живыми спрайтами и рельефом, настраивай покадровые боксы и полёт бойца, генерируй баннеры для репозитория. Без установки, без сборки — всё остаётся на твоём компьютере.',
-t1:'один HTML на инструмент',t2:'ноль зависимостей',t3:'без потерь при правках',t4:'читает твою папку data/',t5:'новое: attack по кадрам · jumpframe',
+t1:'один HTML на инструмент',t2:'ноль зависимостей',t3:'без потерь при правках',t4:'читает твою папку data/',t5:'обновление: редактор волн · дорожки Z',
+'u.label':'ПОСЛЕДНЕЕ ОБНОВЛЕНИЕ','u.title':'Собирай волны противников прямо на Timeline',
+'u.p':'Level Studio v2.1 добавляет визуальное управление волнами: создавай группы врагов в формациях, раскладывай их по глубине сцены и редактируй целые временные пакеты одним движением.',
+'u.f1':'<b>Три формации:</b> глубина, линия X и V-форма.',
+'u.f2':'<b>Дорожки Z:</b> задний, средний и передний планы.',
+'u.f3':'<b>Копирование волн:</b> дублирование со сдвигом по времени.',
+'u.f4':'<b>Timeline:</b> выбор и перемещение всех событий одного at.',
+'u.go':'ОТКРЫТЬ LEVEL STUDIO',
 choose:'Выбери кабинет — клавиши 1 / 2 / 3 / 4',
 'd.sub':'примитивы HUD → скрипт','d.p':'Пиксельный холст для <b>drawbox / drawline / drawdot</b>. Таскай фигуры — скрипт OpenBOR пишется сам, с диагностикой форматов цвета для билдов, где примитивы рисуются чёрным.',
 'd.f1':'живой холст','d.f2':'экспорт update.c','d.f3':'диагностика цвета','d.f4':'карта палитры','d.go':'ОТКРЫТЬ DRAW STUDIO',
-'l.sub':'уровни · спрайты · рельеф','l.p':'Браузер <b>data/levels</b>, палитра персонажей из <b>data/chars</b>, их <b>idle-анимация</b> прямо на сцене с прозрачным цветом палитры. Стены показывают высоту, дыры и пандусы правятся перетаскиванием.',
-'l.f1':'браузер уровней','l.f2':'idle-анимация','l.f3':'альфа-ключ','l.f4':'стена / дыра / пандус','l.f5':'таймлайн + карта','l.go':'ОТКРЫТЬ LEVEL STUDIO',
+'l.sub':'уровни · волны · рельеф','l.p':'Собирай сцены с живыми спрайтами и редактируй <b>wall / hole / basemap</b> прямо на холсте. Новый менеджер волн создаёт формации врагов, распределяет их по глубине Z и позволяет копировать или перемещать целые группы на Timeline.',
+'l.f1':'браузер уровней','l.f2':'idle-анимация','l.f3':'формации волн','l.f4':'дорожки глубины Z','l.f5':'групповой Timeline','l.go':'ОТКРЫТЬ LEVEL STUDIO',
 'e.sub':'покадровый attack · полёт','e.p':'Attack в движке одноразовый: редактор считает его <b>по кадрам</b> и показывает, где удар активен. <b>jumpframe</b> и <b>@cmd dasher</b> двигают спрайт по X / Y / Z с гравитацией, траекторией и графиком.',
 'e.f1':'attack по кадрам','e.f2':'jumpframe / @cmd','e.f3':'график Y/X/Z','e.f4':'окна удара','e.f5':'валидатор','e.go':'ОТКРЫТЬ ENTITY STUDIO',
 'a.sub':'баннер и docs-набор','a.p':'Генератор графики репозитория: баннер <b>1280×640</b> и три иллюстрации инструментов. Темы, пиксель-шрифт, живые настройки, экспорт <b>SVG / PNG ×2 / ZIP</b> и готовый Markdown для README.',
@@ -192,12 +217,19 @@ w4:'<b>Приватно и офлайн.</b> Папка мода индекси�
 foot:'Не аффилировано с командой OpenBOR. Лицензия MIT.'},
 en:{title:'SELECT YOUR TOOL',
 sub:'Four single-file browser tools for <b>OpenBOR</b> modding: lay out HUD primitives, build levels with living sprites and terrain, tune per-frame boxes and fighter flight, generate repository artwork. No install, no build step — nothing leaves your machine.',
-t1:'one HTML per tool',t2:'zero dependencies',t3:'lossless round-trip',t4:'reads your data/ folder',t5:'new: per-frame attack · jumpframe',
+t1:'one HTML per tool',t2:'zero dependencies',t3:'lossless round-trip',t4:'reads your data/ folder',t5:'update: wave editor · Z lanes',
+'u.label':'LATEST UPDATE','u.title':'Build enemy waves directly on the Timeline',
+'u.p':'Level Studio v2.1 adds visual wave control: create enemy formations, distribute them across stage depth and edit complete time batches with one drag.',
+'u.f1':'<b>Three formations:</b> depth spread, X row and V formation.',
+'u.f2':'<b>Z lanes:</b> back, middle and front stage depth.',
+'u.f3':'<b>Wave duplication:</b> copy a batch with a time offset.',
+'u.f4':'<b>Timeline:</b> select and move every event sharing one at value.',
+'u.go':'OPEN LEVEL STUDIO',
 choose:'Choose a cabinet — keys 1 / 2 / 3 / 4',
 'd.sub':'hud primitives → script','d.p':'Pixel-exact canvas for <b>drawbox / drawline / drawdot</b>. Drag shapes and the OpenBOR script writes itself, with colour-format diagnostics for builds that render primitives black.',
 'd.f1':'live canvas','d.f2':'update.c export','d.f3':'colour diagnostics','d.f4':'palette map','d.go':'OPEN DRAW STUDIO',
-'l.sub':'levels · sprites · terrain','l.p':'Browse <b>data/levels</b>, pick fighters from <b>data/chars</b> and watch their <b>idle animation</b> on stage with the palette colour keyed out. Walls show height, holes and ramps are drag-editable.',
-'l.f1':'level browser','l.f2':'idle animation','l.f3':'alpha key','l.f4':'wall / hole / ramp','l.f5':'timeline + map','l.go':'OPEN LEVEL STUDIO',
+'l.sub':'levels · waves · terrain','l.p':'Build stages with living sprites and edit <b>wall / hole / basemap</b> directly on the canvas. The new wave manager creates enemy formations, distributes them across Z depth lanes and lets you copy or move complete groups on the Timeline.',
+'l.f1':'level browser','l.f2':'idle animation','l.f3':'wave formations','l.f4':'Z depth lanes','l.f5':'group Timeline','l.go':'OPEN LEVEL STUDIO',
 'e.sub':'per-frame attack · flight','e.p':'Attack is one-shot in the engine: the editor resolves it <b>per frame</b> and shows where the hit is live. <b>jumpframe</b> and <b>@cmd dasher</b> move the sprite along X / Y / Z with gravity, trail and graph.',
 'e.f1':'per-frame attack','e.f2':'jumpframe / @cmd','e.f3':'Y/X/Z graph','e.f4':'hit windows','e.f5':'validator','e.go':'OPEN ENTITY STUDIO',
 'a.sub':'banner and docs set','a.p':'Repository artwork generator: a <b>1280×640</b> banner plus three tool illustrations. Themes, pixel font, live controls, <b>SVG / PNG ×2 / ZIP</b> export and a ready README Markdown snippet.',

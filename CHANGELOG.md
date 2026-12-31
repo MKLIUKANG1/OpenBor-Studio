@@ -1,5 +1,18 @@
 # Changelog
 
+## Suite 1.3 — 2026-12-31
+
+### Level Studio v2.1 — enemy wave editor
+- **Wave formations:** create enemy spawn batches with depth spread, X-row or V formation; choose Z range and formation spacing.
+- **Z-depth Timeline lanes:** enemy tracks are grouped into back / middle / front bands derived from each spawn's `coords z`.
+- **Wave batch selection:** selecting a Timeline event selects all blocks at the same `at` time; drag the full batch to move the sequence.
+- **Wave duplication and timing:** duplicate a selected batch with a configurable time offset, or shift it earlier / later.
+- **Direct stage manipulation:** group movement for spawns, waits, terrain and player start markers; corner resizing for wall / hole / basemap geometry.
+
+### Hub
+- Level Studio card and latest-update panel now describe v2.1 wave editing in Russian and English.
+
+
 ## Suite 1.2 — 2026-12-29
 
 ### Entity Studio v2.0
