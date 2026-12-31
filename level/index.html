@@ -551,7 +551,7 @@ ru:{'app.sub':'уровни · спрайты · прозрачность пал
 'view.width':'ширина','view.length':'длина','view.abs':'абсолютный X','view.snap':'Шаг привязки',
 'view.hint':'Длина 0 = авто. Диапазон z — из «z» в levels.txt (160–230). Превью — окно 240 px.',
 'tl.fit':'Вписать','tl.zoomin':'Увеличить','tl.zoomout':'Уменьшить','tl.wait':'wait','tl.group':'group','tl.music':'music','tl.other':'прочее',
-'st.fit':'1:1','st.pan':'тянуть = панорама · колесо = зум · клик = выделить/снять',
+'st.fit':'1:1','st.pan':'тянуть = двигать · Shift = группа · углы = размер · фон = панорама · колесо = зум',
 'pv.sprites':'спрайты','pv.anim':'анимация','pv.fallback':'силуэты','pv.speed':'скорость','pv.zoom':'зум','pv.place':'ставить','pv.guides':'сетка','pv.labels':'подписи','pv.shadow':'тени','pv.reset':'сброс вида',
 'pv.alpha':'прозрачность','pv.keymode':'ключ','pv.keycolor':'цвет','pv.tol':'допуск','pv.bg':'фон','pv.autokey':'авто из кадра',
 'km.palette':'палитра [0]','km.corner':'угол 0,0','km.manual':'вручную',
@@ -591,7 +591,7 @@ en:{'app.sub':'levels · sprites · palette transparency','tab.stage':'Stage fil
 'view.width':'screen w','view.length':'length','view.abs':'absolute X','view.snap':'Snap step',
 'view.hint':'Length 0 = auto. z range from levels.txt (160–230). The preview is a 240 px viewport.',
 'tl.fit':'Fit','tl.zoomin':'Zoom in','tl.zoomout':'Zoom out','tl.wait':'wait','tl.group':'group','tl.music':'music','tl.other':'other',
-'st.fit':'1:1','st.pan':'drag = pan · wheel = zoom · click = select / deselect',
+'st.fit':'1:1','st.pan':'drag = move · Shift = group · corners = resize · background = pan · wheel = zoom',
 'pv.sprites':'sprites','pv.anim':'animation','pv.fallback':'silhouettes','pv.speed':'speed','pv.zoom':'zoom','pv.place':'place','pv.guides':'guides','pv.labels':'labels','pv.shadow':'shadows','pv.reset':'reset view',
 'pv.alpha':'transparency','pv.keymode':'key','pv.keycolor':'color','pv.tol':'tolerance','pv.bg':'backdrop','pv.autokey':'auto from frame',
 'km.palette':'palette [0]','km.corner':'corner 0,0','km.manual':'manual',
@@ -1377,7 +1377,7 @@ function drawStage(){
   }
   setT('sprInfo',t('spr.stat',{ok:sprOK,all:sprAll})+(sil?t('spr.sil',{n:sil}):''));
   const si=$('sprInfo');if(si)si.className='chip'+(sprAll&&sprOK===sprAll?' ok':(sil?' warn':''));
-  st._hh=null;
+  st._hh=null;st._th=[];
   for(const n of terrains()){
     if(!terVisible(n))continue;
     const sel=S.sel.includes(n.id);
@@ -1387,6 +1387,10 @@ function drawStage(){
       sx.strokeStyle='#7a5cff';sx.lineWidth=sel?2:1.2;sx.strokeRect(x1+.5,y1+.5,x2-x1-1,y2-y1-1);
       sx.font='9px "JetBrains Mono",monospace';sx.fillStyle='rgba(122,92,255,.95)';sx.fillText('ramp '+r.amin+'>'+r.amax,x1+4,y1+11);
       hits.push({kind:'ter',n,poly:[[x1,y1],[x2,y1],[x2,y2],[x1,y2]]});
+      if(sel){
+        st._th.push({n,corner:'nw',p:x1,q:y1},{n,corner:'ne',p:x2,q:y1},
+          {n,corner:'se',p:x2,q:y2},{n,corner:'sw',p:x1,q:y2});
+      }
     }else{const q=terQuad(n);
       const base=[[PX(q.c.ul.x),PY(q.c.ul.z)],[PX(q.c.ur.x),PY(q.c.ur.z)],[PX(q.c.lr.x),PY(q.c.lr.z)],[PX(q.c.ll.x),PY(q.c.ll.z)]];
       const poly=p=>{sx.beginPath();sx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)sx.lineTo(p[i][0],p[i][1]);sx.closePath();};
@@ -1423,7 +1427,17 @@ function drawStage(){
           st._hh={n,p:hx,q:hy,baseY:(base[0][1]+base[2][1])/2};
         }
       }
+      if(sel){
+        const corners=[['ul',q.c.ul],['ur',q.c.ur],['lr',q.c.lr],['ll',q.c.ll]];
+        corners.forEach(function(c){st._th.push({n,corner:c[0],p:PX(c[1].x),q:PY(c[1].z)});});
+      }
     }
+  }
+  for(const h of(st._th||[])){
+    const col=h.n.cmd==='hole'?'#ff2e97':h.n.cmd==='basemap'?'#7a5cff':'#ffb320';
+    sx.fillStyle='#080b1e';sx.fillRect(h.p-5,h.q-5,10,10);
+    sx.strokeStyle=col;sx.lineWidth=1.6;sx.strokeRect(h.p-4.5,h.q-4.5,9,9);
+    sx.fillStyle=col;sx.fillRect(h.p-1,h.q-1,2,2);
   }
   for(const b of blocks()){const a=atOf(b);if(a===null)continue;
     if(b.type==='wait'){const p=PX(a);if(p>-4&&p<w+4){
@@ -1432,7 +1446,8 @@ function drawStage(){
       hits.push({kind:'wait',b,p,q:-999});}}}
   ['spawn1','spawn2'].forEach(k=>{const n=S.nodes.find(x=>x.kind==='prop'&&x.cmd===k);if(!n)return;const a=n.lines[0].args;
     const p=PX(+a[0]||0),q=PY(+S.view.zmin+(+a[1]||0));
-    sx.fillStyle='#3dff9a';sx.beginPath();sx.moveTo(p,q-6);sx.lineTo(p+6,q+5);sx.lineTo(p-6,q+5);sx.closePath();sx.fill();});
+    sx.fillStyle='#3dff9a';sx.beginPath();sx.moveTo(p,q-6);sx.lineTo(p+6,q+5);sx.lineTo(p-6,q+5);sx.closePath();sx.fill();
+    hits.push({kind:'start',n,p,q});});
   if(scene){
     const fp=spriteGet(propPath('frontpanel'));
     if(fp&&fp.out&&fp.out.width>0){
@@ -1449,6 +1464,50 @@ function drawStage(){
   st._hits=hits;
 }
 let stDrag=null;
+function stageSelectTarget(id,shift){
+  if(shift)return pickSel(id,true);
+  if(!S.sel.includes(id)){S.sel=[id];inspKey='';refresh();}
+  return true;
+}
+function stageMoveSnapshot(){
+  return S.sel.map(byId).filter(Boolean).map(function(n){
+    if(n.kind==='block'&&n.type==='spawn'){
+      return{kind:'spawn',b:n,at:atOf(n)||0,c:coordsOf(n)||{x:0,z:190,a:0}};
+    }
+    if(n.kind==='block'&&n.type==='wait')return{kind:'wait',b:n,at:atOf(n)||0};
+    if(n.kind==='prop'&&TER.has(n.cmd))return{kind:'ter',n:n,args:n.lines[0].args.map(Number)};
+    if(n.kind==='prop'&&(n.cmd==='spawn1'||n.cmd==='spawn2'))return{kind:'start',n:n,args:n.lines[0].args.map(Number)};
+    return null;
+  }).filter(Boolean);
+}
+function resizeStageTerrain(d,lx,ly,stp){
+  const dx=Math.round((lx-d.startX)/stp)*stp,dz=Math.round((ly-d.startZ)/stp)*stp;
+  const a=d.args.slice(),c=d.corner;
+  if(d.n.cmd==='basemap'){
+    const ox=d.args[0]||0,oz=d.args[1]||0,ow=Math.max(8,d.args[2]||8),oh=Math.max(8,d.args[3]||8);
+    if(c==='nw'){
+      const nx=Math.max(0,ox+dx),nz=oz+dz,ndx=nx-ox;
+      a[0]=nx;a[1]=nz;a[2]=Math.max(8,ow-ndx);a[3]=Math.max(8,oh-dz);
+    }else if(c==='ne'){
+      a[1]=oz+dz;a[2]=Math.max(8,ow+dx);a[3]=Math.max(8,oh-dz);
+    }else if(c==='sw'){
+      const nx=Math.max(0,ox+dx),ndx=nx-ox;
+      a[0]=nx;a[2]=Math.max(8,ow-ndx);a[3]=Math.max(8,oh+dz);
+    }else{
+      a[2]=Math.max(8,ow+dx);a[3]=Math.max(8,oh+dz);
+    }
+  }else if(c==='ul'||c==='ur'){
+    const i=c==='ul'?2:4;
+    a[i]=(d.args[i]||0)+dx;
+    a[6]=Math.max(4,(d.args[6]||0)-dz);
+  }else if(c==='ll'||c==='lr'){
+    const i=c==='ll'?3:5;
+    a[i]=(d.args[i]||0)+dx;
+    a[1]=(d.args[1]||0)+dz;
+    a[6]=Math.max(4,(d.args[6]||0)+dz);
+  }
+  terWrite(d.n,a);
+}
 function addBlock(type,opts){
   opts=opts||{};
   const lines=[],at=opts.at==null?(+($('addAt')?$('addAt').value:0)||0):opts.at;
@@ -1470,51 +1529,99 @@ if(st){
     const lx=cam2.x+px_/cam2.s,ly=cam2.y+py_/cam2.s;
     st.setPointerCapture(e.pointerId);
     if(V.place&&brush){placeSpawnAt(lx,ly);return;}
+    for(const h of(st._th||[])){
+      if(Math.hypot(px_-h.p,py_-h.q)<9){
+        if(!stageSelectTarget(h.n.id,false))return;
+        stDrag={kind:'terCorner',n:h.n,corner:h.corner,args:h.n.lines[0].args.map(Number),startX:lx,startZ:ly};
+        return;
+      }
+    }
     const hh=st._hh;
-    if(hh&&Math.hypot(px_-hh.p,py_-hh.q)<11){stDrag={kind:'alt',n:hh.n,baseY:hh.baseY};return;}
+    if(hh&&Math.hypot(px_-hh.p,py_-hh.q)<11){
+      if(!stageSelectTarget(hh.n.id,false))return;
+      stDrag={kind:'alt',n:hh.n,baseY:hh.baseY};return;
+    }
     const hits=st._hits||[];
-    for(let i=hits.length-1;i>=0;i--){const hrec=hits[i];
+    for(let i=hits.length-1;i>=0;i--){
+      const hrec=hits[i];
       if(hrec.kind==='ter'&&pip(hrec.poly,px_,py_)){
-        if(!pickSel(hrec.n.id,e.shiftKey))return;
-        stDrag={kind:'ter',n:hrec.n,lx,ly,args:hrec.n.lines[0].args.map(Number)};return;}}
+        if(!stageSelectTarget(hrec.n.id,e.shiftKey))return;
+        stDrag={kind:'group',items:stageMoveSnapshot(),startX:lx,startZ:ly};return;
+      }
+    }
     let best=null,bd=20;
     for(const hrec of hits){if(hrec.kind!=='spawn')continue;
       const dd=Math.min(Math.hypot(px_-hrec.p,py_-(hrec.q-24*cam2.s)),Math.hypot(px_-hrec.p,py_-hrec.q));
       if(dd<bd){bd=dd;best=hrec;}}
-    if(!best)for(const hrec of hits){if(hrec.kind==='wait'&&Math.abs(px_-hrec.p)<6){best=hrec;break;}}
-    if(best){if(!pickSel(best.b.id,e.shiftKey))return;
-      stDrag=best.kind==='wait'?{kind:'wait',b:best.b}:{kind:'spawn',b:best.b};return;}
+    if(!best)for(const hrec of hits){
+      if((hrec.kind==='wait'&&Math.abs(px_-hrec.p)<6)||(hrec.kind==='start'&&Math.hypot(px_-hrec.p,py_-hrec.q)<13)){
+        best=hrec;break;
+      }
+    }
+    if(best){
+      const id=best.kind==='start'?best.n.id:best.b.id;
+      if(!stageSelectTarget(id,e.shiftKey))return;
+      stDrag={kind:'group',items:stageMoveSnapshot(),startX:lx,startZ:ly};return;
+    }
     clearSel(true);
-    stDrag={kind:'pan',px:px_,py:py_,cx:cam2.x,cy:cam2.y};st.classList.add('grab');});
+    stDrag={kind:'pan',px:px_,py:py_,cx:cam2.x,cy:cam2.y};st.classList.add('grab');
+  });
   st.addEventListener('pointermove',e=>{
     const r=st.getBoundingClientRect(),px_=e.clientX-r.left,py_=e.clientY-r.top;
     if(!stDrag){
       let cur=V.place&&brush?'crosshair':'grab';
-      const hh=st._hh;if(hh&&Math.hypot(px_-hh.p,py_-hh.q)<11)cur='ns-resize';
-      if(cur==='grab'){for(const hrec of(st._hits||[])){
-        if(hrec.kind==='ter'&&pip(hrec.poly,px_,py_)){cur='move';break;}
-        if(hrec.kind==='spawn'&&Math.hypot(px_-hrec.p,py_-hrec.q)<20){cur='move';break;}
-        if(hrec.kind==='wait'&&Math.abs(px_-hrec.p)<6){cur='ew-resize';break;}}}
-      st.style.cursor=cur;return;}
+      for(const h of(st._th||[])){
+        if(Math.hypot(px_-h.p,py_-h.q)<9){
+          cur=(h.corner==='nw'||h.corner==='se')?'nwse-resize':'nesw-resize';break;
+        }
+      }
+      const hh=st._hh;if(cur==='grab'&&hh&&Math.hypot(px_-hh.p,py_-hh.q)<11)cur='ns-resize';
+      if(cur==='grab'){
+        for(const hrec of(st._hits||[])){
+          if(hrec.kind==='ter'&&pip(hrec.poly,px_,py_)){cur='move';break;}
+          if(hrec.kind==='spawn'&&Math.hypot(px_-hrec.p,py_-hrec.q)<20){cur='move';break;}
+          if(hrec.kind==='wait'&&Math.abs(px_-hrec.p)<6){cur='ew-resize';break;}
+          if(hrec.kind==='start'&&Math.hypot(px_-hrec.p,py_-hrec.q)<13){cur='move';break;}
+        }
+      }
+      st.style.cursor=cur;return;
+    }
     const lx=cam2.x+px_/cam2.s,ly=cam2.y+py_/cam2.s,stp=+S.view.snap||10;
-    if(stDrag.kind==='pan'){cam2.x=stDrag.cx-(px_-stDrag.px)/cam2.s;cam2.y=stDrag.cy-(py_-stDrag.py)/cam2.s;stageDirty=true;return;}
+    if(stDrag.kind==='pan'){
+      cam2.x=stDrag.cx-(px_-stDrag.px)/cam2.s;cam2.y=stDrag.cy-(py_-stDrag.py)/cam2.s;stageDirty=true;return;
+    }
     if(stDrag.kind==='alt'){
       const a=stDrag.n.lines[0].args.map(Number);
       a[7]=clamp(Math.round(((stDrag.baseY-py_)/cam2.s)/stp)*stp,0,600);
-      terWrite(stDrag.n,a);dirty=true;stageDirty=true;lightCode();updateInspValues();return;}
-    if(stDrag.kind==='wait'){setAt(stDrag.b,Math.max(0,Math.round(lx/stp)*stp));dirty=true;stageDirty=true;lightCode();updateInspValues();return;}
-    if(stDrag.kind==='spawn'){const b=stDrag.b,a=atOf(b)||0,c=coordsOf(b)||{x:0,z:190,a:0};
-      const z=clamp(Math.round(ly),0,SH);
-      if(S.view.abs)setSub(b,'coords',[Math.round((lx-a)/stp)*stp,z,c.a]);
-      else{setAt(b,Math.max(0,Math.round((lx-c.x)/stp)*stp));setSub(b,'coords',[c.x,z,c.a]);}
-      dirty=true;stageDirty=true;lightCode();updateInspValues();return;}
-    if(stDrag.kind==='ter'){const a=stDrag.args.slice();
-      a[0]=Math.max(0,Math.round((stDrag.args[0]+(lx-stDrag.lx))/stp)*stp);
-      a[1]=Math.round((stDrag.args[1]+(ly-stDrag.ly))/stp)*stp;
-      terWrite(stDrag.n,a);dirty=true;stageDirty=true;lightCode();updateInspValues();return;}});
-  const endSt=e=>{if(!stDrag)return;const d=stDrag;stDrag=null;st.classList.remove('grab');
+      terWrite(stDrag.n,a);dirty=true;stageDirty=true;lightCode();updateInspValues();return;
+    }
+    if(stDrag.kind==='terCorner'){
+      resizeStageTerrain(stDrag,lx,ly,stp);
+      dirty=true;stageDirty=true;lightCode();updateInspValues();return;
+    }
+    if(stDrag.kind==='group'){
+      const dx=Math.round((lx-stDrag.startX)/stp)*stp,dz=Math.round((ly-stDrag.startZ)/stp)*stp;
+      for(const item of stDrag.items){
+        if(item.kind==='spawn'){
+          setAt(item.b,Math.max(0,item.at+dx));
+          setSub(item.b,'coords',[item.c.x,clamp(item.c.z+dz,0,SH),item.c.a]);
+        }else if(item.kind==='wait'){
+          setAt(item.b,Math.max(0,item.at+dx));
+        }else if(item.kind==='ter'){
+          const a=item.args.slice();a[0]=Math.max(0,(item.args[0]||0)+dx);a[1]=(item.args[1]||0)+dz;terWrite(item.n,a);
+        }else if(item.kind==='start'){
+          const a=item.args.slice();a[0]=Math.max(0,(item.args[0]||0)+dx);a[1]=(item.args[1]||0)+dz;
+          item.n.lines[0].args=a.map(String);item.n.lines[0].dirty=true;
+        }
+      }
+      dirty=true;stageDirty=true;lightCode();updateInspValues();return;
+    }
+  });
+  const endSt=e=>{
+    if(!stDrag)return;const d=stDrag;stDrag=null;st.classList.remove('grab');st.style.cursor='';
     try{st.releasePointerCapture(e.pointerId);}catch(x){}
-    if(d.kind!=='pan'){push();refresh();snd.tick();}};
+    if(d.kind!=='pan'){push();refresh();snd.tick();}
+  };
   st.addEventListener('pointerup',endSt);st.addEventListener('pointercancel',endSt);
   st.addEventListener('wheel',e=>{e.preventDefault();
     const r=st.getBoundingClientRect(),px_=e.clientX-r.left,py_=e.clientY-r.top;
