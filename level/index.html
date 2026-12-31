@@ -1188,7 +1188,19 @@ if(mm){
         drag={kind:'ter',n:rec.n,start:{px:px_,py:py_,args:rec.n.lines[0].args.map(Number)}};return;}}
     let best=null,bd=12;
     for(const d of(mm._dots||[])){const dist=Math.hypot(px_-d.p,py_-d.q);if(dist<bd){bd=dist;best=d;}}
-    if(best){if(!pickSel(best.b.id,e.shiftKey))return;drag={kind:'xy',b:best.b};return;}
+    if(best){
+      const already=S.sel.includes(best.b.id);
+      if(e.shiftKey){if(!pickSel(best.b.id,true))return;}
+      else if(!already){if(!pickSel(best.b.id,false))return;}
+      const targets=S.sel.map(byId).filter(n=>n&&n.kind==='block'&&n.type==='spawn').map(b=>({
+        b,at:atOf(b)||0,coords:coordsOf(b)||{x:0,z:M.zmin,a:0}
+      }));
+      if(!targets.some(o=>o.b.id===best.b.id))targets.push({
+        b:best.b,at:atOf(best.b)||0,coords:coordsOf(best.b)||{x:0,z:M.zmin,a:0}
+      });
+      drag={kind:'xy',targets,startX:M.iX(px_),startZ:M.iZ(py_)};
+      return;
+    }
     clearSel(true);
   });
   mm.addEventListener('pointermove',e=>{
@@ -1215,10 +1227,14 @@ if(mm){
       else{const i=drag.h==='ll'?3:5;a[i]=Math.round((lx-a[0])/stp)*stp;const uz=a[1]-a[6];a[1]=Math.max(uz+4,Math.round(lz/stp)*stp);a[6]=a[1]-uz;}
       terWrite(drag.n,a);dirty=true;stageDirty=true;lightCode();updateInspValues();return;}
     if(drag.kind==='xy'){
-      const b=drag.b,c=coordsOf(b)||{x:0,z:190,a:0};
-      const ax=clamp(M.iX(px_),0,M.len),z=clamp(Math.round(M.iZ(py_)),M.zmin,M.zmax);
-      const na=S.view.abs?Math.max(0,Math.round((ax-c.x)/stp)*stp):Math.max(0,Math.round(ax/stp)*stp);
-      setAt(b,na);setSub(b,'coords',[c.x,z,c.a]);
+      const dx=Math.round((M.iX(px_)-drag.startX)/stp)*stp;
+      const dz=Math.round((M.iZ(py_)-drag.startZ)/stp)*stp;
+      for(const o of drag.targets){
+        const c=o.coords;
+        setAt(o.b,Math.max(0,Math.round((o.at+dx)/stp)*stp));
+        const z=clamp(Math.round((c.z+dz)/stp)*stp,M.zmin,M.zmax);
+        setSub(o.b,'coords',[c.x,z,c.a]);
+      }
       dirty=true;stageDirty=true;lightCode();updateInspValues();}
   });
   mm.addEventListener('pointerup',endMM);mm.addEventListener('pointercancel',endMM);

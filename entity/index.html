@@ -455,7 +455,7 @@ ru:{'app.sub':'покадровый attack · jumpframe · @cmd','tt.undo':'От
 'sec.motion':'Полёт и рывки','mo.jump':'jumpframe','mo.dash':'@cmd dasher','mo.vel':'velocity','mo.hop':'подскок 4','mo.jump2':'прыжок 7','mo.launch':'подлёт 10','mo.none':'В анимации нет команд движения. Добавьте jumpframe или dasher — спрайт полетит по X / Y / Z прямо в превью.','mo.hint':'jumpframe {кадр} {x} {y} {z} задаёт скорость на кадре; @cmd dasher {x} {y} {z} и velocity применяются к следующему кадру. Y — высота подлёта, гравитация тянет вниз.',
 'sec.frames':'Кадры','frames.add':'Добавить кадр','frames.empty':'Кадров нет.','frames.hint':'Полоса снизу: красный = attack активен на кадре, жёлтая кромка = импульс движения. Клик по клетке выбирает кадр. Перетаскивание строк меняет порядок вместе с их командами.',
 'sec.prev':'Превью и полёт','sec.insp':'Инспектор кадра','sec.val':'Валидация','sec.code':'Скрипт сущности',
-'pv.play':'играть','pv.sprite':'спрайт','pv.motion':'движение','pv.trail':'траектория','pv.grid':'сетка','pv.flip':'отразить','pv.labels':'подписи','pv.speed':'скорость','pv.zoom':'зум','pv.grav':'гравитация','pv.atkmode':'attack','pv.alpha':'альфа','pv.tol':'допуск','pv.bg':'фон','pv.fit':'вписать','pv.reset':'сброс','pv.pan':'тянуть = камера · колесо = зум',
+'pv.play':'играть','pv.sprite':'спрайт','pv.motion':'движение','pv.trail':'траектория','pv.grid':'сетка','pv.flip':'отразить','pv.labels':'подписи','pv.speed':'скорость','pv.zoom':'зум','pv.grav':'гравитация','pv.atkmode':'attack','pv.alpha':'альфа','pv.tol':'допуск','pv.bg':'фон','pv.fit':'вписать','pv.reset':'сброс','pv.pan':'тянуть = камера · Alt+тянуть зону = изменить · колесо = зум',
 'am.frame':'покадрово','am.persist':'наследуется','bg.dark':'тёмный','bg.checker':'шахматка','bg.arcade':'аркада',
 'lg.y':'высота Y','lg.x':'смещение X','lg.z':'глубина Z','lg.atk':'attack активен','lg.jump':'jumpframe','lg.cmd':'@cmd / velocity',
 'insp.none':'КАДР НЕ ВЫБРАН','insp.frame':'кадр {n}/{all}','insp.hint':'Значения пишутся в ту строку, которая действует на этот кадр. «Добавить attack здесь» вставляет команду прямо перед кадром.',
@@ -484,7 +484,7 @@ en:{'app.sub':'per-frame attack · jumpframe · @cmd','tt.undo':'Undo (Ctrl+Z)',
 'sec.motion':'Flight & dashes','mo.jump':'jumpframe','mo.dash':'@cmd dasher','mo.vel':'velocity','mo.hop':'hop 4','mo.jump2':'jump 7','mo.launch':'launch 10','mo.none':'No motion commands in this animation. Add jumpframe or dasher and the sprite flies along X / Y / Z in the preview.','mo.hint':'jumpframe {frame} {x} {y} {z} sets velocity at that frame; @cmd dasher {x} {y} {z} and velocity apply to the next frame. Y is launch height, gravity pulls down.',
 'sec.frames':'Frames','frames.add':'Add frame','frames.empty':'No frames.','frames.hint':'Strip below: red = attack active on that frame, amber edge = motion impulse. Click a cell to select. Dragging rows reorders them together with their commands.',
 'sec.prev':'Preview & flight','sec.insp':'Frame inspector','sec.val':'Validation','sec.code':'Entity script',
-'pv.play':'play','pv.sprite':'sprite','pv.motion':'motion','pv.trail':'trail','pv.grid':'grid','pv.flip':'flip','pv.labels':'labels','pv.speed':'speed','pv.zoom':'zoom','pv.grav':'gravity','pv.atkmode':'attack','pv.alpha':'alpha','pv.tol':'tolerance','pv.bg':'backdrop','pv.fit':'fit','pv.reset':'reset','pv.pan':'drag = pan · wheel = zoom',
+'pv.play':'play','pv.sprite':'sprite','pv.motion':'motion','pv.trail':'trail','pv.grid':'grid','pv.flip':'flip','pv.labels':'labels','pv.speed':'speed','pv.zoom':'zoom','pv.grav':'gravity','pv.atkmode':'attack','pv.alpha':'alpha','pv.tol':'tolerance','pv.bg':'backdrop','pv.fit':'fit','pv.reset':'reset','pv.pan':'drag = pan · Alt+drag box = edit · wheel = zoom',
 'am.frame':'per-frame','am.persist':'inherited','bg.dark':'dark','bg.checker':'checker','bg.arcade':'arcade',
 'lg.y':'height Y','lg.x':'offset X','lg.z':'depth Z','lg.atk':'attack active','lg.jump':'jumpframe','lg.cmd':'@cmd / velocity',
 'insp.none':'NO FRAME SELECTED','insp.frame':'frame {n}/{all}','insp.hint':'Values write back to the line that governs this frame. “Add attack here” inserts the command right before the frame.',
@@ -1621,11 +1621,107 @@ function syncPv(){
   var am=$('selAtkMode');if(am)am.value=V.atkMode;
   var bg=$('selBg');if(bg)bg.value=V.bg;
 }
+function previewEditOwner(a,fi,cmd){
+  if(cmd==='attack'){
+    if(V.atkMode!=='frame')return null;
+    var frame=0,pending=null;
+    for(var i=0;i<a.lines.length;i++){
+      var l=a.lines[i];
+      if(l.cmd==='attack')pending=l;
+      if(l.cmd==='frame'){
+        if(frame===fi)return pending;
+        frame++;pending=null;
+      }
+    }
+    return null;
+  }
+  return findOwner(a,fi,cmd);
+}
+function previewBoxRect(values,off,pos){
+  var x=values[0]-off[0],y=values[1]-off[1],w=values[2],h=values[3];
+  var sc=V.zoom,AX=pvW*.34-cam.x*sc,GY=pvH*.8-cam.y*sc;
+  var left=AX+(pos.x+x)*sc,top=GY+(-pos.y+pos.z*.35+y)*sc;
+  if(V.flip)left=2*(AX+pos.x*sc)-left-w*sc;
+  return{x:left,y:top,w:w*sc,h:h*sc};
+}
+function previewHitBox(e){
+  var a=curAnim();if(!a)return null;
+  var st=states(a),s=st[S.fi];if(!s)return null;
+  var m=motion(a,st),pos=V.motion?sampleAt(m,s.t0):{x:0,y:0,z:0};
+  var off=s.offset?nums(s.offset):[0,0];
+  var r=pv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  var candidates=[];
+  [['attack',s.attack,V.attack],['bbox',s.bbox,V.bbox],['platform',s.platform,V.plat]].forEach(function(q){
+    if(!q[2]||!q[1])return;
+    var owner=previewEditOwner(a,S.fi,q[0]);
+    if(!owner)return;
+    var vals=nums(q[1]);if(vals.length<4||vals[2]<=0||vals[3]<=0)return;
+    var rect=previewBoxRect(vals,off,pos),pad=9;
+    if(x<rect.x-pad||x>rect.x+rect.w+pad||y<rect.y-pad||y>rect.y+rect.h+pad)return;
+    var corners=[
+      {name:'nw',x:rect.x,y:rect.y},{name:'ne',x:rect.x+rect.w,y:rect.y},
+      {name:'sw',x:rect.x,y:rect.y+rect.h},{name:'se',x:rect.x+rect.w,y:rect.y+rect.h}
+    ];
+    var handle=null,best=11;
+    corners.forEach(function(c){var d=Math.hypot(x-c.x,y-c.y);if(d<best){best=d;handle=c.name;}});
+    candidates.push({cmd:q[0],line:owner,values:vals,rect:rect,handle:handle,dist:Math.min(Math.abs(x-rect.x),Math.abs(x-rect.x-rect.w),Math.abs(y-rect.y),Math.abs(y-rect.y-rect.h))});
+  });
+  candidates.sort(function(a,b){
+    var order={attack:0,bbox:1,platform:2};
+    if(a.handle&&!b.handle)return -1;if(b.handle&&!a.handle)return 1;
+    return order[a.cmd]-order[b.cmd];
+  });
+  return candidates[0]||null;
+}
+function editPreviewBox(d,e){
+  var dx=(e.clientX-d.startX)/V.zoom*(V.flip?-1:1);
+  var dy=(e.clientY-d.startY)/V.zoom;
+  var v=d.original.slice(),side=d.handle;
+  if(side&&V.flip)side=side.replace(/[we]/,function(c){return c==='w'?'e':'w';});
+  if(!side){v[0]=d.original[0]+dx;v[1]=d.original[1]+dy;}
+  else{
+    if(side.indexOf('w')>=0){var nx=d.original[0]+dx,nw=d.original[2]-dx;if(nw<1){nx=d.original[0]+d.original[2]-1;nw=1;}v[0]=nx;v[2]=nw;}
+    if(side.indexOf('e')>=0)v[2]=Math.max(1,d.original[2]+dx);
+    if(side.indexOf('n')>=0){var ny=d.original[1]+dy,nh=d.original[3]-dy;if(nh<1){ny=d.original[1]+d.original[3]-1;nh=1;}v[1]=ny;v[3]=nh;}
+    if(side.indexOf('s')>=0)v[3]=Math.max(1,d.original[3]+dy);
+  }
+  var args=d.line.args.slice();
+  for(var i=0;i<4;i++)args[i]=String(Math.round(v[i]*100)/100);
+  d.line.args=args;d.line.dirty=true;
+  SC.key='';MC.key='';dirty=true;
+}
 var panDrag=null;
 if(pv){
-  pv.addEventListener('pointerdown',function(e){pv.setPointerCapture(e.pointerId);panDrag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};pv.classList.add('grab');});
-  pv.addEventListener('pointermove',function(e){if(!panDrag)return;cam.x=panDrag.cx-(e.clientX-panDrag.x)/V.zoom;cam.y=panDrag.cy-(e.clientY-panDrag.y)/V.zoom;dirty=true;});
-  var endPan=function(e){panDrag=null;pv.classList.remove('grab');try{pv.releasePointerCapture(e.pointerId);}catch(x){}};
+  pv.addEventListener('pointerdown',function(e){
+    pv.setPointerCapture(e.pointerId);
+    if(e.altKey&&e.button===0){
+      var hit=previewHitBox(e);
+      if(hit){
+        V.play=false;syncPv();
+        panDrag={kind:'box',line:hit.line,cmd:hit.cmd,original:hit.values.slice(0,4),
+          handle:hit.handle,startX:e.clientX,startY:e.clientY};
+        pv.classList.add('grab');e.preventDefault();return;
+      }
+    }
+    panDrag={kind:'pan',x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};pv.classList.add('grab');
+  });
+  pv.addEventListener('pointermove',function(e){
+    if(!panDrag){
+      if(e.altKey&&previewHitBox(e)){pv.style.cursor='crosshair';}
+      else pv.style.cursor='grab';
+      return;
+    }
+    if(panDrag.kind==='box'){
+      editPreviewBox(panDrag,e);return;
+    }
+    cam.x=panDrag.cx-(e.clientX-panDrag.x)/V.zoom;
+    cam.y=panDrag.cy-(e.clientY-panDrag.y)/V.zoom;dirty=true;
+  });
+  var endPan=function(e){
+    var d=panDrag;panDrag=null;pv.classList.remove('grab');pv.style.cursor='';
+    try{pv.releasePointerCapture(e.pointerId);}catch(x){}
+    if(d&&d.kind==='box'){push();frmKey='';inspKey='';refresh();snd.tick();}
+  };
   pv.addEventListener('pointerup',endPan);pv.addEventListener('pointercancel',endPan);
   pv.addEventListener('wheel',function(e){e.preventDefault();
     var r=pv.getBoundingClientRect(),mxp=e.clientX-r.left-pvW/2,myp=e.clientY-r.top-pvH/2;
